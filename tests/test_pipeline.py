@@ -592,6 +592,16 @@ def test_supplementary_sideways_table(monkeypatch, tmp_path):
                 "state": "actinic_keratosis" if i < 2 else "sun_protected"} for i, a in enumerate(aois)]
     p = expression.load_supplementary_panel("GSE2", samples)
     assert sorted(p.samples) == ["GSM0", "GSM1", "GSM2", "GSM3"]
+    # same table with the title split over several metadata columns (ScanLabel, ROILabel, SegmentLabel)
+    meta = [("88", 1, "PanCK-"), ("88", 1, "PanCK+"), ("88", 3, "PanCK-"), ("88", 3, "PanCK+")]
+    lines2 = ["ScanLabel,ROILabel,SegmentLabel,RawReads," + ",".join(genes)]
+    for k, (a, b, c) in enumerate(meta):
+        lines2.append(f"{a},{b},{c},999," + ",".join(str(5 + k + (2 if g == 'KRT17' and k % 2 else 0)) for g in genes))
+    table2 = "\n".join(lines2) + "\n"
+    monkeypatch.setattr(expression, "_download", lambda url, params=None: annot.encode() if params else
+                        (listing.encode() if url.endswith("/suppl/") else table2.encode()))
+    p2 = expression.load_supplementary_panel("GSE2", samples)
+    assert dict(zip(p2.samples, p2.row("KRT17")))["GSM3"] - dict(zip(p2.samples, p2.row("KRT17")))["GSM2"] == 3
     assert "RAWREADS" not in set(p.genes) and p.row("KRT17") is not None
     k = dict(zip(p.samples, p.row("KRT17")))
     assert k["GSM1"] - k["GSM0"] == 3      # PanCK+ and PanCK- kept apart (5+1+2 vs 5+0)

@@ -32,7 +32,7 @@ SINGLE_CELL = re.compile(r"single[- ]cell|scRNA|snRNA|10x genomics|chromium|drop
 DNA_MOLECULE = re.compile(r"genomic dna|\bdna\b", re.I)
 
 
-EXPR_VERSION = 4   # bump when loaders improve: datasets skipped by an older version are retried
+EXPR_VERSION = 5   # bump when loaders improve: datasets skipped by an older version are retried
 
 
 class Skip(Exception):
@@ -407,7 +407,8 @@ def _match_columns(headers: list[str], samples: list[dict]) -> dict[str, str]:
     """Column header -> GSM, by GSM id, sample title, source or a characteristics value."""
     keys = []
     for s in samples:
-        cands = {_norm_key(s["gsm"]), _norm_key(s.get("title", "")), _norm_key(s.get("source", ""))}
+        cands = {_norm_key(s["gsm"]), _norm_key(s.get("title", "")), _norm_key(s.get("source", "")),
+                 _norm_key(s.get("_row", ""))}
         cands |= {_norm_key(v) for v in (s.get("characteristics") or {}).values()}
         keys.append((s["gsm"], {c for c in cands if len(c) >= 2}))
     out, used = {}, set()
@@ -420,6 +421,28 @@ def _match_columns(headers: list[str], samples: list[dict]) -> dict[str, str]:
         hit = exact if len(exact) == 1 else (part if len(part) == 1 else [])
         if hit:
             out[h] = hit[0]
+            used.add(hit[0])
+    return out
+
+
+def _tokens(x) -> set:
+    t = str(x).lower().replace("+", " pos ")
+    t = re.sub(r"-(?=$|[\s_.|,])", " neg ", t)
+    return set(re.findall(r"[a-z]+|\d+", t))
+
+
+def _match_rows(rows_txt: list[str], samples: list[dict]) -> dict[int, str]:
+    """Row index -> GSM: exact key match first, then 'every token of the sample title is in the row'."""
+    out, used = {}, set()
+    for i, txt in enumerate(rows_txt):
+        rt, rk = _tokens(txt), {_norm_key(v) for v in txt.split()}
+        exact = [s["gsm"] for s in samples if s["gsm"] not in used and
+                 ({_norm_key(s["gsm"]), _norm_key(s.get("title", ""))} & rk)]
+        sub = [s["gsm"] for s in samples if s["gsm"] not in used and _tokens(s.get("title", "")) and
+               _tokens(s.get("title", "")) <= rt]
+        hit = exact if len(exact) == 1 else (sub if len(sub) == 1 else [])
+        if hit:
+            out[i] = hit[0]
             used.add(hit[0])
     return out
 
@@ -441,19 +464,27 @@ def load_supplementary_panel(gse: str, samples: list[dict]) -> Panel:
         num = [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c])]
         txt = [c for c in df.columns if c not in num]
         # sideways tables (one row per sample, one column per gene, e.g. GeoMx exports): turn them round
-        if len(num) > 1000 and len(df) < 3000 and txt:
-            best_col, best_map = None, {}
-            for c in txt:
-                m = _match_columns([str(v) for v in df[c].tolist()], want)
-                if len(m) > len(best_map):
-                    best_col, best_map = c, m
-            if len(best_map) >= max(2, len(want) // 2):
-                keep = df[df[best_col].astype(str).isin(best_map)]
-                t = keep.set_index(keep[best_col].astype(str))[num].T
-                t.insert(0, "_gene", [str(x) for x in t.index])
-                df = t.reset_index(drop=True)
-                num = [c for c in df.columns if c != "_gene"]
-                txt = ["_gene"]
+        if len(df.columns) > 1000 and len(df) < 3000:
+            hdr_syms = _gene_symbols([str(c) for c in df.columns])
+            gene_cols = [c for c, g in zip(df.columns, hdr_syms) if g and c in num]
+            meta_cols = [c for c in df.columns if c not in gene_cols]
+            if len(gene_cols) > 1000 and meta_cols:
+                rows_txt = [" ".join(str(df.iloc[i][c]) for c in meta_cols) for i in range(len(df))]
+                rmap = _match_rows(rows_txt, want)
+                if len(rmap) >= max(2, len(want) // 2):
+                    idx = sorted(rmap)
+                    t = df.iloc[idx][gene_cols].T
+                    t.columns = [f"row{i}" for i in idx]
+                    t.insert(0, "_gene", [str(x) for x in t.index])
+                    df = t.reset_index(drop=True)
+                    num = [c for c in df.columns if c != "_gene"]
+                    txt = ["_gene"]
+                    want = [dict(s_, _row=f"row{i}") for i, s_ in ((i, next(x for x in want if x["gsm"] == rmap[i]))
+                                                                    for i in idx)]
+                else:
+                    ex = "; ".join(r[:60] for r in rows_txt[:2])
+                    reasons.append(f"{name}: sample x gene table, rows not matched ({len(rmap)} of {len(want)}; rows like {ex})")
+                    continue
         if not txt and df.index.dtype == object:
             df = df.reset_index(); txt = [df.columns[0]]
         if not txt or len(num) < 2:
