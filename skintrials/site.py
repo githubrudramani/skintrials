@@ -7,7 +7,7 @@ import json
 from datetime import date
 from pathlib import Path
 
-from . import agents, config, db, genes
+from . import agents, config, db, geneinfo, genes
 
 # One shared stage axis for trials (tags) and GEO samples (labels)
 STAGES = ["SP", "SD", "AK", "SCCis", "cSCC", "ADV"]
@@ -20,7 +20,7 @@ GEO_STAGE = {"sun_protected": "SP", "sun_exposed": "SD", "perilesional": "SD", "
 def _trials(conn):
     out = []
     for r in conn.execute("""SELECT t.nct_id, t.title, t.status, t.phases, t.start_date, t.sponsor,
-            t.sponsor_class, t.countries, t.interventions, t.study_type,
+            t.sponsor_class, t.countries, t.interventions, t.study_type, t.raw,
             t.enrollment, t.has_results, g.tissue_states, g.intervention_classes, g.drugs, g.setting,
             g.immunosuppressed_population, g.one_line_summary,
             (SELECT count(*) FROM trial_papers tp WHERE tp.nct_id=t.nct_id) AS np
@@ -38,8 +38,9 @@ def _trials(conn):
             "sc": r["sponsor_class"], "c": db.loads(r["countries"]), "ty": r["study_type"],
         })
         ag, oi, it = agents.trial_agents(db.loads(r["interventions"]))
+        raw = db.loads(r["raw"], {}) if r["raw"] else {}
         out[-1].update(ag=[a for a in ag if not a.startswith("placebo")], pl=any(a.startswith("placebo") for a in ag),
-                       oi=oi, it=it)
+                       oi=oi, it=it, cb=agents.arm_combinations(raw) if isinstance(raw, dict) else [])
     return out
 
 
@@ -123,14 +124,20 @@ def export_site(conn, out_dir: str | Path = "site/data", gene_list: list[str] | 
             if res.get("found"):
                 _write_result(res, gene_dir / f"{res['file_stem']}.json", sample)
             items.append({"t": "set", "id": res.get("file_stem"), "label": st["name"], "n": len(st["genes"]),
-                          "ok": bool(res.get("found")),
+                          "ok": bool(res.get("found")), "genes": list(dict.fromkeys(st["genes"])),
                           "absent": [g for g in st["genes"] if not measured.get(g)]})
         for g in dict.fromkeys(x for st in grp["sets"] for x in st["genes"]):
             items.append({"t": "gene", "id": g, "label": g, "ok": measured.get(g, False)})
         out_groups.append({"name": grp["name"], "note": grp.get("note", ""), "items": items})
 
+    all_genes = list(measured)
+    try:
+        info = geneinfo.fetch(conn, all_genes) if fetch else {}
+    except Exception as e:   # descriptions are a nicety: never fail the export over them
+        print(f"  gene descriptions skipped ({type(e).__name__}: {e})")
+        info = {}
     payload = {
-        "generated": date.today().isoformat(), "sample": sample,
+        "generated": date.today().isoformat(), "sample": sample, "gene_info": info,
         "counts": {"trials": len(trials), "papers": one("SELECT count(*) FROM papers"),
                    "datasets": len(datasets),
                    "paired_datasets": sum(1 for d in datasets if d["paired"] and not d["sub"]),

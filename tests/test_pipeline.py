@@ -420,7 +420,7 @@ def test_agent_normalisation():
     assert n("Cemiplimab (REGN2810) 350 mg IV")[0] == ["cemiplimab"]
     assert n("Libtayo")[0] == ["cemiplimab"] and n("MK-3475")[0] == ["pembrolizumab"]
     assert n("Placebo for tirbanibulin")[0] == ["placebo / vehicle / control"]
-    assert n("Calcipotriene 0.005% + 5-FU 5% cream")[0] == ["fluorouracil", "calcipotriol"]
+    assert n("Calcipotriene 0.005% + 5-FU 5% cream")[0] == ["calcipotriol", "fluorouracil"]
     assert n("LEO 43204 0.037% gel")[0] == ["ingenol disoxate (LEO 43204)"]
     assert n("ALA-PDT with BF-200 ALA")[0] == ["aminolevulinic acid (ALA)"]   # unspecified PDT dropped
     assert n("2940-nm Er:YAG AFL pretreatment", "PROCEDURE") == ([], ["laser"])
@@ -442,5 +442,42 @@ def test_site_trials_have_agents(geo_env):
     d = json.load(open(site.export_site(conn, tmp / "s", ["KRT17"])["file"]))
     t = {x["id"]: x for x in d["trials"]}
     assert t["NCT90000002"]["ag"] == ["cemiplimab"] and t["NCT90000002"]["c"] == ["Australia", "United States"]
-    assert t["NCT90000005"]["ag"] == ["fluorouracil", "calcipotriol"]
+    assert t["NCT90000005"]["ag"] == ["calcipotriol", "fluorouracil"]
     assert t["NCT90000004"]["ag"] == [] and "pl" in t["NCT90000004"]
+
+
+# ---------------------------------------------------------------- combinations and gene info
+def test_arm_combinations():
+    from skintrials import agents
+    study = {"protocolSection": {"armsInterventionsModule": {"armGroups": [
+        {"interventionNames": ["Drug: Cemiplimab", "Drug: Ipilimumab"]},
+        {"interventionNames": ["Drug: Cemiplimab"]},                       # monotherapy arm
+        {"interventionNames": ["Drug: Pembrolizumab", "Drug: Placebo"]},    # placebo is not a partner
+        {"interventionNames": ["Drug: Libtayo", "Biological: Yervoy"]},     # same pair via brands: no duplicate
+    ]}}}
+    assert agents.arm_combinations(study) == [["cemiplimab", "ipilimumab"]]
+    assert agents.arm_combinations({}) == []
+
+
+def test_short_bio():
+    from skintrials import geneinfo
+    assert geneinfo.short_bio("This gene encodes a member of the keratin family. More.") == "Member of the keratin family"
+    assert geneinfo.short_bio("The protein encoded by this gene is a receptor tyrosine kinase. X") == "Receptor tyrosine kinase"
+    assert geneinfo.short_bio(None) == ""
+    long = "This gene encodes " + "word " * 80
+    assert len(geneinfo.short_bio(long)) <= 171 and geneinfo.short_bio(long).endswith("…")
+
+
+def test_site_combos_and_gene_info(geo_env):
+    fake, conn, tmp = geo_env
+    from skintrials import site
+    pipeline.update_trials(conn)
+    pipeline.tag_pending(conn, use_llm=False)
+    d = json.load(open(site.export_site(conn, tmp / "s", ["KRT17", "TP53"])["file"]))
+    t = {x["id"]: x for x in d["trials"]}
+    assert t["NCT90000005"]["cb"] == [["calcipotriol", "fluorouracil"]]     # duplicate arm and placebo arm collapse
+    assert t["NCT90000002"]["cb"] == []                                     # drug + surgery is not a drug combination
+    assert d["gene_info"]["KRT17"]["name"] == "keratin 17"
+    assert d["gene_info"]["KRT17"]["desc"].startswith("Type I intermediate filament chain keratin 17")
+    assert d["gene_info"]["TP53"]["desc"] == ("Tumor suppressor protein containing transcriptional activation, "
+                                              "DNA binding, and oligomerization domains")

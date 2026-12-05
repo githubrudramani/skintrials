@@ -119,6 +119,10 @@ CREATE TABLE IF NOT EXISTS geo_series_samples (
     PRIMARY KEY (gse, gsm)
 );
 
+CREATE TABLE IF NOT EXISTS gene_info (
+    symbol TEXT PRIMARY KEY, gene_id TEXT, name TEXT, summary TEXT, short TEXT, fetched_at TEXT
+);
+
 CREATE TABLE IF NOT EXISTS runs (
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
     kind      TEXT,

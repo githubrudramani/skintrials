@@ -20,9 +20,9 @@ GEO series + samples ──┘   (skintrials.db)       ├─ terminal chat (Cla
 | **Collects** | Every ClinicalTrials.gov study on AK, cSCC, Bowen's disease, field cancerization and photodamage. Every page of results is fetched, and after the first run only records that changed. PubMed trials, RCTs, reviews and meta-analyses on the topic, plus any paper that cites a stored NCT id. Human GEO series on these tissues, with every sample's metadata. |
 | **Labels** | Trials and papers get schema-validated tags: stage, intervention class, drugs, setting, immunosuppressed population, and whether the study compares sun-protected with sun-damaged skin. Each GEO sample gets a stage and a patient id; rules handle most samples and Claude labels the series the rules can't. |
 | **Pairs** | For each dataset, records which stages each patient contributed, then counts paired patients and the combinations found, e.g. "SP + SD + AK + cSCC: 3 patients". |
-| **Maps the agents** | Normalises every intervention name into an agent ("Libtayo", "REGN2810" and "cemiplimab 350 mg IV" all count as cemiplimab), splits combinations, and keeps placebo, vehicle and procedures apart. The website charts agent frequency by phase, agents by stage, trials per year, phase, status, sponsor, country and enrolment. |
+| **Maps the agents** | Normalises every intervention name into an agent ("Libtayo", "REGN2810" and "cemiplimab 350 mg IV" all count as cemiplimab), splits combinations, and keeps placebo, vehicle and procedures apart. The website charts agent frequency by phase, drug combinations (agents given in the same arm), agents by stage, trials per year, phase, status, sponsor, country and enrolment. |
 | **Plots** | Any gene by stage across every labelled dataset: box plots, same-patient lines, Kruskal–Wallis and paired Wilcoxon tests, CSV of all values. |
-| **Scores** | Signature scores by stage for the gene sets in `gene_sets.csv`: the four Project axes (RET, STAT1, PD-L1, HDAC1/2 and TP63), keratinocyte state, immune checkpoint and TLR4 pathways. |
+| **Scores** | Signature scores by stage for the gene sets in `gene_sets.csv`: RET, STAT1, PD-L1 (CD274), HDAC1/2 and TP63, keratinocyte state, immune checkpoint and TLR4. Every gene gets its official name and a one-line description from NCBI Gene. |
 | **Answers** | Claude chat over the database (retrieval-augmented generation) with 16 tools, citing NCT ids, PMIDs and GSE ids. |
 | **Publishes** | A daily GitHub Actions run refreshes everything and redeploys the interactive website. |
 
@@ -222,10 +222,10 @@ Gene lookup also follows NCBI aliases (P53 → TP53, IL8 → CXCL8) in both dire
 
 | Column | Meaning |
 |---|---|
-| `group` | Heading on the website, e.g. `Project 1: RET` |
+| `group` | Gene group on the website, e.g. `RET` |
 | `set` | Set name, e.g. `REACTOME RET signaling` |
 | `kind` | `signature` (gets a score), `genes` (a browsing list) or `note` (text shown with the group) |
-| `gene` | Symbol as supplied (the Project lists use mouse symbols) |
+| `gene` | Symbol as supplied (some lists use mouse symbols) |
 | `human` | Human symbol used against GEO; empty = no human ortholog, skipped |
 | `note` | For `note` rows |
 
@@ -233,7 +233,7 @@ Gene lookup also follows NCBI aliases (P53 → TP53, IL8 → CXCL8) in both dire
 
 **What's in it now:**
 
-- Projects 1–4 (RET, STAT1, PD-L1, HDAC1/2 and TP63): targets with their partner genes, and the nine signatures from the analysis config.
+- RET, STAT1, PD-L1 (CD274), HDAC1/2 and TP63: targets with their partner genes, and the nine signatures from the analysis config.
 - Keratinocyte state: basal, differentiated and proliferating.
 - Immune checkpoint and TLR4: a 16-gene shortlist, plus the PD-L1 and TLR4 pathway lists split into their commented sub-groups.
 
@@ -313,10 +313,10 @@ Example questions:
 `site/index.html` is a single static page. It has:
 
 - **Progression ribbon:** counts for each stage, drawn as a skin section; click a stage to filter the whole page.
-- **Trial landscape:** the most-tested agents split by phase, an agent × stage heatmap, trials started per year (active vs ended), and phase, status, intervention class, non-drug interventions, sponsor, country and enrolment-size charts. There's also a searchable, sortable table of every agent. All of it follows the stage and status filters, and clicking an agent lists its trials.
+- **Trial landscape:** the most-tested agents split by phase, the most common drug combinations and a partner heatmap, an agent × stage heatmap, trials started per year (active vs ended), and phase, status, intervention class, non-drug interventions, sponsor, country and enrolment-size charts. There's also a searchable, sortable table of every agent. All of it follows the stage and status filters, and clicking an agent lists its trials.
 - **Trial explorer:** search, stage, intervention class, status and immunosuppressed filters.
 - **Dataset explorer:** pick the stages the same patient must have, and it shows datasets with matching patients.
-- **Gene and signature viewer:** violin and box plots with a stage-median trend line, a pooled panel, same-patient lines (hover a point to follow that patient) for every gene and signature score in `gene_sets.csv`, grouped by project, with search.
+- **Genes and signatures:** pick a gene group from one dropdown. You get one pooled score plot per signature, the genes used in each score (measured and not measured), and a table of every gene with its NCBI name and a one-line description. Open a signature or gene to see each dataset as a violin and box plot, with a stage-median line and same-patient lines (hover a point to follow that patient) for every gene and signature score in `gene_sets.csv`, grouped by project, with search.
 - **Documentation:** the reference sections from this README.
 
 The page loads `site/data/site.json` (written by `export-site`). If that file is missing, it falls back to `site/data/sample.json`, which is built from the offline test fixtures and clearly labelled as sample data.
@@ -399,7 +399,8 @@ skintrials/
 │   ├── queries.py       tools shared by chat and MCP
 │   ├── chat.py          terminal chat
 │   ├── mcp_server.py    MCP server
-│   ├── agents.py        intervention names → agents (synonyms, brands, code names)
+│   ├── agents.py        intervention names → agents; arm-level combinations
+│   ├── geneinfo.py      gene names and one-line descriptions from NCBI Gene
 │   ├── site.py          website JSON export
 ├── gene_sets.csv        genes and signatures shown on the website
 │   ├── db.py, net.py    storage and HTTP helpers
@@ -415,7 +416,7 @@ skintrials/
 python -m pytest -q
 ```
 
-The 23 tests run fully offline against fake ClinicalTrials.gov, PubMed, GEO, NCBI and Claude responses (`tests/fakes.py`). They cover:
+The 26 tests run fully offline against fake ClinicalTrials.gov, PubMed, GEO, NCBI and Claude responses (`tests/fakes.py`). They cover:
 
 - paging and incremental updates
 - paper linking
@@ -427,7 +428,8 @@ The 23 tests run fully offline against fake ClinicalTrials.gov, PubMed, GEO, NCB
 - statistics, plots and the chat loop
 - the MCP server (including the returned image)
 - gene sets: loading, signature scores, safe alias resolution
-- agent normalisation
+- agent normalisation and arm-level combinations
+- gene descriptions
 - the website export
 
 `python tests/make_sample_site.py` regenerates the website's sample data.
@@ -442,6 +444,11 @@ The 23 tests run fully offline against fake ClinicalTrials.gov, PubMed, GEO, NCB
 - **Placebo, vehicle, sham and control** arms are kept apart; the website leaves them out of the agent charts but marks trials as placebo-controlled.
 - **Non-drug interventions** (procedures, devices, radiation, behavioural, diagnostic and "other" types) are grouped: cryotherapy, surgery / excision, radiotherapy, laser, light source, microneedling, chemical peel, skin care, assessment / sampling.
 - **Unknown names** (often new compound codes) are kept as written after cleaning.
+- **Combinations** are read from each trial's treatment arms (`armGroups[].interventionNames`). Agents given together in one arm count as a combination; a trial comparing drug A with drug B does not. Placebo in an arm is ignored.
+
+## Gene descriptions
+
+`skintrials/geneinfo.py` looks up every gene in `gene_sets.csv` in NCBI Gene and caches the result in the database's `gene_info` table, so later runs only ask about new genes. It keeps the official full name and the first sentence of the RefSeq summary, with the "This gene encodes…" lead-in removed and a 170-character limit.
 
 ## Limitations
 

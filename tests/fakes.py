@@ -8,7 +8,15 @@ from types import SimpleNamespace
 
 
 def study(nct, title, conditions, interventions, summary, status="RECRUITING", phases=("PHASE3",),
-          update="2026-11-20", study_type="INTERVENTIONAL", eligibility="", has_results=False):
+          update="2026-11-20", study_type="INTERVENTIONAL", eligibility="", has_results=False, arms=None):
+    s = _study(nct, title, conditions, interventions, summary, status, phases, update, study_type, eligibility, has_results)
+    if arms:
+        s["protocolSection"]["armsInterventionsModule"]["armGroups"] = [
+            {"label": f"Arm {i}", "interventionNames": names} for i, names in enumerate(arms)]
+    return s
+
+
+def _study(nct, title, conditions, interventions, summary, status, phases, update, study_type, eligibility, has_results):
     return {
         "protocolSection": {
             "identificationModule": {"nctId": nct, "briefTitle": title, "officialTitle": title + " (official)"},
@@ -34,7 +42,8 @@ STUDIES = [
           "Field treatment of Olsen grade I-II actinic keratoses on the face or scalp of sun-damaged skin."),
     study("NCT90000002", "Neoadjuvant cemiplimab before surgery for resectable cutaneous squamous cell carcinoma",
           ["Cutaneous Squamous Cell Carcinoma"], ["Cemiplimab"],
-          "Patients with stage II-IV resectable cSCC receive cemiplimab before surgery.", phases=("PHASE2",)),
+          "Patients with stage II-IV resectable cSCC receive cemiplimab before surgery.", phases=("PHASE2",),
+          arms=[["Drug: Cemiplimab", "Procedure: Surgery"]]),
     study("NCT90000003", "Nicotinamide for skin cancer chemoprevention in kidney transplant recipients",
           ["Keratinocyte Carcinoma", "Actinic Keratosis"], ["Nicotinamide 500 mg"],
           "Oral nicotinamide twice daily to prevent new keratinocyte cancers.",
@@ -46,7 +55,9 @@ STUDIES = [
     study("NCT90000005", "Calcipotriene plus 5-fluorouracil for field cancerization",
           ["Actinic Keratosis"], ["Calcipotriene 0.005% + fluorouracil 5% cream"],
           "Four-day field therapy to the scalp and face; follow-up for cSCC development.",
-          status="ACTIVE_NOT_RECRUITING"),
+          status="ACTIVE_NOT_RECRUITING",
+          arms=[["Drug: Calcipotriene 0.005% + fluorouracil 5% cream"], ["Drug: Vaseline + fluorouracil 5% cream"],
+                ["Drug: Calcipotriene", "Drug: Fluorouracil", "Drug: Placebo"]]),
 ]
 
 PUBMED_XML = """<?xml version="1.0"?>
@@ -220,6 +231,15 @@ class FakeSession:
             if start + size < len(items):
                 data["nextPageToken"] = str(start + size)
             return FakeResponse(data)
+        if url.endswith("esearch.fcgi") and params.get("db") == "gene":
+            sym = params["term"].split("[")[0]
+            ids = {"KRT17": ["3872"], "TP53": ["7157"]}.get(sym, [])
+            return FakeResponse({"esearchresult": {"idlist": ids, "count": str(len(ids))}})
+        if url.endswith("esummary.fcgi") and params.get("db") == "gene":
+            res = {"uids": params["id"].split(","),
+                   "3872": {"name": "KRT17", "description": "keratin 17", "summary": "This gene encodes the type I intermediate filament chain keratin 17, expressed in nail bed, hair follicle and sebaceous glands. Mutations cause pachyonychia congenita. [provided by RefSeq, Jul 2008]"},
+                   "7157": {"name": "TP53", "description": "tumor protein p53", "summary": "This gene encodes a tumor suppressor protein containing transcriptional activation, DNA binding, and oligomerization domains. More text."}}
+            return FakeResponse({"result": res})
         if url.endswith("esearch.fcgi") and params.get("db") == "gds":
             return FakeResponse({"esearchresult": {"idlist": GEO_SUMMARY["uids"], "count": "4"}})
         if url.endswith("esummary.fcgi"):

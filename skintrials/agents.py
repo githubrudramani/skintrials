@@ -104,7 +104,7 @@ def _compile(table):
 
 
 _SYN, _OTH = _compile(SYNONYMS), _compile(OTHER)
-_SPLIT = re.compile(r"\s*(?:\+|/|\bplus\b|\band\b|&|;|\bfollowed by\b|\bcombined with\b|\bwith\b)\s*", re.I)
+_SPLIT = re.compile(r"\s*(?:\+|/|\bplus\b|\band\b|&|;|\bfollowed by\b|\bcombined with\b|\bin combination with\b)\s*", re.I)
 
 
 def _clean(part: str) -> str:
@@ -116,30 +116,34 @@ def _clean(part: str) -> str:
 
 
 def normalise(name: str, itype: str | None = None, description: str | None = None) -> tuple[list[str], list[str]]:
-    """Return (agents, other_interventions) found in one intervention entry."""
+    """Return (agents, other_interventions) found in one intervention entry. Each part of a
+    combined name ("Calcipotriene + XYZ-123") is resolved on its own, so unknown partners are kept."""
     text = f"{name or ''}"
-    agents, other = [], []
     if PLACEBO.search(text):   # "Placebo for cemiplimab" is a placebo, not cemiplimab
         return ["placebo / vehicle / control"], []
-    found = [n for n, rx in _SYN if rx.search(text)]
-    if found:
-        # "photodynamic therapy (unspecified)" only when no photosensitiser was named
-        if len(found) > 1 and "photodynamic therapy (unspecified)" in found:
-            found.remove("photodynamic therapy (unspecified)")
-        if "ingenol disoxate (LEO 43204)" in found and "ingenol mebutate" in found:
-            found.remove("ingenol mebutate")
-        agents += found
-    oth = [n for n, rx in _OTH if rx.search(text)]
-    if found and oth:   # a named agent wins over generic words like "laser-assisted"
-        oth = [o for o in oth if o in ("laser", "daylight / light source", "microneedling", "cryotherapy")]
-    other += oth
-    if not found and not oth:
-        is_drug = (itype or "").upper() in DRUG_TYPES or not itype
-        for part in _SPLIT.split(text):
+    is_drug = (itype or "").upper() in DRUG_TYPES or not itype
+    agents, other = [], []
+    for part in _SPLIT.split(text) or [text]:
+        if not part.strip():
+            continue
+        found = [n for n, rx in _SYN if rx.search(part)]
+        oth = [n for n, rx in _OTH if rx.search(part)]
+        if found:
+            agents += found
+            other += [o for o in oth if o in ("laser", "daylight / light source", "microneedling", "cryotherapy")]
+        elif oth:
+            other += oth
+        else:
             c = _clean(part)
             if len(c) >= 3 and not c.isdigit():
                 (agents if is_drug else other).append(c)
-    return list(dict.fromkeys(agents)), list(dict.fromkeys(other))
+    agents = list(dict.fromkeys(agents))
+    named_ps = {"aminolevulinic acid (ALA)", "methyl aminolevulinate (MAL)", "hexyl aminolevulinate"}
+    if "photodynamic therapy (unspecified)" in agents and (named_ps & set(agents) or len(agents) > 1):
+        agents.remove("photodynamic therapy (unspecified)")
+    if "ingenol disoxate (LEO 43204)" in agents and "ingenol mebutate" in agents:
+        agents.remove("ingenol mebutate")
+    return agents, list(dict.fromkeys(other))
 
 
 def trial_agents(interventions: list[dict]) -> tuple[list[str], list[str], list[str]]:
@@ -152,3 +156,25 @@ def trial_agents(interventions: list[dict]) -> tuple[list[str], list[str], list[
         if i.get("type"):
             types.append(i["type"].replace("_", " ").lower())
     return list(dict.fromkeys(agents)), list(dict.fromkeys(other)), sorted(set(types))
+
+
+def arm_combinations(study: dict) -> list[list[str]]:
+    """Agents given together in the same arm (>= 2 real agents; placebo/vehicle ignored).
+
+    Uses armsInterventionsModule.armGroups[].interventionNames ("Drug: Cemiplimab"), so a trial
+    comparing A with B is not counted as the combination A + B.
+    """
+    arms = (study.get("protocolSection", {}).get("armsInterventionsModule", {}) or {}).get("armGroups", []) or []
+    combos = []
+    for arm in arms:
+        agents = []
+        for entry in arm.get("interventionNames", []) or []:
+            itype, _, name = entry.partition(": ")
+            if not name:
+                itype, name = None, entry
+            a, _ = normalise(name, itype.upper().replace(" ", "_") if itype else None)
+            agents += [x for x in a if not x.startswith("placebo")]
+        agents = sorted(set(agents))
+        if len(agents) >= 2 and agents not in combos:
+            combos.append(agents)
+    return combos
