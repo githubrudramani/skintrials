@@ -1,0 +1,356 @@
+"""Run with:  python -m pytest -q   (fully offline)"""
+import asyncio
+import csv
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from fakes import FakeClaude, FakeSession, text, tool_use  # noqa: E402
+from skintrials import chat, config, db, net, pipeline, queries, tagger  # noqa: E402
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    fake = FakeSession()
+    monkeypatch.setattr(net, "_session", fake)
+    monkeypatch.setattr(net, "_last_call", {})
+    monkeypatch.setattr(config, "DB_PATH", tmp_path / "t.db")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    conn = db.connect(config.DB_PATH)
+    return fake, conn
+
+
+def test_full_then_incremental(env):
+    fake, conn = env
+    pipeline.update(conn)
+
+    assert conn.execute("SELECT count(*) FROM trials").fetchone()[0] == 5
+    ct_calls = [p for u, p in fake.calls if "clinicaltrials" in u]
+    assert len(ct_calls) == 2 and ct_calls[1]["pageToken"] == "3"           # paged
+    assert "query.term" not in ct_calls[0]                                    # no restrictive AND term
+    assert '"actinic keratosis"' in ct_calls[0]["query.cond"]                 # phrases quoted
+    assert conn.execute("SELECT count(*) FROM papers").fetchone()[0] == 2
+    links = conn.execute("SELECT nct_id, pmid FROM trial_papers ORDER BY pmid").fetchall()
+    assert [tuple(r) for r in links] == [("NCT90000002", "99000001"), ("NCT90000001", "99000002")]
+    assert conn.execute("SELECT count(*) FROM tags").fetchone()[0] == 7
+
+    first_seen = conn.execute("SELECT first_seen FROM trials WHERE nct_id='NCT90000001'").fetchone()[0]
+
+    # second run: one trial changes -> only it is re-tagged, first_seen kept
+    s = fake.studies[0]["protocolSection"]
+    s["statusModule"]["overallStatus"] = "COMPLETED"
+    s["statusModule"]["lastUpdatePostDateStruct"]["date"] = "2099-01-01"
+    s["descriptionModule"]["briefSummary"] += " Now also in organ transplant recipients."
+    db.set_state(conn, "ctgov_last_sync", "2099-01-01")
+    fake.calls.clear()
+    changed = pipeline.update_trials(conn)
+    assert changed == ["NCT90000001"]
+    assert "filter.advanced" in fake.calls[0][1]
+    assert pipeline.tag_pending(conn) == 1
+    row = conn.execute("SELECT * FROM trials WHERE nct_id='NCT90000001'").fetchone()
+    assert row["status"] == "COMPLETED" and row["first_seen"] == first_seen
+    tags = conn.execute("SELECT * FROM tags WHERE entity_id='NCT90000001'").fetchone()
+    assert tags["immunosuppressed_population"] == 1
+
+
+def test_keyword_tags():
+    t = tagger.keyword_tags(
+        "Title: Gene expression in sun-protected versus sun-damaged skin\nBiopsies of buttock skin and AK lesions")
+    assert set(t.tissue_states) >= {"sun_protected", "sun_damaged_field", "actinic_keratosis"}
+    assert t.compares_sun_protected_vs_damaged
+    t2 = tagger.keyword_tags("Title: Neoadjuvant cemiplimab for cSCC\nInterventions: cemiplimab")
+    assert t2.setting == "neoadjuvant" and "pd1_pdl1_immunotherapy" in t2.intervention_classes
+    assert t2.drugs == ["cemiplimab"]
+    # short keywords must be whole words: 'peak' is not 'ak', 'cells' is not 'cll'
+    t3 = tagger.keyword_tags("Title: peak response of tumour cells")
+    assert "actinic_keratosis" not in t3.tissue_states and not t3.immunosuppressed_population
+
+
+def test_llm_tagger_retries_on_invalid_output():
+    good = {"tissue_states": ["actinic_keratosis"], "intervention_classes": ["topical_field_therapy"],
+            "drugs": ["tirbanibulin"], "setting": "field_treatment", "immunosuppressed_population": False,
+            "compares_sun_protected_vs_damaged": False, "one_line_summary": "Tirbanibulin for AK."}
+    bad = dict(good, tissue_states=["elbow"])
+    fake = FakeClaude([[tool_use("record_tags", bad)], [tool_use("record_tags", good, "tu_2")]])
+    t = tagger.llm_tags("Title: Tirbanibulin for AK", client=fake)
+    assert t.drugs == ["tirbanibulin"]
+    assert fake.requests[1]["messages"][-1]["content"][0]["is_error"] is True
+
+
+def test_queries(env):
+    fake, conn = env
+    pipeline.update(conn)
+    r = queries.search_trials(tissue_state="actinic_keratosis")
+    assert r["total_matches"] >= 3
+    assert queries.search_trials(drug="cemiplimab")["trials"][0]["nct_id"] == "NCT90000002"
+    assert queries.search_trials(immunosuppressed=True)["trials"][0]["nct_id"] == "NCT90000003"
+    assert queries.search_trials(status="COMPLETED")["total_matches"] == 1
+    t = queries.get_trial("nct90000002")
+    assert t["linked_papers"][0]["pmid"] == "99000001"
+    counts = {c["value"]: c["trials"] for c in queries.trend_counts("status")["counts"]}
+    assert counts["RECRUITING"] == 3
+    assert queries.trend_counts("intervention_class")["counts"]
+    assert queries.search_papers(text="cemiplimab")["total_matches"] == 1
+    assert queries.get_paper("99000002")["year"] == 2025
+    assert queries.run_sql("DELETE FROM trials")["error"]
+    assert queries.run_sql("SELECT 1; DROP TABLE trials")["error"]
+    assert queries.run_sql("SELECT count(*) AS n FROM trials")["rows"] == [[5]]
+    assert queries.database_overview()["trials"] == 5
+    assert queries.live_trial_search("tirbanibulin")["trials"]
+    assert queries.live_pubmed_search("cemiplimab", limit=2)["papers"][0]["nct_ids"] == ["NCT90000002"]
+
+
+def test_export(env, tmp_path):
+    fake, conn = env
+    pipeline.update(conn)
+    out = tmp_path / "x.csv"
+    assert pipeline.export_csv(conn, str(out)) == 5
+    rows = list(csv.DictReader(open(out)))
+    r = next(r for r in rows if r["nct_id"] == "NCT90000002")
+    assert r["interventions"] == "Cemiplimab" and r["linked_pmids"] == "99000001"
+
+
+def test_chat_loop(env):
+    fake, conn = env
+    pipeline.update(conn)
+    claude = FakeClaude([
+        [tool_use("search_trials", {"drug": "cemiplimab"})],
+        [text("One neoadjuvant cemiplimab trial: NCT90000002.")],
+    ])
+    history = [{"role": "user", "content": "Any cemiplimab trials?"}]
+    assert "NCT90000002" in chat.answer(claude, history)
+    tool_result = json.loads(history[2]["content"][0]["content"])
+    assert tool_result["trials"][0]["nct_id"] == "NCT90000002"
+    names = {s["name"] for s in chat.tool_specs()}
+    assert {"search_trials", "trend_counts", "run_sql"} <= names
+    spec = next(s for s in chat.tool_specs() if s["name"] == "trend_counts")
+    assert spec["input_schema"]["required"] == ["group_by"]
+
+
+def test_mcp_server_in_process(env):
+    fake, conn = env
+    pipeline.update(conn)
+    from skintrials import mcp_server
+    try:
+        from mcp import Client
+    except ImportError:
+        pytest.skip("in-process client needs mcp>=2")
+
+    async def go():
+        async with Client(mcp_server.build()) as c:
+            tools = {t.name for t in (await c.list_tools()).tools}
+            res = await c.call_tool("search_trials", {"drug": "nicotinamide"})
+            return tools, res
+    tools, res = asyncio.run(go())
+    assert "get_trial" in tools and len(tools) == len(queries.ALL_TOOLS)
+    assert "NCT90000003" in json.dumps(res.model_dump(), default=str)
+
+
+# ---------------------------------------------------------------- GEO
+from skintrials import geo  # noqa: E402
+
+
+def test_geo_rules_and_pairing(env):
+    fake, conn = env
+    pipeline.update_geo(conn, use_llm=False)
+    s1 = conn.execute("SELECT * FROM geo_series WHERE gse='GSE90001'").fetchone()
+    assert json.loads(s1["states_present"]) == ["sun_protected", "sun_exposed", "actinic_keratosis", "cscc_invasive"]
+    assert s1["n_paired_patients"] == 3 and s1["max_states_per_patient"] == 4
+
+    s2 = conn.execute("SELECT * FROM geo_series WHERE gse='GSE90002'").fetchone()
+    assert json.loads(s2["patients"]) == {"1": ["sun_protected", "actinic_keratosis"],
+                                          "2": ["sun_protected", "actinic_keratosis"]}   # '01' == '1'
+    cell = conn.execute("SELECT tissue_state FROM geo_series_samples WHERE gsm='GSM8005'").fetchone()[0]
+    assert cell == "model_system"
+    s3 = conn.execute("SELECT subseries FROM geo_series WHERE gse='GSE90003'").fetchone()
+    assert json.loads(s3[0]) == ["GSE90002"]                                             # SuperSeries flagged
+
+    full = queries.find_matched_sets("sun_protected,sun_exposed,actinic_keratosis,cscc_invasive")
+    assert [d["gse"] for d in full["datasets"]] == ["GSE90001"] and full["datasets"][0]["patient_ids"] == ["1", "2", "3"]
+    sp_ak = queries.find_matched_sets("sun_protected,actinic_keratosis", min_patients=2)
+    assert {d["gse"] for d in sp_ak["datasets"]} == {"GSE90001", "GSE90002", "GSE90003"}
+    assert queries.find_matched_sets("cscc_metastatic")["note"]
+    with pytest.raises(ValueError):
+        queries.find_matched_sets("sunburn")
+    assert queries.search_datasets(paired_only=True)["total_matches"] == 3
+    assert queries.search_datasets(data_type="sequencing")["datasets"][0]["gse"] == "GSE90001"
+    d = queries.get_dataset("gse90001")
+    assert d["patient_state_matrix"]["2"]["actinic_keratosis"] == ["GSM922"]
+    assert d["papers"][0]["pmid"] == "99000001"
+    assert d["linked_trials"] == []          # no trials stored in this test
+    # unchanged series are skipped on the next run
+    res = geo.process_series(conn, {"gse": "GSE90001"}, use_llm=False)
+    assert res["changed"] is False
+
+
+def test_geo_needs_llm_and_llm_labels(env):
+    fake, conn = env
+    samples = geo.parse_soft_samples(fake.get(geo.ACC_URL, {"acc": "GSE90004"}).text)
+    geo.label_with_rules(samples)
+    assert geo.needs_llm(samples)
+    labels = {"design_note": "Non-lesional SE skin and AK from 2 donors.", "samples": [
+        {"gsm": "GSM7001", "tissue_state": "sun_exposed", "patient_id": "a"},
+        {"gsm": "GSM7002", "tissue_state": "actinic_keratosis", "patient_id": "a"},
+        {"gsm": "GSM7003", "tissue_state": "sun_exposed", "patient_id": "b"},
+        {"gsm": "GSM7004", "tissue_state": "actinic_keratosis", "patient_id": "b"}]}
+    claude = FakeClaude([[tool_use("record_labels", labels)]])
+    series = {"gse": "GSE90004", "title": "Lesional vs non-lesional", "summary": "N = non-lesional"}
+    monkey_fetch = lambda gse: samples  # noqa: E731
+    orig = geo.fetch_samples
+    geo.fetch_samples = monkey_fetch
+    try:
+        geo.process_series(conn, series, use_llm=True, client=claude)
+    finally:
+        geo.fetch_samples = orig
+    r = conn.execute("SELECT * FROM geo_series WHERE gse='GSE90004'").fetchone()
+    assert r["n_paired_patients"] == 2 and r["design_note"].startswith("Non-lesional")
+    assert r["labeller"].startswith("llm:")
+    assert "N = non-lesional" in claude.requests[0]["messages"][0]["content"]
+
+
+def test_geo_rule_edge_cases():
+    st = lambda **kw: geo.rule_state({"characteristics": {}, "title": "", "source": "", **kw})  # noqa: E731
+    assert st(characteristics={"tissue": "non-sun-exposed skin"}) == "sun_protected"
+    assert st(characteristics={"disease state": "SCC in situ"}) == "cscc_in_situ"
+    assert st(title="tumor-adjacent normal skin") == "perilesional"
+    assert st(title="AK adjacent to SCC") == "actinic_keratosis"
+    assert st(characteristics={"tissue": "basal cell carcinoma"}) == "other_condition"
+    assert st(title="SCC12 primary tumour") == "cscc_invasive"
+    assert st(title="peak 3") == "unknown"
+    pid = lambda t, ch=None: geo.rule_patient({"title": t, "characteristics": ch or {}})  # noqa: E731
+    assert pid("Patient_07 AK") == "7" and pid("P3_SCC") == "3" and pid("day 7 SCC") is None
+    assert pid("x", {"donor id": "Donor 12"}) == "12"
+
+
+def test_geo_export(env, tmp_path):
+    fake, conn = env
+    pipeline.update_geo(conn, use_llm=False)
+    ns, nm = pipeline.export_geo(conn, str(tmp_path / "s.csv"), str(tmp_path / "m.csv"))
+    assert ns == 4 and nm == 12 + 5 + 6 + 4
+    first = next(csv.DictReader(open(tmp_path / "s.csv")))
+    assert first["gse"] == "GSE90001"
+
+
+# ---------------------------------------------------------------- gene expression
+from skintrials import expression, genes  # noqa: E402
+
+GSE90004_LABELS = {"design_note": "SE skin and AK from 2 donors.", "samples": [
+    {"gsm": "GSM7001", "tissue_state": "sun_exposed", "patient_id": "a"},
+    {"gsm": "GSM7002", "tissue_state": "actinic_keratosis", "patient_id": "a"},
+    {"gsm": "GSM7003", "tissue_state": "sun_exposed", "patient_id": "b"},
+    {"gsm": "GSM7004", "tissue_state": "actinic_keratosis", "patient_id": "b"}]}
+
+
+@pytest.fixture
+def geo_env(env, tmp_path, monkeypatch):
+    fake, conn = env
+    monkeypatch.setattr(expression, "CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setattr(config, "PLOTS_DIR", tmp_path / "plots")
+    pipeline.update_geo(conn, use_llm=False)
+    # label the ambiguous series the way Claude would
+    s = {"gse": "GSE90004", "title": "Lesional vs non-lesional", "summary": "N/L", "data_type": "Expression profiling by array"}
+    monkeypatch.setattr(geo, "needs_llm", lambda samples: True)
+    geo.process_series(conn, s | {"pubmed_ids": []}, use_llm=True,
+                       client=FakeClaude([[tool_use("record_labels", GSE90004_LABELS)]]))
+    conn.execute("UPDATE geo_series SET data_type='Expression profiling by array' WHERE gse='GSE90004'")
+    conn.commit()
+    return fake, conn, tmp_path
+
+
+def test_parsers():
+    hdr, rows = expression._parse_table("!platform_table_begin\nID\tgene_assignment\n"
+                                        "1\tNM_1 // KRT17 // k17 // 17q // 3872 /// NR_2 // KRT17P1 // x // 1 // 9\n"
+                                        "2\t---\n!platform_table_end")
+    assert expression.probe_to_genes(hdr, rows) == {"1": ["KRT17", "KRT17P1"]}
+    with pytest.raises(expression.Skip):
+        expression.probe_to_genes(["ID", "SEQUENCE"], [["1", "ACGT"]])
+    import numpy as np
+    assert np.allclose(expression.to_log2(np.array([[1024.0, 2048.0], [4.0, 8.0]])), [[10, 11], [2, 3]])
+    logged = np.array([[7.0, 8.0], [3.0, 12.0]])
+    assert (expression.to_log2(logged) == logged).all()
+    assert expression._stub("GSE108008") == "GSE108nnn" and expression._stub("GSE503") == "GSEnnn"
+
+
+def test_gene_expression_end_to_end(geo_env):
+    fake, conn, tmp = geo_env
+    res = genes.gene_expression(conn, "krt17", out_dir=tmp / "plots")
+    assert res["found"] and res["datasets_used"] == 3
+    by = {d["dataset"]: d for d in res["datasets"]}
+    rna = by["GSE90001"]
+    assert list(rna["by_stage"]) == ["sun_protected", "sun_exposed", "actinic_keratosis", "cscc_invasive"]
+    meds = [v["median"] for v in rna["by_stage"].values()]
+    assert meds == sorted(meds) and rna["kruskal_p"] < 0.05 and rna["n_paired_patients"] == 3
+    arr = by["GSE90002"]
+    assert arr["by_stage"]["sun_protected"]["n"] == 2 and arr["by_stage"]["actinic_keratosis"]["median"] == 8.2
+    assert "model_system" not in arr["by_stage"]                       # HaCaT excluded
+    u133 = by["GSE90004"]
+    assert abs(u133["by_stage"]["sun_exposed"]["median"] - 7.73) < 0.02  # log2 applied, bright probe kept
+    assert {"gse": "GSE90003", "reason": "SuperSeries (uses GSE90002 instead)"} in res["skipped"]
+    assert res["pooled"]["by_stage_z"]["cscc_invasive"]["median"] > res["pooled"]["by_stage_z"]["sun_protected"]["median"]
+    assert Path(res["plot"]).stat().st_size > 20000 and Path(res["csv"]).exists()
+    # second call is served from cache: no new downloads
+    fake.calls.clear()
+    genes.gene_expression(conn, "KRT17", out_dir=tmp / "plots")
+    assert not [u for u, _ in fake.calls if "matrix" in u or "download" in u]
+
+
+def test_gene_alias_and_missing(geo_env):
+    fake, conn, tmp = geo_env
+    res = genes.gene_expression(conn, "P53", out_dir=tmp / "plots")      # alias -> TP53, RNA-seq only
+    assert res["datasets_used"] == 1
+    assert any("not measured" in s["reason"] for s in res["skipped"])
+    none = genes.gene_expression(conn, "NOTAGENE1", out_dir=tmp / "plots")
+    assert none["found"] is False and none["hint"]
+    assert genes.gene_expression(conn, "rm -rf /")["error"]
+
+
+def test_paired_wilcoxon():
+    recs = []
+    for p in range(6):
+        recs += [{"state": "sun_protected", "patient": str(p), "value": 1.0 + p * .1},
+                 {"state": "actinic_keratosis", "patient": str(p), "value": 2.0 + p * .1 + (p % 2) * .05}]
+    st = genes.panel_stats(recs)
+    pr = st["paired"][0]
+    assert pr["comparison"] == "AK vs SP" and pr["n_patients"] == 6 and pr["wilcoxon_p"] < 0.05
+
+
+def test_gene_tool_via_chat_and_mcp(geo_env):
+    fake, conn, tmp = geo_env
+    out = json.loads(chat.call_tool("gene_expression", {"gene": "KRT17", "stages": "sun_protected,actinic_keratosis"}))
+    assert out["found"] and all(set(d["by_stage"]) <= {"sun_protected", "actinic_keratosis"} for d in out["datasets"])
+    from skintrials import mcp_server
+    try:
+        from mcp import Client
+    except ImportError:
+        pytest.skip("needs mcp>=2")
+
+    async def go():
+        async with Client(mcp_server.build()) as c:
+            return await c.call_tool("gene_expression", {"gene": "KRT17"})
+    res = asyncio.run(go())
+    kinds = [c.type for c in res.content]
+    assert "image" in kinds and "text" in kinds
+
+
+# ---------------------------------------------------------------- website export
+def test_export_site(geo_env):
+    fake, conn, tmp = geo_env
+    from skintrials import site
+    pipeline.update_trials(conn)
+    pipeline.tag_pending(conn, use_llm=False)
+    res = site.export_site(conn, tmp / "site", ["KRT17", "NOTAGENE1"])
+    d = json.load(open(res["file"]))
+    assert d["sample"] is False and d["genes"] == ["KRT17"]
+    assert d["counts"]["trials"] == 5 and d["counts"]["paired_datasets"] == 3   # SuperSeries not counted
+    assert d["stage_counts"]["SP"]["datasets"] == 2 and d["stage_counts"]["AK"]["trials"] >= 3
+    t = next(x for x in d["trials"] if x["id"] == "NCT90000002")
+    assert t["st"] == ["cSCC"] and t["ph"] == "2"
+    g = json.load(open(tmp / "site" / "genes" / "KRT17.json"))
+    assert {p["key"] for p in g["panels"]} == {"GSE90001", "GSE90002", "GSE90004"}
+    assert all(len(r) == 4 for p in g["panels"] for r in p["recs"])
+    assert not list((tmp / "site" / "genes").glob("*.png"))

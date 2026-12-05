@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+update.log
+.pytest_cache/
+expr_cache/
+plots/

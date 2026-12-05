@@ -1,0 +1,8 @@
+requests>=2.31
+pydantic>=2.6
+anthropic>=0.40
+mcp>=1.2
+numpy>=1.26
+scipy>=1.11
+matplotlib>=3.8
+pytest>=8   # tests only

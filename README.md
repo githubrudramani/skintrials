@@ -1,0 +1,396 @@
+# skintrials
+
+**Clinical trials, papers and paired GEO datasets across sun-protected skin, sun-damaged skin, actinic keratosis and cutaneous squamous cell carcinoma, with gene-by-stage box plots and a Claude chat interface.**
+
+🌐 **Website:** <https://githubrudramani.github.io/skintrials/> (live after the first workflow run, see [GitHub automation](#github-automation))
+
+```
+ClinicalTrials.gov v2 ─┐                         ┌─ website (GitHub Pages)
+PubMed E-utilities ────┼─► SQLite ─► labelling ──┼─ MCP server → Claude Desktop / Claude Code
+GEO series + samples ──┘   (skintrials.db)       ├─ terminal chat (Claude API)
+                                                 └─ CSV exports, gene box plots
+```
+
+## What it does
+
+| | |
+|---|---|
+| **Collects** | Every ClinicalTrials.gov study on AK, cSCC, Bowen's disease, field cancerization and photodamage. Every page of results is fetched, and after the first run only records that changed. PubMed trials, RCTs, reviews and meta-analyses on the topic, plus any paper that cites a stored NCT id. Human GEO series on these tissues, with every sample's metadata. |
+| **Labels** | Trials and papers get schema-validated tags: stage, intervention class, drugs, setting, immunosuppressed population, and whether the study compares sun-protected with sun-damaged skin. Each GEO sample gets a stage and a patient id; rules handle most samples and Claude labels the series the rules can't. |
+| **Pairs** | For each dataset, records which stages each patient contributed, then counts paired patients and the combinations found, e.g. "SP + SD + AK + cSCC: 3 patients". |
+| **Plots** | Any gene by stage across every labelled dataset: box plots, same-patient lines, Kruskal–Wallis and paired Wilcoxon tests, CSV of all values. |
+| **Answers** | Claude chat over the database (retrieval-augmented generation) with 14 tools, citing NCT ids, PMIDs and GSE ids. |
+| **Publishes** | A daily GitHub Actions run refreshes everything and redeploys the interactive website. |
+
+## Contents
+
+1. [Quick start](#quick-start)
+2. [Commands](#commands)
+3. [Data sources](#data-sources)
+4. [Labelling](#labelling)
+5. [Paired datasets](#paired-datasets)
+6. [Gene expression by stage](#gene-expression-by-stage)
+7. [Chat with Claude](#chat-with-claude)
+8. [Website](#website)
+9. [GitHub automation](#github-automation)
+10. [Configuration](#configuration)
+11. [Database schema](#database-schema)
+12. [Project layout](#project-layout)
+13. [Testing](#testing)
+14. [Limitations](#limitations)
+
+---
+
+## Quick start
+
+Needs Python 3.10 or newer. Run all commands from this folder (the one containing `README.md`).
+
+### With conda (recommended)
+
+```bash
+conda create -n skintrials -c conda-forge python=3.12 numpy scipy matplotlib pandas requests pydantic pytest -y
+conda activate skintrials
+pip install anthropic mcp
+
+conda env config vars set NCBI_EMAIL=you@example.org        # NCBI asks for a contact address
+conda env config vars set ANTHROPIC_API_KEY=sk-ant-...      # optional: Claude tagging + chat
+conda deactivate && conda activate skintrials               # reload the variables
+```
+
+### With venv
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+export NCBI_EMAIL=you@example.org                           # PowerShell: $env:NCBI_EMAIL="..."
+export ANTHROPIC_API_KEY=sk-ant-...                         # optional
+```
+
+### First run
+
+```bash
+python -m pytest -q                                          # offline; expect all tests to pass
+python -m skintrials update --max-pages 1 --no-llm --skip-geo  # small live test (~2 min)
+python -m skintrials geo --max-series 20 --no-llm             # small GEO test
+python -m skintrials stats
+
+python -m skintrials update                                  # full run: 30–60 min the first time
+python -m skintrials expr-prefetch                           # expression data for gene plots
+python -m skintrials gene KRT17                              # → plots/KRT17_by_stage.png + .csv
+python -m skintrials chat                                    # needs ANTHROPIC_API_KEY
+```
+
+## Commands
+
+All commands accept `--db PATH` (default `skintrials.db`).
+
+| Command | What it does | Useful flags |
+|---|---|---|
+| `update` | Fetch new/changed trials, papers and GEO series, then tag them | `--full` refetch everything · `--no-llm` keyword tags only · `--skip-geo` · `--skip-papers` · `--max-pages N` / `--max-series N` quick tests · `--relink-all` search PubMed for every stored trial |
+| `geo` | GEO only: fetch series, label samples, score pairing | `--full` · `--no-llm` · `--max-series N` |
+| `tag` | Tag untagged/changed records; with an API key, upgrades keyword tags to Claude tags | `--no-llm` · `--limit N` |
+| `expr-prefetch` | Download expression matrices for every plottable dataset | `--gse GSE1 GSE2` · `--retry-skipped` |
+| `gene SYMBOL` | Box plot, CSV and statistics for one gene by stage | `--stages sun_protected,actinic_keratosis` · `--gse …` · `--no-download` · `--out DIR` |
+| `export [FILE]` | `trials.csv`: every trial with its tags and linked PMIDs | |
+| `export-geo` | `geo_datasets.csv` (one row per dataset) and `geo_samples.csv` (one row per sample) | `--series FILE` · `--samples FILE` |
+| `export-site` | JSON for the website (`site/data/`) | `--genes KRT17,TP53` · `--no-download` |
+| `stats` | Counts, stage and status breakdowns, most-paired datasets | |
+| `chat` | Terminal chat with Claude over the database | |
+| `mcp` | MCP server (stdio) for Claude Desktop / Claude Code | |
+
+## Data sources
+
+| Source | Access | What is used |
+|---|---|---|
+| [ClinicalTrials.gov API v2](https://clinicaltrials.gov/data-api/api) | Free, no key | Condition search with quoted phrases, every page (`nextPageToken`), incremental via `AREA[LastUpdatePostDate]` with a 2-day overlap |
+| [PubMed E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25501/) | Free; key optional (10 req/s vs 3) | Topic query (MeSH + title/abstract, filtered to trial/RCT/review/meta-analysis types) and NCT-id search in the databank (`[si]`) and title/abstract fields |
+| [GEO](https://www.ncbi.nlm.nih.gov/geo/) | Free | Series search (`db=gds`, human, `gse`), sample metadata (SOFT text), series matrices, platform annotation tables |
+| [NCBI GEO RNA-seq counts](https://www.ncbi.nlm.nih.gov/geo/info/rnaseqcounts.html) | Free | Uniformly re-processed TPM (GRCh38) for human RNA-seq series |
+
+Search terms live in `skintrials/config.py` (`CTGOV_CONDITION_QUERY`, `PUBMED_TOPIC_QUERY`, `GEO_QUERY`).
+
+## Labelling
+
+### Trials and papers
+
+Every record is tagged with this schema (`skintrials/schema.py`):
+
+| Field | Values |
+|---|---|
+| `tissue_states` | `sun_protected`, `sun_damaged_field`, `actinic_keratosis`, `cscc_in_situ`, `cscc_invasive`, `cscc_advanced` |
+| `intervention_classes` | `topical_field_therapy`, `photodynamic_therapy`, `pd1_pdl1_immunotherapy`, `egfr_inhibitor`, `chemoprevention`, `procedural`, `radiotherapy`, `intralesional_or_oncolytic`, `other`, `none_observational` |
+| `drugs` | generic names, lower-case |
+| `setting` | `prevention`, `field_treatment`, `lesion_treatment`, `neoadjuvant`, `adjuvant`, `advanced_disease_treatment`, `diagnostic_or_biomarker`, `observational`, `other` |
+| `immunosuppressed_population` | true for transplant recipients / immunosuppressed cohorts |
+| `compares_sun_protected_vs_damaged` | true when SP and SD skin (or lesions) are compared directly |
+| `one_line_summary` | one sentence |
+
+How tagging works:
+
+- **With `ANTHROPIC_API_KEY` set:** Claude (default `claude-haiku-5-5`) fills the schema through forced tool use. Output is validated with Pydantic, and invalid output is retried once with the error fed back.
+- **Without a key:** a keyword tagger fills the same fields, matching at word starts and requiring whole words for short terms.
+- **Re-tagging:** a record is re-tagged only when its content hash changes.
+
+### GEO samples
+
+| Label | Stage axis | Recognised from |
+|---|---|---|
+| `sun_protected` | SP | sun-protected, photoprotected, buttock, gluteal, inner upper arm, non-sun-exposed, "SP" |
+| `sun_exposed` | SD | sun-exposed, photodamaged, photoaged, solar elastosis, chronically UV-exposed, "SE"/"SD" |
+| `perilesional` | SD* | adjacent normal, non-lesional, uninvolved, peritumoral, tumour margin |
+| `normal_unspecified` | – | "normal", "healthy", "control" when exposure isn't stated |
+| `actinic_keratosis` | AK | actinic/solar keratosis, "AK" |
+| `cscc_in_situ` | SCCis | Bowen's disease, SCC in situ, SCCIS, intraepidermal carcinoma |
+| `cscc_invasive` | cSCC | (cutaneous) squamous cell carcinoma, cSCC, tumour, keratinocyte cancer |
+| `cscc_metastatic` | ADV | metastasis, lymph node |
+| `model_system` | excluded | cell lines (HaCaT, A431…), cultured cells, organoids, xenografts, non-human |
+| `other_condition` | excluded | BCC, melanoma, naevus, psoriasis, eczema, wounds, keratoacanthoma, Merkel |
+| `unknown` | excluded | |
+
+\* Perilesional and unspecified normal skin are stored separately; the website maps perilesional onto SD. Decide for your own analysis whether to count them as SD.
+
+How sample labelling works:
+
+- **Where labels are read from:** characteristics fields like `tissue:` or `disease state:` first, then the source name, then the title.
+- **Rule order:** the first matching rule wins, so "non-sun-exposed" becomes SP, "tumour-adjacent normal" becomes perilesional, and "AK adjacent to SCC" becomes AK.
+- **Patient ids:** taken from fields like `patient id:`, `donor:` or `subject:`, or from titles like `Patient_07` or `P3_AK`. They are normalised, so `01` and `1` count as the same person.
+- **When Claude takes over:** if more than 20% of samples are unknown or vaguely "normal", or there are several stages but no patient ids, Claude labels the whole series. It reads the series summary (which explains codes like N and L) and writes a one-line design note.
+
+## Paired datasets
+
+For each series, `geo_series` stores:
+
+- `states_present`
+- `n_patients_identified`
+- `n_paired_patients` (patients with ≥ 2 different stages)
+- `max_states_per_patient`
+- `combos` (e.g. `{"sun_protected + actinic_keratosis": 6}`)
+- `patients` (a patient → stages map)
+
+A GEO SuperSeries whose samples contain another series is flagged in `subseries`, so the same patients aren't counted twice.
+
+Ask in chat, *"Which datasets have SP, SD, AK and cSCC from the same patients?"*, or in Python:
+
+```python
+from skintrials import queries
+queries.find_matched_sets("sun_protected,sun_exposed,actinic_keratosis,cscc_invasive")
+```
+
+## Gene expression by stage
+
+```bash
+python -m skintrials expr-prefetch
+python -m skintrials gene KRT17
+python -m skintrials gene TP53 --stages sun_protected,sun_exposed,actinic_keratosis,cscc_invasive
+```
+
+### Which datasets are used
+
+A dataset is used when it has at least 2 labelled stages, contains expression data, and is neither single-cell nor a SuperSeries. Every skipped dataset is reported with its reason.
+
+### Where the values come from
+
+- **Microarrays:** the GEO series matrix (the submitters' processed values).
+  - Probes are mapped to genes with the platform's annotation (`Gene symbol`, `Symbol`, `ILMN_Gene`, or Affymetrix ST `gene_assignment`).
+  - Values are log2-transformed only when they don't already look logged; this is GEO2R's quantile rule.
+  - When several probes measure a gene, the probe with the highest mean is kept.
+  - Multi-platform series become one panel per platform.
+- **Bulk RNA-seq:** NCBI's TPM table, shown as log2(TPM+1). NCBI aliases are resolved, so P53 finds TP53.
+- **Excluded samples:** DNA samples, model systems and other conditions.
+
+### Output
+
+- **Plot** (`plots/<GENE>_by_stage.png`): one panel per dataset on its own scale, plus a pooled panel z-scored within each dataset. Same-patient samples are joined by grey lines, and colour bands mark non-lesional → AK → primary cSCC → metastatic.
+- **CSV** (`plots/<GENE>_by_stage.csv`): every value with its dataset, GSM id, patient, stage and z-score.
+- **Statistics:**
+  - per stage: n, median and IQR
+  - per dataset: Kruskal–Wallis p
+  - same-patient comparisons (SD vs SP, AK vs SD, AK vs SP, cSCC vs AK, cSCC vs SD, cSCC vs SP, cSCC vs perilesional, cSCC vs SCCis, metastatic vs cSCC): median paired difference, plus a Wilcoxon signed-rank p when at least 5 patients are paired
+
+Matrices are cached in `expr_cache/` as compressed `.npz` files, so repeat lookups don't download anything.
+
+## Chat with Claude
+
+### Claude Desktop
+
+Open Settings → Developer → Edit Config and add the snippet below. Use absolute paths. With conda, get the Python path from `python -c "import sys; print(sys.executable)"`.
+
+```json
+{
+  "mcpServers": {
+    "skintrials": {
+      "command": "/path/to/envs/skintrials/bin/python",
+      "args": ["-m", "skintrials", "--db", "/path/to/skintrials/skintrials.db", "mcp"],
+      "cwd": "/path/to/skintrials",
+      "env": { "NCBI_EMAIL": "you@example.org" }
+    }
+  }
+}
+```
+
+Restart Claude Desktop. Gene plots appear as images in the conversation.
+
+### Claude Code
+
+```bash
+claude mcp add skintrials -- /path/to/python -m skintrials --db /path/to/skintrials.db mcp
+```
+
+### Terminal
+
+```bash
+python -m skintrials chat
+```
+
+### Tools
+
+| Tool | Use |
+|---|---|
+| `database_overview` | Counts, last sync, allowed tag values |
+| `search_trials` | Filter by text, stage, intervention class, drug, status, phase, setting, immunosuppressed, results, dates |
+| `get_trial` | Full record, tags and linked papers |
+| `trend_counts` | Counts grouped by stage, class, drug, phase, status, setting, country, sponsor class, start year |
+| `recent_changes` | Trials new/updated in the last N days |
+| `search_papers`, `get_paper` | Stored PubMed literature |
+| `search_datasets` | GEO datasets by stages present, paired-only, data type |
+| `find_matched_sets` | Datasets where the **same patient** gave every listed stage |
+| `get_dataset` | Patient × stage matrix with GSM ids, linked papers and trials |
+| `gene_expression` | One gene by stage: statistics + box-plot image + CSV |
+| `live_trial_search`, `live_pubmed_search` | Query the live APIs |
+| `run_sql` | Read-only SQL (single SELECT; read-only connection) |
+
+Example questions:
+
+- "How many recruiting AK trials use topical field therapy vs PDT?"
+- "Which cSCC trials enrol transplant recipients, and are any published?"
+- "Neoadjuvant PD-1 trials in cSCC started since 2024: summarise their primary outcomes."
+- "Which GEO datasets have SP, SD, AK and cSCC from the same patients? If none, what's closest?"
+- "Plot KRT17 by stage. Is the AK vs sun-protected difference consistent in paired patients?"
+
+## Website
+
+`site/index.html` is a single static page. It has:
+
+- **Progression ribbon:** counts for each stage; click a stage to filter the explorer.
+- **Trial explorer:** search, stage, intervention class, status and immunosuppressed filters.
+- **Dataset explorer:** pick the stages the same patient must have, and it shows datasets with matching patients.
+- **Gene viewer:** interactive box plots with same-patient lines and hover details, for the genes listed in `SITE_GENES`.
+- **Documentation:** the reference sections from this README.
+
+The page loads `site/data/site.json` (written by `export-site`). If that file is missing, it falls back to `site/data/sample.json`, which is built from the offline test fixtures and clearly labelled as sample data.
+
+Preview it locally:
+
+```bash
+python -m skintrials export-site
+python -m http.server 8000 -d site      # open http://localhost:8000
+```
+
+## GitHub automation
+
+`.github/workflows/update-and-deploy.yml` runs daily at 07:17 UTC, on demand, and whenever `site/` changes.
+
+**One-time setup:**
+
+1. **Make the repository public** (Settings → General → Danger zone → Change visibility). GitHub Pages is free for public repositories; private repositories need a paid plan.
+2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
+3. **Settings → Secrets and variables → Actions → New repository secret:**
+   - `NCBI_EMAIL` (recommended)
+   - `ANTHROPIC_API_KEY` (optional; without it tagging uses keywords)
+   - `NCBI_API_KEY` (optional; faster PubMed)
+4. **Actions → Update data and deploy site → Run workflow.** The first run takes the longest.
+
+**What each run does:**
+
+1. Restores the database and expression cache.
+2. Runs `update`, `expr-prefetch` and the three exports.
+3. Commits `exports/*.csv` and `site/data/`.
+4. Saves the cache and uploads `skintrials.db` as a downloadable workflow artifact (kept 30 days).
+5. Deploys the page to `https://githubrudramani.github.io/skintrials/`.
+
+The database stays out of git because it grows past GitHub's file-size limits. If the cache is ever evicted, the next run rebuilds it.
+
+## Configuration
+
+| Environment variable | Default | Purpose |
+|---|---|---|
+| `SKINTRIALS_DB` | `skintrials.db` | Database path (or `--db`) |
+| `SKINTRIALS_CACHE` | `expr_cache` | Expression matrix cache |
+| `SKINTRIALS_PLOTS` | `plots` | Where gene plots go |
+| `SKINTRIALS_MODEL` | `claude-haiku-5-5` | Tagging and sample-labelling model |
+| `SKINTRIALS_CHAT_MODEL` | `claude-sonnet-5-5` | Terminal chat model |
+| `SKINTRIALS_SITE_GENES` | KRT17, TP53, CDKN2A, NOTCH1, MMP1, MMP10, PTHLH, SERPINB4, KRT16, S100A8, MKI67, TOP2A | Genes pre-computed for the website |
+| `ANTHROPIC_API_KEY` | – | Claude tagging, labelling, chat |
+| `NCBI_EMAIL`, `NCBI_API_KEY` | – | NCBI etiquette / higher rate limit |
+
+Search terms and keyword lists are in `skintrials/config.py`; tag categories in `skintrials/schema.py`; GEO labelling rules in `skintrials/geo.py`.
+
+## Database schema
+
+| Table | One row per | Key columns |
+|---|---|---|
+| `trials` | ClinicalTrials.gov study | `nct_id`, title, status, phases, dates, sponsor, enrollment, conditions, interventions, outcomes, countries, summary, eligibility, `raw` JSON |
+| `papers` | PubMed record | `pmid`, title, abstract, journal, year, DOI, publication types, MeSH, `nct_ids` |
+| `trial_papers` | trial–paper link | `nct_id`, `pmid` |
+| `tags` | tagged trial or paper | `entity_type`, `entity_id`, schema fields, `tagger` |
+| `geo_series` | GEO series | `gse`, data type, platforms, pairing summary, `patients`, `subseries`, `design_note` |
+| `geo_samples` | GEO sample | `gsm`, title, source, characteristics, organism, molecule, platform |
+| `geo_series_samples` | sample within a series | `gse`, `gsm`, `patient_id`, `tissue_state`, `labeller` |
+| `runs`, `state` | pipeline run / sync bookmark | |
+
+## Project layout
+
+```
+skintrials/
+├── skintrials/
+│   ├── __main__.py      command line
+│   ├── config.py        search terms, keywords, settings
+│   ├── schema.py        trial/paper tag schema (Pydantic)
+│   ├── ctgov.py         ClinicalTrials.gov fetcher
+│   ├── pubmed.py        PubMed search + parsing
+│   ├── geo.py           GEO series, sample labelling, pairing
+│   ├── expression.py    series matrices, platform maps, NCBI TPM, cache
+│   ├── genes.py         gene-by-stage statistics and plots
+│   ├── tagger.py        Claude + keyword tagging
+│   ├── pipeline.py      orchestration and CSV exports
+│   ├── queries.py       tools shared by chat and MCP
+│   ├── chat.py          terminal chat
+│   ├── mcp_server.py    MCP server
+│   ├── site.py          website JSON export
+│   ├── db.py, net.py    storage and HTTP helpers
+├── site/                website (index.html + data/)
+├── exports/             CSVs written by the workflow
+├── tests/               offline tests and fixtures
+└── .github/workflows/   daily update + Pages deploy
+```
+
+## Testing
+
+```bash
+python -m pytest -q
+```
+
+The 17 tests run fully offline against fake ClinicalTrials.gov, PubMed, GEO, NCBI and Claude responses (`tests/fakes.py`). They cover:
+
+- paging and incremental updates
+- paper linking
+- keyword and Claude tagging (including the retry on invalid output)
+- GEO labelling rules and edge cases
+- pairing and SuperSeries detection
+- series-matrix and platform parsing, log detection and probe collapsing
+- RNA-seq TPM and gene aliases
+- statistics, plots and the chat loop
+- the MCP server (including the returned image)
+- the website export
+
+`python tests/make_sample_site.py` regenerates the website's sample data.
+
+## Limitations
+
+- **Machine labels.** Stages and patient ids come from metadata typed in by the people who uploaded the data. Check the GEO page before analysing a dataset.
+- **Keyword fallback.** It over-tags; for example, "follow-up for cSCC" counts as a cSCC study. Use an API key for better tags.
+- **Exploratory statistics.** P-values are not corrected for multiple testing. Each dataset keeps its own scale, and the pooled panel can shift with stage composition.
+- **Skipped data.** RNA-seq series without NCBI-computed counts, and single-cell series, are skipped.
+- **Controlled access.** Raw human sequencing data is often controlled-access (dbGaP / EGA).
+- **Other registries.** Trials registered only outside ClinicalTrials.gov (EU CTIS, WHO ICTRP) are not yet included.
+- **Not medical advice.** This is a research tool.

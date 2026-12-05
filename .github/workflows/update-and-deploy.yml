@@ -1,0 +1,97 @@
+name: Update data and deploy site
+
+on:
+  schedule:
+    - cron: "17 7 * * *"      # daily, 07:17 UTC
+  workflow_dispatch: {}       # "Run workflow" button
+  push:
+    branches: [main]
+    paths: ["site/**"]        # redeploy the page when it changes (no data refresh)
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: skintrials
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      # The SQLite database and downloaded expression matrices are kept in the Actions cache
+      # (too big for git). If the cache is ever evicted, the next run simply rebuilds them.
+      - name: Restore database and expression cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            skintrials.db
+            expr_cache
+          key: skintrials-${{ github.run_id }}
+          restore-keys: skintrials-
+
+      - name: Fetch, label, export
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
+          NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}
+        run: |
+          python -m skintrials update
+          python -m skintrials expr-prefetch
+          python -m skintrials export exports/trials.csv
+          python -m skintrials export-geo --series exports/geo_datasets.csv --samples exports/geo_samples.csv
+          python -m skintrials export-site
+          python -m skintrials stats
+
+      - name: Save database and expression cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            skintrials.db
+            expr_cache
+          key: skintrials-${{ github.run_id }}
+
+      - name: Upload database as a downloadable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: skintrials-db
+          path: skintrials.db
+          retention-days: 30
+
+      - name: Commit exports and site data
+        run: |
+          git config user.name "skintrials-bot"
+          git config user.email "skintrials-bot@users.noreply.github.com"
+          git add exports site/data
+          git diff --cached --quiet || git commit -m "Data update $(date -u +%F)"
+          git push
+
+  deploy:
+    needs: update
+    if: always() && (needs.update.result == 'success' || needs.update.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
