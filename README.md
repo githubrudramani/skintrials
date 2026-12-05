@@ -19,7 +19,8 @@ GEO series + samples ──┘   (skintrials.db)       ├─ terminal chat (Cla
 | **Labels** | Trials and papers get schema-validated tags: stage, intervention class, drugs, setting, immunosuppressed population, and whether the study compares sun-protected with sun-damaged skin. Each GEO sample gets a stage and a patient id; rules handle most samples and Claude labels the series the rules can't. |
 | **Pairs** | For each dataset, records which stages each patient contributed, then counts paired patients and the combinations found, e.g. "SP + SD + AK + cSCC: 3 patients". |
 | **Plots** | Any gene by stage across every labelled dataset: box plots, same-patient lines, Kruskal–Wallis and paired Wilcoxon tests, CSV of all values. |
-| **Answers** | Claude chat over the database (retrieval-augmented generation) with 14 tools, citing NCT ids, PMIDs and GSE ids. |
+| **Scores** | Signature scores by stage for the gene sets in `gene_sets.csv`: the four Project axes (RET, STAT1, PD-L1, HDAC1/2 and TP63), keratinocyte state, immune checkpoint and TLR4 pathways. |
+| **Answers** | Claude chat over the database (retrieval-augmented generation) with 16 tools, citing NCT ids, PMIDs and GSE ids. |
 | **Publishes** | A daily GitHub Actions run refreshes everything and redeploys the interactive website. |
 
 ## Contents
@@ -91,6 +92,7 @@ All commands accept `--db PATH` (default `skintrials.db`).
 | `tag` | Tag untagged/changed records; with an API key, upgrades keyword tags to Claude tags | `--no-llm` · `--limit N` |
 | `expr-prefetch` | Download expression matrices for every plottable dataset | `--gse GSE1 GSE2` · `--retry-skipped` |
 | `gene SYMBOL` | Box plot, CSV and statistics for one gene by stage | `--stages sun_protected,actinic_keratosis` · `--gse …` · `--no-download` · `--out DIR` |
+| `geneset [NAME]` | Signature score by stage for a set in `gene_sets.csv`; no name lists the sets | `--genes A,B,C` ad-hoc set · `--stages …` · `--out DIR` |
 | `export [FILE]` | `trials.csv`: every trial with its tags and linked PMIDs | |
 | `export-geo` | `geo_datasets.csv` (one row per dataset) and `geo_samples.csv` (one row per sample) | `--series FILE` · `--samples FILE` |
 | `export-site` | JSON for the website (`site/data/`) | `--genes KRT17,TP53` · `--no-download` |
@@ -209,6 +211,41 @@ A dataset is used when it has at least 2 labelled stages, contains expression da
 
 Matrices are cached in `expr_cache/` as compressed `.npz` files, so repeat lookups don't download anything.
 
+Gene lookup also follows NCBI aliases (P53 → TP53, IL8 → CXCL8) in both directions, for arrays as well as RNA-seq. An alias that is another gene's official symbol is never followed.
+
+### Gene sets and signature scores
+
+`gene_sets.csv` defines the genes and signatures on the website and in the `geneset` command:
+
+| Column | Meaning |
+|---|---|
+| `group` | Heading on the website, e.g. `Project 1: RET` |
+| `set` | Set name, e.g. `REACTOME RET signaling` |
+| `kind` | `signature` (gets a score), `genes` (a browsing list) or `note` (text shown with the group) |
+| `gene` | Symbol as supplied (the Project lists use mouse symbols) |
+| `human` | Human symbol used against GEO; empty = no human ortholog, skipped |
+| `note` | For `note` rows |
+
+**How the score is computed:** within each dataset panel, every gene in the set is z-scored across the labelled samples, and a sample's score is the mean of those z-scores. A panel needs at least 3 of the set's genes (or all of them, for sets smaller than 3). The genes used and missing are reported for each panel.
+
+**What's in it now:**
+
+- Projects 1–4 (RET, STAT1, PD-L1, HDAC1/2 and TP63): targets with their partner genes, and the nine signatures from the analysis config.
+- Keratinocyte state: basal, differentiated and proliferating.
+- Immune checkpoint and TLR4: a 16-gene shortlist, plus the PD-L1 and TLR4 pathway lists split into their commented sub-groups.
+
+**Symbol conversion:** mouse symbols were converted to human, mostly by upper-casing. The exceptions:
+
+- Trp63 → TP63
+- Zfp750 → ZNF750
+- Oasl2 → OASL
+- Dsg1a and Dsg1b → DSG1
+- Tde2l → SERINC5
+- Ift25 → HSPB11
+- Alox12e and D930024E11 have no human ortholog, so they're skipped
+
+In the human lists, four old names were updated: MD2 → LY96, TIM3 → HAVCR2, IKBKA → CHUK, IL8 → CXCL8. Check these conversions; the `human` column is the one to edit.
+
 ## Chat with Claude
 
 ### Claude Desktop
@@ -256,6 +293,7 @@ python -m skintrials chat
 | `find_matched_sets` | Datasets where the **same patient** gave every listed stage |
 | `get_dataset` | Patient × stage matrix with GSM ids, linked papers and trials |
 | `gene_expression` | One gene by stage: statistics + box-plot image + CSV |
+| `gene_set_score`, `list_gene_sets` | Signature score by stage for a set in `gene_sets.csv` or an ad-hoc gene list, with image |
 | `live_trial_search`, `live_pubmed_search` | Query the live APIs |
 | `run_sql` | Read-only SQL (single SELECT; read-only connection) |
 
@@ -274,7 +312,7 @@ Example questions:
 - **Progression ribbon:** counts for each stage; click a stage to filter the explorer.
 - **Trial explorer:** search, stage, intervention class, status and immunosuppressed filters.
 - **Dataset explorer:** pick the stages the same patient must have, and it shows datasets with matching patients.
-- **Gene viewer:** interactive box plots with same-patient lines and hover details, for the genes listed in `SITE_GENES`.
+- **Gene and signature viewer:** interactive box plots with same-patient lines and hover details for every gene and signature score in `gene_sets.csv`, grouped by project, with search.
 - **Documentation:** the reference sections from this README.
 
 The page loads `site/data/site.json` (written by `export-site`). If that file is missing, it falls back to `site/data/sample.json`, which is built from the offline test fixtures and clearly labelled as sample data.
@@ -319,7 +357,8 @@ The database stays out of git because it grows past GitHub's file-size limits. I
 | `SKINTRIALS_PLOTS` | `plots` | Where gene plots go |
 | `SKINTRIALS_MODEL` | `claude-haiku-5-5` | Tagging and sample-labelling model |
 | `SKINTRIALS_CHAT_MODEL` | `claude-sonnet-5-5` | Terminal chat model |
-| `SKINTRIALS_SITE_GENES` | KRT17, TP53, CDKN2A, NOTCH1, MMP1, MMP10, PTHLH, SERPINB4, KRT16, S100A8, MKI67, TOP2A | Genes pre-computed for the website |
+| `SKINTRIALS_GENE_SETS` | `gene_sets.csv` | Genes and signatures for the website and `geneset` |
+| `SKINTRIALS_SITE_GENES` | KRT17, TP53, … | Fallback website genes if `gene_sets.csv` is missing |
 | `ANTHROPIC_API_KEY` | – | Claude tagging, labelling, chat |
 | `NCBI_EMAIL`, `NCBI_API_KEY` | – | NCBI etiquette / higher rate limit |
 
@@ -357,6 +396,7 @@ skintrials/
 │   ├── chat.py          terminal chat
 │   ├── mcp_server.py    MCP server
 │   ├── site.py          website JSON export
+├── gene_sets.csv        genes and signatures shown on the website
 │   ├── db.py, net.py    storage and HTTP helpers
 ├── site/                website (index.html + data/)
 ├── exports/             CSVs written by the workflow
@@ -370,7 +410,7 @@ skintrials/
 python -m pytest -q
 ```
 
-The 17 tests run fully offline against fake ClinicalTrials.gov, PubMed, GEO, NCBI and Claude responses (`tests/fakes.py`). They cover:
+The 21 tests run fully offline against fake ClinicalTrials.gov, PubMed, GEO, NCBI and Claude responses (`tests/fakes.py`). They cover:
 
 - paging and incremental updates
 - paper linking
@@ -381,6 +421,7 @@ The 17 tests run fully offline against fake ClinicalTrials.gov, PubMed, GEO, NCB
 - RNA-seq TPM and gene aliases
 - statistics, plots and the chat loop
 - the MCP server (including the returned image)
+- gene sets: loading, signature scores, safe alias resolution
 - the website export
 
 `python tests/make_sample_site.py` regenerates the website's sample data.

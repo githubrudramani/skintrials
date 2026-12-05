@@ -34,7 +34,7 @@ def build(out_dir=ROOT / "site" / "data"):
     geo.needs_llm = real_needs
     conn.execute("UPDATE geo_series SET data_type='Expression profiling by array' WHERE gse='GSE90004'")
     conn.commit()
-    return site.export_site(conn, out_dir, ["KRT17", "TP53"], sample=True)
+    return site.export_site(conn, out_dir, sample=True, gene_sets=ROOT / "tests" / "fixture_gene_sets.csv")
 
 
 if __name__ == "__main__":

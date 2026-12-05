@@ -396,6 +396,40 @@ def gene_expression(gene: str, datasets: str | None = None, stages: str | None =
                                      out_dir=config.PLOTS_DIR)
 
 
+def gene_set_score(set_name: str | None = None, genes: str | None = None, datasets: str | None = None,
+                   stages: str | None = None) -> dict:
+    """Score of a gene signature by stage: per sample, the mean within-dataset z-score of its genes.
+    set_name: a set from gene_sets.csv (e.g. 'REACTOME RET signaling', 'TLR4: NF-kB branch'); or
+    genes: comma-separated symbols for an ad-hoc set. Saves a box plot + CSV like gene_expression.
+    A dataset needs at least 3 of the genes (or all, for sets smaller than 3)."""
+    from . import genes as G
+    if set_name:
+        st = G.find_set(set_name, config.GENE_SETS_FILE)
+        if not st:
+            names = [s["name"] for g in G.load_gene_sets(config.GENE_SETS_FILE)["groups"] for s in g["sets"]]
+            return {"error": f"no set named {set_name!r}", "available_sets": names}
+        name, glist, note = st["name"], st["genes"], st.get("note", "")
+    elif genes:
+        name, glist, note = "Custom set", [g for g in genes.split(",") if g.strip()], ""
+    else:
+        return {"error": "give set_name or genes"}
+    gses = [g.strip().upper() for g in datasets.split(",")] if datasets else None
+    with _conn() as c:
+        res = G.set_expression(c, name, glist, gses=gses, states=_states_arg(stages) or None,
+                               out_dir=config.PLOTS_DIR)
+    if note:
+        res["project_note"] = note
+    return res
+
+
+def list_gene_sets() -> dict:
+    """Gene lists and signatures available in gene_sets.csv, grouped by project."""
+    from . import genes as G
+    return {"groups": [{"group": g["name"], "note": g["note"],
+                        "sets": [{"name": s["name"], "kind": s["kind"], "genes": s["genes"]} for s in g["sets"]]}
+                       for g in G.load_gene_sets(config.GENE_SETS_FILE)["groups"]]}
+
+
 ALL_TOOLS = [database_overview, search_trials, get_trial, trend_counts, recent_changes,
              search_papers, get_paper, search_datasets, find_matched_sets, get_dataset,
-             gene_expression, live_trial_search, live_pubmed_search, run_sql]
+             gene_expression, gene_set_score, list_gene_sets, live_trial_search, live_pubmed_search, run_sql]

@@ -142,7 +142,8 @@ def _rnaseq_tpm():
 
 HUMAN_ANNOT = ("GeneID\tSymbol\tDescription\tSynonyms\n3872\tKRT17\tkeratin 17\tPC2|PCHC1\n"
                "7157\tTP53\ttumor protein p53\tP53|LFS1\n" +
-               "".join(f"{100000 + i}\tGENE{i}\tfiller\t\n" for i in range(20)))
+               "100000\tGENE0\tfiller\tTP53\n" +   # an alias that is another gene's official symbol: must be ignored
+               "".join(f"{100000 + i}\tGENE{i}\tfiller\t\n" for i in range(1, 20)))
 
 
 def _series_matrix(gse, gpl, probes, values):

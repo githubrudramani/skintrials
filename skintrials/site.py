@@ -69,35 +69,61 @@ def _stage_counts(trials, datasets, conn):
     return c
 
 
+def _write_result(res, path: Path, sample: bool):
+    """Compact JSON for one gene or gene-set result (stats + raw points from its CSV)."""
+    recs = {}
+    with open(res["csv"]) as f:
+        for row in csv.DictReader(f):
+            recs.setdefault(row["dataset"], []).append(
+                [row["stage"], float(row["value"]), row["patient_id"] or None, row["gsm"]])
+    panels = [{"key": d["dataset"], "platform": d["platform"], "scale": d["scale"], "kw": d["kruskal_p"],
+               "pp": d["n_paired_patients"], "paired": d["paired"], "recs": recs.get(d["dataset"], []),
+               **({"used": d["genes_used"], "missing": d["genes_missing"]} if "genes_used" in d else {})}
+              for d in res["datasets"]]
+    path.write_text(json.dumps({"gene": res.get("gene") or res.get("set"), "panels": panels,
+                                "skipped": res["skipped"], "sample": sample}, separators=(",", ":")))
+    Path(res["plot"]).unlink(missing_ok=True)   # the page draws its own plots
+    Path(res["csv"]).unlink(missing_ok=True)
+
+
 def export_site(conn, out_dir: str | Path = "site/data", gene_list: list[str] | None = None,
-                fetch: bool = True, sample: bool = False) -> dict:
+                fetch: bool = True, sample: bool = False, gene_sets: str | Path | None = None) -> dict:
     out_dir = Path(out_dir)
     gene_dir = out_dir / ("sample-genes" if sample else "genes")
     gene_dir.mkdir(parents=True, exist_ok=True)
+    for old in gene_dir.glob("*.json"):   # drop genes/sets no longer listed
+        old.unlink()
     trials, datasets = _trials(conn), _datasets(conn)
     one = lambda q: conn.execute(q).fetchone()[0]  # noqa: E731
-    made = []
-    for g in gene_list if gene_list is not None else config.SITE_GENES:
+
+    groups = genes.load_gene_sets(gene_sets or config.GENE_SETS_FILE)["groups"]
+    if gene_list is not None or not groups:
+        groups = [{"name": "Genes", "note": "", "sets": [
+            {"name": "Genes", "kind": "genes", "genes": [g.strip().upper() for g in (gene_list or config.SITE_GENES)]}]}]
+
+    measured = {}
+    for g in dict.fromkeys(x for grp in groups for st in grp["sets"] for x in st["genes"]):
         res = genes.gene_expression(conn, g, fetch=fetch, out_dir=gene_dir)
-        if not res.get("found"):
-            continue
-        panels = []
-        for d in res["datasets"]:
-            panels.append({"key": d["dataset"], "platform": d["platform"], "scale": d["scale"],
-                           "kw": d["kruskal_p"], "pp": d["n_paired_patients"], "paired": d["paired"]})
-        # raw points from the CSV the gene run wrote
-        recs = {}
-        with open(res["csv"]) as f:
-            for row in csv.DictReader(f):
-                recs.setdefault(row["dataset"], []).append(
-                    [row["stage"], float(row["value"]), row["patient_id"] or None, row["gsm"]])
-        for p in panels:
-            p["recs"] = recs.get(p["key"], [])
-        (gene_dir / f"{res['gene']}.json").write_text(json.dumps(
-            {"gene": res["gene"], "panels": panels, "skipped": res["skipped"], "sample": sample}))
-        made.append(res["gene"])
-        for ext in ("png", "csv"):  # keep the folder small; JSON is enough for the page
-            Path(res[ext if ext == "csv" else "plot"]).unlink(missing_ok=True)
+        measured[g] = bool(res.get("found"))
+        if measured[g]:
+            _write_result(res, gene_dir / f"{g}.json", sample)
+
+    out_groups = []
+    for grp in groups:
+        items = []
+        for st in grp["sets"]:
+            if st["kind"] != "signature":
+                continue
+            res = genes.set_expression(conn, st["name"], st["genes"], fetch=fetch, out_dir=gene_dir)
+            if res.get("found"):
+                _write_result(res, gene_dir / f"{res['file_stem']}.json", sample)
+            items.append({"t": "set", "id": res.get("file_stem"), "label": st["name"], "n": len(st["genes"]),
+                          "ok": bool(res.get("found")),
+                          "absent": [g for g in st["genes"] if not measured.get(g)]})
+        for g in dict.fromkeys(x for st in grp["sets"] for x in st["genes"]):
+            items.append({"t": "gene", "id": g, "label": g, "ok": measured.get(g, False)})
+        out_groups.append({"name": grp["name"], "note": grp.get("note", ""), "items": items})
+
     payload = {
         "generated": date.today().isoformat(), "sample": sample,
         "counts": {"trials": len(trials), "papers": one("SELECT count(*) FROM papers"),
@@ -106,8 +132,12 @@ def export_site(conn, out_dir: str | Path = "site/data", gene_list: list[str] | 
                    "samples": one("SELECT count(*) FROM geo_samples")},
         "last_sync": {k: db.get_state(conn, k) for k in ("ctgov_last_sync", "pubmed_last_sync", "geo_last_sync")},
         "stage_counts": _stage_counts(trials, datasets, conn),
-        "trials": trials, "datasets": datasets, "genes": made,
+        "trials": trials, "datasets": datasets,
+        "genes": [g for g, ok in measured.items() if ok], "groups": out_groups,
     }
     name = "sample.json" if sample else "site.json"
     (out_dir / name).write_text(json.dumps(payload, separators=(",", ":")))
-    return {"file": str(out_dir / name), "trials": len(trials), "datasets": len(datasets), "genes": made}
+    n_sets = sum(1 for g in out_groups for i in g["items"] if i["t"] == "set" and i["ok"])
+    return {"file": str(out_dir / name), "trials": len(trials), "datasets": len(datasets),
+            "genes": payload["genes"], "sets": n_sets,
+            "not_measured": [g for g, ok in measured.items() if not ok]}

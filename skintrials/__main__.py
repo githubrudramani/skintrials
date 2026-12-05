@@ -7,6 +7,7 @@
   export-geo write geo_datasets.csv + geo_samples.csv
   expr-prefetch  download expression data for every plottable GEO dataset (makes gene look-ups fast)
   gene SYMBOL    box plot + stats of one gene by stage, e.g. `gene KRT17`
+  geneset NAME   signature score by stage for a set in gene_sets.csv (or --genes A,B,C)
   export-site    write site/data/*.json for the interactive web page (site/index.html)
   stats      quick summary of what is stored
   chat       terminal chat with the data (needs ANTHROPIC_API_KEY)
@@ -60,6 +61,12 @@ def main():
     gn.add_argument("--stages", help="comma-separated subset, e.g. sun_protected,actinic_keratosis")
     gn.add_argument("--no-download", action="store_true", help="use cached data only")
     gn.add_argument("--out", default=str(config.PLOTS_DIR))
+
+    gs = sub.add_parser("geneset", help="signature score by stage")
+    gs.add_argument("name", nargs="?", help="set name from gene_sets.csv; omit to list sets")
+    gs.add_argument("--genes", help="comma-separated symbols for an ad-hoc set")
+    gs.add_argument("--stages")
+    gs.add_argument("--out", default=str(config.PLOTS_DIR))
 
     es = sub.add_parser("export-site", help="JSON for the web page")
     es.add_argument("--out", default="site/data")
@@ -117,10 +124,37 @@ def main():
                           f"median diff {pr['median_difference']} p={pr['wilcoxon_p']}")
             if res["skipped"]:
                 print(f"  skipped {len(res['skipped'])} datasets (see JSON via chat/MCP for reasons)")
+    elif a.cmd == "geneset":
+        from . import genes, queries
+        if not a.name and not a.genes:
+            for g in genes.load_gene_sets(config.GENE_SETS_FILE)["groups"]:
+                print(g["name"])
+                for st in g["sets"]:
+                    print(f"  [{st['kind']}] {st['name']} ({len(st['genes'])} genes)")
+            return
+        if a.name:
+            st = genes.find_set(a.name, config.GENE_SETS_FILE)
+            if not st:
+                print(f"No set named {a.name!r}. Run `python -m skintrials geneset` to list them.")
+                return
+            name, glist = st["name"], st["genes"]
+        else:
+            name, glist = "Custom set", a.genes.split(",")
+        res = genes.set_expression(conn, name, glist, states=queries._states_arg(a.stages) or None, out_dir=a.out)
+        if not res.get("found"):
+            print(json.dumps(res, indent=2))
+        else:
+            print(f"{name}: {res['datasets_used']} datasets -> {res['plot']}")
+            for d in res["datasets"]:
+                print(f"  {d['dataset']:<18} {len(d['genes_used'])}/{len(res['genes'])} genes  KW p={d['kruskal_p']}  " +
+                      "  ".join(f"{k}:{v['median']}" for k, v in d["by_stage"].items()))
     elif a.cmd == "export-site":
         from . import site
         res = site.export_site(conn, a.out, a.genes.split(",") if a.genes else None, fetch=not a.no_download)
-        print(f"Wrote {res['file']}: {res['trials']} trials, {res['datasets']} datasets, genes {res['genes']}")
+        print(f"Wrote {res['file']}: {res['trials']} trials, {res['datasets']} datasets, "
+              f"{len(res['genes'])} genes, {res['sets']} signature scores")
+        if res["not_measured"]:
+            print(f"  not measured in any dataset: {', '.join(res['not_measured'])}")
     elif a.cmd == "stats":
         from . import queries
         print(json.dumps(queries.database_overview() | {

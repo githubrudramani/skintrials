@@ -29,9 +29,10 @@ PAIRS = [("sun_protected", "sun_exposed"), ("sun_exposed", "actinic_keratosis"),
 
 
 # --------------------------------------------------------------------------- data
-def collect(conn, gene: str, gses=None, states=None, fetch=True):
-    keep, skipped = ex.eligible_series(conn, gses)
-    panels = []
+def _iter_panels(conn, gses, fetch, skipped):
+    """Yield (series row, panel, sample labels) for every plottable dataset panel."""
+    keep, sk = ex.eligible_series(conn, gses)
+    skipped.extend(sk)
     for r in keep:
         try:
             loaded = ex.panels_for(r["gse"], r["data_type"], fetch=fetch)
@@ -43,20 +44,75 @@ def collect(conn, gene: str, gses=None, states=None, fetch=True):
             continue
         labels = ex.sample_labels(conn, r["gse"])
         for p in loaded:
-            row = p.row(gene)
+            yield r, p, labels
+
+
+def _labelled(p, labels, states):
+    """Column indices of samples with a usable stage label -> (index, gsm, stage, patient)."""
+    out = []
+    for j, gsm in enumerate(p.samples):
+        st, pid = labels.get(str(gsm), (None, None))
+        if st in ORDER and (not states or st in states):
+            out.append((j, str(gsm), st, pid))
+    return out
+
+
+def _panel(r, p, recs, skipped, scale=None, **extra):
+    if len({x["state"] for x in recs}) < 2:
+        skipped.append({"gse": p.key, "reason": "fewer than 2 stages after filtering"})
+        return None
+    return {"key": p.key, "gse": r["gse"], "platform": p.platform, "kind": p.kind,
+            "scale": scale or p.scale, "title": r["title"], "records": recs, **extra}
+
+
+def collect(conn, gene: str, gses=None, states=None, fetch=True):
+    panels, skipped = [], []
+    for r, p, labels in _iter_panels(conn, gses, fetch, skipped):
+        row = p.row(gene)
+        if row is None:
+            skipped.append({"gse": p.key, "reason": f"{gene} not measured on {p.platform}"})
+            continue
+        recs = [{"gsm": gsm, "state": st, "patient": pid, "value": float(row[j])}
+                for j, gsm, st, pid in _labelled(p, labels, states) if math.isfinite(float(row[j]))]
+        panel = _panel(r, p, recs, skipped)
+        if panel:
+            panels.append(panel)
+    return panels, skipped
+
+
+def collect_set(conn, genes: list[str], gses=None, states=None, fetch=True, min_genes: int | None = None):
+    """Signature score per sample = mean of the genes' z-scores (z within each dataset panel,
+    over its labelled samples). A panel needs at least min_genes of the genes (default: 3, or all if fewer)."""
+    genes = list(dict.fromkeys(g.strip().upper() for g in genes if g.strip()))
+    need = min_genes or min(3, len(genes))
+    panels, skipped = [], []
+    for r, p, labels in _iter_panels(conn, gses, fetch, skipped):
+        cols = _labelled(p, labels, states)
+        if not cols:
+            continue
+        idx = [c[0] for c in cols]
+        used, zs = [], []
+        for g in genes:
+            row = p.row(g)
             if row is None:
-                skipped.append({"gse": p.key, "reason": f"{gene} not measured on {p.platform}"})
                 continue
-            recs = []
-            for j, gsm in enumerate(p.samples):
-                st, pid = labels.get(str(gsm), (None, None))
-                if st in ORDER and (not states or st in states) and math.isfinite(float(row[j])):
-                    recs.append({"gsm": str(gsm), "state": st, "patient": pid, "value": float(row[j])})
-            if len({x["state"] for x in recs}) < 2:
-                skipped.append({"gse": p.key, "reason": "fewer than 2 stages after filtering"})
-                continue
-            panels.append({"key": p.key, "gse": r["gse"], "platform": p.platform, "kind": p.kind,
-                           "scale": p.scale, "title": r["title"], "records": recs})
+            v = np.asarray(row, dtype=float)[idx]
+            sd = np.nanstd(v, ddof=1) if np.isfinite(v).sum() > 1 else 0
+            if not sd or not np.isfinite(sd):
+                continue  # constant or missing in this dataset: carries no information
+            used.append(g)
+            zs.append((v - np.nanmean(v)) / sd)
+        if len(used) < need:
+            skipped.append({"gse": p.key, "reason": f"only {len(used)} of {len(genes)} genes measured"})
+            continue
+        with np.errstate(all="ignore"):
+            score = np.nanmean(np.vstack(zs), axis=0)
+        recs = [{"gsm": gsm, "state": st, "patient": pid, "value": float(score[k])}
+                for k, (j, gsm, st, pid) in enumerate(cols) if math.isfinite(float(score[k]))]
+        panel = _panel(r, p, recs, skipped, scale=f"score (mean z of {len(used)} genes)",
+                       genes_used=used, genes_missing=[g for g in genes if g not in used])
+        if panel:
+            panels.append(panel)
     return panels, skipped
 
 
@@ -147,7 +203,7 @@ def _draw_panel(ax, recs, value_key, title, subtitle, ylabel, rng):
     return {TIER[s] for s in states}
 
 
-def plot(gene, panels, pooled, path, max_panels=11):
+def plot(title, panels, pooled, path, max_panels=11):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -173,7 +229,7 @@ def plot(gene, panels, pooled, path, max_panels=11):
     for ax in list(axes.flat)[len(items):]:
         ax.axis("off")
 
-    fig.suptitle(f"{gene} expression by stage", x=0.01, y=0.995, ha="left", fontsize=14,
+    fig.suptitle(title, x=0.01, y=0.995, ha="left", fontsize=14,
                  color=INK, fontweight="bold")
     handles = [Patch(facecolor=TIER_COLORS[t], edgecolor=TIER_COLORS[t], label=TIER_NAMES[t]) for t in sorted(tiers)]
     fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.01, 0.975 - 0.02 / nrows),
@@ -191,7 +247,48 @@ def plot(gene, panels, pooled, path, max_panels=11):
     plt.close(fig)
 
 
-# --------------------------------------------------------------------------- entry point
+# --------------------------------------------------------------------------- entry points
+def _slug(name: str) -> str:
+    return re.sub(r"[^A-Za-z0-9]+", "-", name).strip("-")[:60] or "set"
+
+
+def _report(label, title, stem, panels, skipped, out_dir, max_panels, extra_cols=False):
+    for p in panels:
+        _z(p["records"])
+        p["stats"] = panel_stats(p["records"])
+    panels.sort(key=lambda p: (-p["stats"]["n_paired_patients"], -len(p["records"])))
+    pooled = None
+    if len(panels) >= 2:
+        recs = [dict(x, value=x["z"], patient=f"{p['key']}:{x['patient']}" if x["patient"] else None)
+                for p in panels for x in p["records"]]
+        for x in recs:
+            x["z"] = x["value"]
+        pooled = {"records": recs, "n_datasets": len(panels), "stats": panel_stats(recs)}
+    out_dir = Path(out_dir)
+    png, csv_path = out_dir / f"{stem}_by_stage.png", out_dir / f"{stem}_by_stage.csv"
+    plot(title, panels, pooled, png, max_panels)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with open(csv_path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["dataset", "platform", "gsm", "patient_id", "stage", "value", "scale", "z_within_dataset"])
+        for p in panels:
+            for x in p["records"]:
+                w.writerow([p["key"], p["platform"], x["gsm"], x["patient"], x["state"],
+                            round(x["value"], 4), p["scale"], round(x["z"], 4)])
+    return {
+        "found": True, "datasets_used": len(panels),
+        "pooled": pooled and {"by_stage_z": pooled["stats"]["by_stage"], "kruskal_p": pooled["stats"]["kruskal_p"],
+                              "paired_z": pooled["stats"]["paired"]},
+        "datasets": [{"dataset": p["key"], "title": p["title"], "platform": p["platform"], "scale": p["scale"],
+                      **({"genes_used": p["genes_used"], "genes_missing": p["genes_missing"]} if extra_cols else {}),
+                      **p["stats"],
+                      "url": f"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc={p['gse']}"} for p in panels],
+        "skipped": skipped, "plot": str(png.resolve()), "csv": str(csv_path.resolve()),
+        "notes": "Values are on each dataset's own scale; pooled panel uses within-dataset z-scores. "
+                 "Paired = same patient, Wilcoxon signed-rank (needs >= 5 patients for a p-value).",
+    }
+
+
 def gene_expression(conn, gene: str, gses=None, states=None, fetch=True,
                     out_dir: str | Path = "plots", max_panels: int = 11) -> dict:
     gene = gene.strip().upper()
@@ -202,38 +299,46 @@ def gene_expression(conn, gene: str, gses=None, states=None, fetch=True,
         return {"gene": gene, "found": False, "datasets_used": 0, "skipped": skipped,
                 "hint": "No labelled dataset measured this gene. Check the official symbol (HGNC), "
                         "or run `python -m skintrials expr-prefetch` if datasets aren't downloaded yet."}
-    for p in panels:
-        _z(p["records"])
-        p["stats"] = panel_stats(p["records"])
-    # sort: most paired patients, then most samples
-    panels.sort(key=lambda p: (-p["stats"]["n_paired_patients"], -len(p["records"])))
-    pooled = None
-    if len(panels) >= 2:
-        recs = [dict(x, value=x["z"], patient=f"{p['key']}:{x['patient']}" if x["patient"] else None)
-                for p in panels for x in p["records"]]
-        for x in recs:
-            x["z"] = x["value"]
-        pooled = {"records": recs, "n_datasets": len(panels), "stats": panel_stats(recs)}
+    return {"gene": gene, **_report(gene, f"{gene} expression by stage", gene, panels, skipped, out_dir, max_panels)}
 
-    out_dir = Path(out_dir)
-    png, csv_path = out_dir / f"{gene}_by_stage.png", out_dir / f"{gene}_by_stage.csv"
-    plot(gene, panels, pooled, png, max_panels)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    with open(csv_path, "w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["dataset", "platform", "gsm", "patient_id", "stage", "value", "scale", "z_within_dataset"])
-        for p in panels:
-            for x in p["records"]:
-                w.writerow([p["key"], p["platform"], x["gsm"], x["patient"], x["state"],
-                            round(x["value"], 4), p["scale"], round(x["z"], 4)])
-    return {
-        "gene": gene, "found": True, "datasets_used": len(panels),
-        "pooled": pooled and {"by_stage_z": pooled["stats"]["by_stage"], "kruskal_p": pooled["stats"]["kruskal_p"],
-                              "paired_z": pooled["stats"]["paired"]},
-        "datasets": [{"dataset": p["key"], "title": p["title"], "platform": p["platform"], "scale": p["scale"],
-                      **p["stats"],
-                      "url": f"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc={p['gse']}"} for p in panels],
-        "skipped": skipped, "plot": str(png.resolve()), "csv": str(csv_path.resolve()),
-        "notes": "Values are on each dataset's own scale; pooled panel uses within-dataset z-scores. "
-                 "Paired = same patient, Wilcoxon signed-rank (needs >= 5 patients for a p-value).",
-    }
+
+def set_expression(conn, name: str, genes: list[str], gses=None, states=None, fetch=True,
+                   out_dir: str | Path = "plots", max_panels: int = 11, min_genes: int | None = None) -> dict:
+    """Score of a gene signature by stage (mean within-dataset z of its genes)."""
+    genes = [g for g in genes if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.\-]{0,29}", g.strip())]
+    if not genes:
+        return {"error": "no valid gene symbols"}
+    panels, skipped = collect_set(conn, genes, gses, states, fetch, min_genes)
+    base = {"set": name, "genes": [g.upper() for g in genes], "file_stem": f"set-{_slug(name)}"}
+    if not panels:
+        return {**base, "found": False, "datasets_used": 0, "skipped": skipped,
+                "hint": "No dataset measured enough of these genes."}
+    return {**base, **_report(name, f"{name}: signature score by stage", base["file_stem"], panels, skipped,
+                              out_dir, max_panels, extra_cols=True)}
+
+
+def load_gene_sets(path: str | Path = "gene_sets.csv") -> dict:
+    """Read gene_sets.csv -> {"groups": [{name, note, sets: [{name, kind, genes(human)}]}]}."""
+    path = Path(path)
+    if not path.exists():
+        return {"groups": []}
+    groups: dict = {}
+    with open(path, newline="") as f:
+        for r in csv.DictReader(f):
+            g = groups.setdefault(r["group"], {"name": r["group"], "note": "", "sets": {}})
+            if r["kind"] == "note":
+                g["note"] = r["note"]
+                continue
+            st = g["sets"].setdefault(r["set"], {"name": r["set"], "kind": r["kind"], "genes": [], "mouse": []})
+            if r["human"].strip():
+                st["genes"].append(r["human"].strip().upper())
+            st["mouse"].append(r["gene"])
+    return {"groups": [dict(g, sets=list(g["sets"].values())) for g in groups.values()]}
+
+
+def find_set(name: str, path: str | Path = "gene_sets.csv") -> dict | None:
+    for g in load_gene_sets(path)["groups"]:
+        for s in g["sets"]:
+            if s["name"].lower() == name.strip().lower():
+                return dict(s, group=g["name"], note=g["note"])
+    return None

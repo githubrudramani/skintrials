@@ -62,6 +62,10 @@ GEO_QUERY = (
 )
 
 # --- Website (site/index.html) ---------------------------------------------
+# Gene lists and signatures shown on the site, grouped by project. Edit the CSV to change them;
+# columns: group, set, kind (genes | signature | note), gene (as given), human (symbol used), note.
+GENE_SETS_FILE = Path(os.environ.get("SKINTRIALS_GENE_SETS", "gene_sets.csv"))
+# Fallback list when gene_sets.csv is missing:
 # Genes pre-computed for the static site's box-plot viewer (any gene works in chat / CLI).
 SITE_GENES = os.environ.get(
     "SKINTRIALS_SITE_GENES",

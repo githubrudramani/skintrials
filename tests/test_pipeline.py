@@ -354,3 +354,60 @@ def test_export_site(geo_env):
     assert {p["key"] for p in g["panels"]} == {"GSE90001", "GSE90002", "GSE90004"}
     assert all(len(r) == 4 for p in g["panels"] for r in p["recs"])
     assert not list((tmp / "site" / "genes").glob("*.png"))
+
+
+# ---------------------------------------------------------------- gene sets
+FIXTURE_SETS = Path(__file__).resolve().parent / "fixture_gene_sets.csv"
+
+
+def test_load_gene_sets_and_find():
+    gs = genes.load_gene_sets(FIXTURE_SETS)["groups"]
+    assert gs[0]["name"] == "Demo project" and gs[0]["note"].startswith("Demo note")
+    sig = genes.find_set("demo signature", FIXTURE_SETS)
+    assert sig["genes"] == ["KRT17", "GENE1", "GENE2", "GENE3"]          # mouse-only gene dropped
+    assert genes.load_gene_sets("does_not_exist.csv") == {"groups": []}
+
+
+def test_alias_resolution_is_safe(geo_env):
+    fake, conn, tmp = geo_env
+    genes.gene_expression(conn, "KRT17", out_dir=tmp / "p")              # loads RNA-seq -> caches annotation
+    expression._ALIASES = None
+    assert expression.candidates("P53")[:2] == ["P53", "TP53"]
+    assert "GENE0" not in expression.candidates("TP53")                   # ambiguous alias ignored
+    import numpy as np
+    arr = expression.Panel("X", "X", "GPLx", "array", "log2", np.array(["TP53"]), np.array(["s"]), np.zeros((1, 1)))
+    assert arr.row("p53") is not None and arr.row("LFS1") is not None
+
+
+def test_set_expression(geo_env):
+    fake, conn, tmp = geo_env
+    res = genes.set_expression(conn, "Demo signature", ["KRT17", "GENE1", "GENE2", "GENE3"], out_dir=tmp / "p")
+    assert res["found"] and res["file_stem"] == "set-Demo-signature"
+    by = {d["dataset"]: d for d in res["datasets"]}
+    assert set(by) == {"GSE90001", "GSE90002", "GSE90004"}
+    assert by["GSE90002"]["genes_used"] == ["KRT17", "GENE1", "GENE2", "GENE3"]
+    assert all(abs(v["median"]) < 3 for d in res["datasets"] for v in d["by_stage"].values())   # z-scale
+    none = genes.set_expression(conn, "x", ["NOTAGENE1", "NOTAGENE2"], out_dir=tmp / "p")
+    assert none["found"] is False and any("only 0 of 2" in s["reason"] for s in none["skipped"])
+
+
+def test_gene_set_tool_and_site_groups(geo_env, monkeypatch):
+    fake, conn, tmp = geo_env
+    monkeypatch.setattr(config, "GENE_SETS_FILE", FIXTURE_SETS)
+    out = json.loads(chat.call_tool("gene_set_score", {"set_name": "Demo signature"}))
+    assert out["found"] and out["project_note"].startswith("Demo note")
+    assert "available_sets" in json.loads(chat.call_tool("gene_set_score", {"set_name": "nope"}))
+    assert json.loads(chat.call_tool("gene_set_score", {"genes": "KRT17,GENE1,GENE2"}))["found"]
+    assert json.loads(chat.call_tool("list_gene_sets", {}))["groups"][0]["group"] == "Demo project"
+
+    from skintrials import site
+    res = site.export_site(conn, tmp / "site", gene_sets=FIXTURE_SETS)
+    d = json.load(open(res["file"]))
+    items = {i["label"]: i for i in d["groups"][0]["items"]}
+    assert items["Demo signature"]["t"] == "set" and items["Demo signature"]["ok"]
+    assert items["Unmeasured signature"]["ok"] is False
+    assert items["TP53"]["ok"] and items["NOTAGENE1"]["ok"] is False
+    assert res["not_measured"] == ["NOTAGENE1", "NOTAGENE2"]
+    sig = json.load(open(tmp / "site" / "genes" / "set-Demo-signature.json"))
+    assert sig["panels"][0]["used"] and "missing" in sig["panels"][0]
+    assert not list((tmp / "site" / "genes").glob("*.csv"))

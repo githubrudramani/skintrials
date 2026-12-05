@@ -46,14 +46,46 @@ class Panel:
     genes: np.ndarray   # upper-case symbols
     samples: np.ndarray # GSM ids
     values: np.ndarray  # float32 genes x samples
-    aliases: dict | None = None
 
     def row(self, gene: str) -> np.ndarray | None:
-        g = gene.upper()
-        idx = np.flatnonzero(self.genes == g)
-        if not idx.size and self.aliases and g in self.aliases:
-            idx = np.flatnonzero(self.genes == self.aliases[g])
-        return self.values[idx[0]] if idx.size else None
+        """Look a gene up by symbol, then through NCBI aliases (both directions)."""
+        if not hasattr(self, "_index"):
+            self._index = {g: i for i, g in enumerate(self.genes.tolist())}
+        for cand in candidates(gene):
+            i = self._index.get(cand)
+            if i is not None:
+                return self.values[i]
+        return None
+
+
+_ALIASES: dict | None = None
+_REVERSE: dict = {}
+_OFFICIAL: set = set()
+_ALIAS_DIR = None
+
+
+def _alias_maps():
+    """alias -> official, official -> [aliases], and the set of official symbols (NCBI human annotation)."""
+    global _ALIASES, _REVERSE, _OFFICIAL, _ALIAS_DIR
+    if _ALIASES is None or _ALIAS_DIR != CACHE_DIR:
+        _ALIAS_DIR = CACHE_DIR
+        path = CACHE_DIR / "Human.GRCh38.annot.json.gz"
+        d = json.loads(gzip.decompress(path.read_bytes())) if path.exists() else {"aliases": {}, "symbols": {}}
+        _OFFICIAL = set(d["symbols"].values())
+        # an alias that is some other gene's official symbol is ambiguous: never follow it
+        _ALIASES = {a: o for a, o in d["aliases"].items() if a not in _OFFICIAL}
+        _REVERSE = {}
+        for a, o in _ALIASES.items():
+            _REVERSE.setdefault(o, []).append(a)
+    return _ALIASES, _REVERSE, _OFFICIAL
+
+
+def candidates(gene: str) -> list[str]:
+    """The symbol itself, its official symbol if it is an alias, then that gene's other names."""
+    g = gene.strip().upper()
+    aliases, reverse, official = _alias_maps()
+    sym = g if (g in official or g not in aliases) else aliases[g]
+    return list(dict.fromkeys([g, sym, *reverse.get(sym, [])]))
 
 
 def _stub(acc: str) -> str:
@@ -174,7 +206,9 @@ def to_log2(values: np.ndarray) -> np.ndarray:
 def collapse_to_genes(probes, values, mapping) -> tuple[np.ndarray, np.ndarray]:
     """Per gene keep the probe with the highest mean expression (common, simple choice)."""
     best: dict[str, tuple[float, int]] = {}
-    means = np.nanmean(np.where(np.isfinite(values), values, np.nan), axis=1)
+    with np.errstate(all="ignore"), __import__("warnings").catch_warnings():
+        __import__("warnings").simplefilter("ignore", RuntimeWarning)
+        means = np.nanmean(np.where(np.isfinite(values), values, np.nan), axis=1)
     for i, p in enumerate(probes):
         for g in mapping.get(p, []):
             m = means[i]
@@ -238,7 +272,7 @@ def load_rnaseq_panel(gse: str) -> Panel:
         raise Skip("RNA-seq without NCBI-computed counts (authors' files only)") from None
     lines = text.decode("utf-8", "replace").splitlines()
     samples = lines[0].split("\t")[1:]
-    symbols, aliases = human_annotation()
+    symbols, _ = human_annotation()
     genes, rows = [], []
     for l in lines[1:]:
         p = l.split("\t")
@@ -246,10 +280,12 @@ def load_rnaseq_panel(gse: str) -> Panel:
         if sym:
             genes.append(sym)
             rows.append([float(x) if x else np.nan for x in p[1:]])
+    global _ALIASES
+    _ALIASES = None  # annotation just cached: reload alias maps on next lookup
     vals = np.log2(np.array(rows, dtype=np.float64) + 1)
     order = np.argsort(genes, kind="stable")
     return Panel(gse, gse, "NCBI TPM", "rnaseq", "log2(TPM + 1)", np.array(genes)[order],
-                 np.array(samples), vals[order].astype(np.float32), aliases)
+                 np.array(samples), vals[order].astype(np.float32))
 
 
 # --------------------------------------------------------------------------- cache + selection
@@ -258,8 +294,6 @@ def _save(p: Panel):
     np.savez_compressed(CACHE_DIR / f"{p.key}.npz", genes=p.genes, samples=p.samples, values=p.values,
                         meta=json.dumps({"key": p.key, "gse": p.gse, "platform": p.platform,
                                          "kind": p.kind, "scale": p.scale}))
-    if p.aliases:
-        (CACHE_DIR / "aliases.json").write_text(json.dumps(p.aliases))
 
 
 def _load_cached(gse: str) -> list[Panel] | None:
@@ -269,20 +303,25 @@ def _load_cached(gse: str) -> list[Panel] | None:
         raise Skip(skip.read_text())
     if not files:
         return None
-    aliases_path = CACHE_DIR / "aliases.json"
-    aliases = json.loads(aliases_path.read_text()) if aliases_path.exists() else None
     out = []
     for f in files:
         z = np.load(f, allow_pickle=False)
         m = json.loads(str(z["meta"]))
         out.append(Panel(m["key"], m["gse"], m["platform"], m["kind"], m["scale"], z["genes"],
-                         z["samples"], z["values"], aliases if m["kind"] == "rnaseq" else None))
+                         z["samples"], z["values"]))
     return out
 
 
+_MEMO: dict[str, list[Panel]] = {}
+
+
 def panels_for(gse: str, data_type: str, fetch: bool = True) -> list[Panel]:
+    key = f"{CACHE_DIR}|{gse}"
+    if key in _MEMO:
+        return _MEMO[key]
     cached = _load_cached(gse)
     if cached is not None:
+        _MEMO[key] = cached
         return cached
     if not fetch:
         raise Skip("not downloaded yet (run `python -m skintrials expr-prefetch`)")
@@ -305,6 +344,7 @@ def panels_for(gse: str, data_type: str, fetch: bool = True) -> list[Panel]:
         raise
     for p in panels:
         _save(p)
+    _MEMO[key] = panels
     return panels
 
 

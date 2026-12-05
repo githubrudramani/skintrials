@@ -100,7 +100,7 @@ td small{display:block;color:var(--ink2);margin-top:2px}
   <div class="tabs" role="tablist">
     <button role="tab" id="tab-trials" aria-selected="true" data-p="trials">Clinical trials</button>
     <button role="tab" id="tab-ds" aria-selected="false" data-p="ds">GEO datasets</button>
-    <button role="tab" id="tab-gene" aria-selected="false" data-p="gene">Gene by stage</button>
+    <button role="tab" id="tab-gene" aria-selected="false" data-p="gene">Genes and signatures by stage</button>
   </div>
 
   <div id="p-trials" role="tabpanel">
@@ -129,15 +129,21 @@ td small{display:block;color:var(--ink2);margin-top:2px}
 
   <div id="p-gene" role="tabpanel" hidden>
     <div class="ctl">
-      <select id="gsel" aria-label="Gene"></select>
-      <span class="meta" id="gnote" style="margin:0"></span>
+      <input type="search" id="gfind" list="glist" placeholder="Find a gene or signature" aria-label="Find a gene or signature">
+      <datalist id="glist"></datalist>
+      <select id="gsel" aria-label="Gene or signature"></select>
     </div>
+    <p class="gnote" id="gnote"></p>
     <div id="gpanels"></div>
-    <p class="meta">This page shows genes computed ahead of time (set <code>SITE_GENES</code> in <code>config.py</code>). For any gene, run <code>python -m skintrials gene SYMBOL</code> or ask in chat. Each panel keeps its dataset's own scale; grey lines join samples from the same patient.</p>
+    <p class="meta">Genes and signatures come from <code>gene_sets.csv</code> in the repository; edit it to change this list. A signature score is, per sample, the mean of its genes' z-scores within the dataset; a dataset needs at least 3 of the genes. For any other gene, run <code>python -m skintrials gene SYMBOL</code> or ask in chat. Each panel keeps its dataset's own scale; grey lines join samples from the same patient.</p>
   </div>
 </div></section>
 
 <style>
+.gnote{font-size:14px;color:var(--ink2);margin:0 0 12px;max-width:90ch}
+.gnote b{color:var(--ink)}
+.gnote .warn{display:block;margin-top:6px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--panel);color:var(--ink)}
+#gsel{max-width:100%}
 .gp{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;background:var(--panel)}
 .gp h3{font-size:18px}
 .gp .fig2{position:relative;height:300px}
@@ -195,7 +201,7 @@ python -m skintrials chat                                      # needs ANTHROPIC
   </div>
   <div class="two">
     <div><h3>Expression sources</h3><p>Microarrays come from the GEO series matrix, with probes mapped to genes through the platform table. Values are log2-transformed only when they aren't already (the GEO2R rule), and the brightest probe per gene is kept. Bulk RNA-seq comes from NCBI's own uniform re-processing (TPM, GRCh38), shown as log2(TPM+1). Single-cell, copy-number and methylation series are skipped, each with its reason.</p></div>
-    <div><h3>Retrieval-augmented chat</h3><p>Claude answers from this database through 14 tools: search, counts, pairing, gene plots, read-only SQL, plus live ClinicalTrials.gov and PubMed lookups. It cites NCT ids, PMIDs and GSE ids so every answer can be checked.</p></div>
+    <div><h3>Retrieval-augmented chat</h3><p>Claude answers from this database through 16 tools: search, counts, pairing, gene plots, read-only SQL, plus live ClinicalTrials.gov and PubMed lookups. It cites NCT ids, PMIDs and GSE ids so every answer can be checked.</p></div>
   </div>
 </div></section>
 
@@ -257,7 +263,7 @@ python -m skintrials chat                                      # needs ANTHROPIC
       <li>Settings → Secrets and variables → Actions: add <code>NCBI_EMAIL</code>, and optionally <code>ANTHROPIC_API_KEY</code> and <code>NCBI_API_KEY</code>.</li>
       <li>Actions → <b>Update data and deploy site</b> → Run workflow. After that it runs every day.</li>
     </ol>
-    <p>Each run fetches new and changed records, labels them, downloads expression data (cached between runs), exports <code>site/data/site.json</code> and the gene files, commits the database and CSVs, and redeploys this page. Until the first run finishes, the page shows sample data.</p>
+    <p>To change the genes and signatures on this page, edit <code>gene_sets.csv</code> on GitHub (columns: group, set, kind, gene, human, note); the next run picks it up. Each run fetches new and changed records, labels them, downloads expression data (cached between runs), exports <code>site/data/site.json</code> and the gene files, commits the database and CSVs, and redeploys this page. Until the first run finishes, the page shows sample data.</p>
   </div>
 </div></section>
 
@@ -283,8 +289,8 @@ const chip=s=>`<span class="chip t${TIER[s]}">${esc(s)}</span>`;
 const nice=s=>esc(String(s||"").replace(/_/g," ").toLowerCase());
 let D=null,stageFilter="",shown=50,req=new Set();
 
-const COMMANDS=[["update","Fetch new/changed trials, papers and GEO series, then tag them. Flags: --full, --no-llm, --skip-geo, --max-pages N, --max-series N, --relink-all"],["geo","GEO only: label samples and score pairing (--full, --no-llm, --max-series)"],["tag","Tag anything untagged or changed; with an API key, upgrades keyword tags to Claude tags"],["expr-prefetch","Download expression matrices for every plottable dataset (--gse, --retry-skipped)"],["gene SYMBOL","Box plot + CSV + stats for one gene by stage (--stages, --gse, --no-download)"],["export","trials.csv with every trial and its tags"],["export-geo","geo_datasets.csv and geo_samples.csv"],["export-site","site/data JSON for this page (--genes, --out)"],["stats","Counts and top paired datasets"],["chat","Terminal chat with Claude over the database"],["mcp","Start the MCP server for Claude Desktop / Claude Code"]];
-const TOOLS=[["find_matched_sets","Datasets where the same patient gave every listed stage"],["gene_expression","One gene by stage: statistics and a box-plot image"],["search_datasets","GEO datasets by stages present, pairing, data type"],["get_dataset","Patient × stage matrix with GSM ids, linked papers and trials"],["search_trials","Filter by stage, class, drug, status, phase, setting"],["get_trial","Full record, tags and linked papers"],["trend_counts","Counts grouped by stage, class, drug, phase, year…"],["recent_changes","New or updated trials in the last N days"],["search_papers / get_paper","Stored PubMed literature"],["live_trial_search / live_pubmed_search","Query the live APIs"],["run_sql","Read-only SQL for anything else"],["database_overview","What's stored, last sync, allowed values"]];
+const COMMANDS=[["update","Fetch new/changed trials, papers and GEO series, then tag them. Flags: --full, --no-llm, --skip-geo, --max-pages N, --max-series N, --relink-all"],["geo","GEO only: label samples and score pairing (--full, --no-llm, --max-series)"],["tag","Tag anything untagged or changed; with an API key, upgrades keyword tags to Claude tags"],["expr-prefetch","Download expression matrices for every plottable dataset (--gse, --retry-skipped)"],["gene SYMBOL","Box plot + CSV + stats for one gene by stage (--stages, --gse, --no-download)"],["geneset NAME","Signature score by stage for a set in gene_sets.csv, or --genes A,B,C; no name lists the sets"],["export","trials.csv with every trial and its tags"],["export-geo","geo_datasets.csv and geo_samples.csv"],["export-site","site/data JSON for this page (--genes, --out)"],["stats","Counts and top paired datasets"],["chat","Terminal chat with Claude over the database"],["mcp","Start the MCP server for Claude Desktop / Claude Code"]];
+const TOOLS=[["find_matched_sets","Datasets where the same patient gave every listed stage"],["gene_expression","One gene by stage: statistics and a box-plot image"],["gene_set_score / list_gene_sets","Signature scores by stage for the sets in gene_sets.csv or any gene list"],["search_datasets","GEO datasets by stages present, pairing, data type"],["get_dataset","Patient × stage matrix with GSM ids, linked papers and trials"],["search_trials","Filter by stage, class, drug, status, phase, setting"],["get_trial","Full record, tags and linked papers"],["trend_counts","Counts grouped by stage, class, drug, phase, year…"],["recent_changes","New or updated trials in the last N days"],["search_papers / get_paper","Stored PubMed literature"],["live_trial_search / live_pubmed_search","Query the live APIs"],["run_sql","Read-only SQL for anything else"],["database_overview","What's stored, last sync, allowed values"]];
 const STAGEROWS=[["SP","sun_protected","sun_protected","sun-protected, photoprotected, buttock, inner upper arm, non-sun-exposed"],["SD","sun_damaged_field","sun_exposed · perilesional","sun-exposed, photodamaged, solar elastosis, field cancerization · adjacent, non-lesional, uninvolved"],["–","–","normal_unspecified","\"normal\", \"healthy\", \"control\" when exposure isn't stated"],["AK","actinic_keratosis","actinic_keratosis","actinic or solar keratosis, Olsen grade, AK"],["SCCis","cscc_in_situ","cscc_in_situ","Bowen's disease, SCC in situ, intraepidermal carcinoma"],["cSCC","cscc_invasive","cscc_invasive","cutaneous SCC, cSCC, keratinocyte carcinoma, tumour"],["ADV","cscc_advanced","cscc_metastatic","locally advanced, unresectable, metastatic, lymph node"],["–","–","model_system · other_condition","cell lines, culture, xenografts, non-human · BCC, melanoma, psoriasis, wounds (excluded)"]];
 $("cmdbody").innerHTML=COMMANDS.map(([c,d])=>`<tr><td data-l="Command"><code>python -m skintrials ${esc(c)}</code></td><td data-l="Does">${esc(d)}</td></tr>`).join("");
 $("toolbody").innerHTML=TOOLS.map(([c,d])=>`<tr><td><code>${esc(c)}</code></td><td>${esc(d)}</td></tr>`).join("");
@@ -371,13 +377,32 @@ STAGES.forEach(k=>{const b=document.createElement("button");b.className="tog";b.
 const tip=$("tip");
 const showTip=(e,t)=>{tip.textContent=t;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+12,innerWidth-270)+"px";tip.style.top=(e.clientY+12)+"px"};
 const hideTip=()=>tip.style.opacity=0;
-const geneCache={};const gros=[];
+const geneCache={};const gros=[];let ITEMS={};
+function buildGeneSelect(d){
+  const groups=d.groups&&d.groups.length?d.groups:[{name:"Genes",note:"",items:d.genes.map(g=>({t:"gene",id:g,label:g,ok:true}))}];
+  ITEMS={};let opts="",dl="";
+  groups.forEach((g,gi)=>{opts+=`<optgroup label="${esc(g.name)}">`;
+    g.items.forEach((it,ii)=>{const key=`${gi}:${ii}`;ITEMS[key]={...it,group:g.name,note:g.note};
+      const lab=it.t==="set"?`Score · ${it.label} (${it.n} genes)`:it.label;
+      opts+=`<option value="${key}"${it.ok?"":" disabled"}>${esc(lab)}${it.ok?"":" (not measured)"}</option>`;
+      if(it.ok)dl+=`<option value="${esc(it.t==="set"?it.label:it.label)}">${esc(g.name)}</option>`;});
+    opts+=`</optgroup>`;});
+  $("gsel").innerHTML=opts;$("glist").innerHTML=dl;
+  const first=Object.keys(ITEMS).find(k=>ITEMS[k].ok);if(first)$("gsel").value=first;
+}
+$("gfind").addEventListener("change",()=>{const q=$("gfind").value.trim().toLowerCase();if(!q)return;
+  const k=Object.keys(ITEMS).find(k=>ITEMS[k].ok&&ITEMS[k].label.toLowerCase()===q)||Object.keys(ITEMS).find(k=>ITEMS[k].ok&&ITEMS[k].label.toLowerCase().includes(q));
+  if(k){$("gsel").value=k;drawGene()}else{$("gnote").textContent=`No gene or signature matching "${$("gfind").value}" on this page. Try python -m skintrials gene SYMBOL.`}});
 async function drawGene(){
-  const g=$("gsel").value;if(!g){$("gpanels").innerHTML=`<p class="meta">No genes have been exported yet. Run <code>python -m skintrials export-site</code>.</p>`;return}
+  const key=$("gsel").value,it=ITEMS[key];if(!it){$("gpanels").innerHTML=`<p class="meta">No genes have been exported yet. Run <code>python -m skintrials export-site</code>.</p>`;return}
+  const g=it.id;
   if(!geneCache[g]){$("gpanels").innerHTML=`<p class="meta">Loading ${esc(g)}…</p>`;try{const r=await fetch(`data/${D.sample?"sample-genes":"genes"}/${encodeURIComponent(g)}.json`);geneCache[g]=await r.json()}catch(e){$("gpanels").innerHTML=`<p class="meta">Couldn't load ${esc(g)}.</p>`;return}}
   const G=geneCache[g];gros.forEach(o=>o.disconnect());gros.length=0;
-  $("gnote").textContent=`${G.panels.length} dataset${G.panels.length===1?"":"s"}`+(G.skipped&&G.skipped.length?` · ${G.skipped.length} skipped`:"");
-  $("gpanels").innerHTML=`<div class="grid2">`+G.panels.map((p,i)=>`<div class="gp"><h3>${esc(p.key)}</h3><p class="meta">${esc(p.platform)} · Kruskal–Wallis ${p.kw==null?"–":p.kw<0.001?"p<0.001":"p="+esc(p.kw)}${p.pp?` · ${esc(p.pp)} paired patients`:""}</p><div class="fig2"><svg id="gs${i}" role="img" aria-label="${esc(g)} in ${esc(p.key)} by stage"></svg></div>${p.paired&&p.paired.length?`<ul>${p.paired.map(x=>`<li>${esc(x.comparison)}: median paired difference ${esc(x.median_difference)} (n=${esc(x.n_patients)}${x.wilcoxon_p!=null?", Wilcoxon p="+esc(x.wilcoxon_p):""})</li>`).join("")}</ul>`:""}</div>`).join("")+`</div>`;
+  const sk=(G.skipped||[]).length;
+  $("gnote").innerHTML=`<b>${esc(it.t==="set"?it.label+" score":it.label)}</b> · ${esc(it.group)} · ${G.panels.length} dataset${G.panels.length===1?"":"s"}${sk?` · ${sk} skipped`:""}`+
+    (it.t==="set"&&it.absent&&it.absent.length?`<br>Not measured in any dataset: ${esc(it.absent.join(", "))}`:"")+
+    (it.note?`<span class="warn">${esc(it.note)}</span>`:"");
+  $("gpanels").innerHTML=`<div class="grid2">`+G.panels.map((p,i)=>`<div class="gp"><h3>${esc(p.key)}</h3><p class="meta">${esc(p.platform)}${p.used?` · ${esc(p.used.length)} genes in score`:""} · Kruskal–Wallis ${p.kw==null?"–":p.kw<0.001?"p<0.001":"p="+esc(p.kw)}${p.pp?` · ${esc(p.pp)} paired patients`:""}</p><div class="fig2"><svg id="gs${i}" role="img" aria-label="${esc(g)} in ${esc(p.key)} by stage"></svg></div>${p.paired&&p.paired.length?`<ul>${p.paired.map(x=>`<li>${esc(x.comparison)}: median paired difference ${esc(x.median_difference)} (n=${esc(x.n_patients)}${x.wilcoxon_p!=null?", Wilcoxon p="+esc(x.wilcoxon_p):""})</li>`).join("")}</ul>`:""}</div>`).join("")+`</div>`;
   G.panels.forEach((p,i)=>{const svg=$("gs"+i);const draw=()=>boxplot(svg,p);const o=new ResizeObserver(draw);o.observe(svg);gros.push(o)});
 }
 const q=(a,f)=>{const s=[...a].sort((x,y)=>x-y),pos=(s.length-1)*f,lo=Math.floor(pos),hi=Math.ceil(pos);return s[lo]+(s[hi]-s[lo])*(pos-lo)};
@@ -409,7 +434,7 @@ function boot(d){
   const cls=[...new Set(d.trials.flatMap(t=>t.ic))].sort(),sts=[...new Set(d.trials.map(t=>t.s))].sort();
   $("tclass").innerHTML=`<option value="">Any intervention</option>`+cls.map(x=>`<option value="${esc(x)}">${nice(x)}</option>`).join("");
   $("tstatus").innerHTML=`<option value="">Any status</option>`+sts.map(x=>`<option value="${esc(x)}">${nice(x)}</option>`).join("");
-  $("gsel").innerHTML=d.genes.map(g=>`<option>${esc(g)}</option>`).join("");
+  buildGeneSelect(d);
   drawRibbon();renderTrials();renderDs();
 }
 (async()=>{for(const f of ["data/site.json","data/sample.json"]){try{const r=await fetch(f);if(r.ok){boot(await r.json());return}}catch(e){}}

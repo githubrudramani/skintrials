@@ -1,0 +1,12 @@
+group,set,kind,gene,human,note
+Demo project,,note,,,Demo note shown on the page.
+Demo project,Demo targets,genes,Krt17,KRT17,
+Demo project,Demo targets,genes,Trp53,TP53,
+Demo project,Demo targets,genes,Notagene1,NOTAGENE1,
+Demo project,Demo signature,signature,Krt17,KRT17,
+Demo project,Demo signature,signature,Gene1,GENE1,
+Demo project,Demo signature,signature,Gene2,GENE2,
+Demo project,Demo signature,signature,Gene3,GENE3,
+Demo project,Demo signature,signature,Mouseonly,,
+Demo project,Unmeasured signature,signature,Notagene1,NOTAGENE1,
+Demo project,Unmeasured signature,signature,Notagene2,NOTAGENE2,
