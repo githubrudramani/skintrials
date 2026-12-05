@@ -32,7 +32,7 @@ SINGLE_CELL = re.compile(r"single[- ]cell|scRNA|snRNA|10x genomics|chromium|drop
 DNA_MOLECULE = re.compile(r"genomic dna|\bdna\b", re.I)
 
 
-EXPR_VERSION = 3   # bump when loaders improve: datasets skipped by an older version are retried
+EXPR_VERSION = 4   # bump when loaders improve: datasets skipped by an older version are retried
 
 
 class Skip(Exception):
@@ -440,6 +440,20 @@ def load_supplementary_panel(gse: str, samples: list[dict]) -> Panel:
             continue
         num = [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c])]
         txt = [c for c in df.columns if c not in num]
+        # sideways tables (one row per sample, one column per gene, e.g. GeoMx exports): turn them round
+        if len(num) > 1000 and len(df) < 3000 and txt:
+            best_col, best_map = None, {}
+            for c in txt:
+                m = _match_columns([str(v) for v in df[c].tolist()], want)
+                if len(m) > len(best_map):
+                    best_col, best_map = c, m
+            if len(best_map) >= max(2, len(want) // 2):
+                keep = df[df[best_col].astype(str).isin(best_map)]
+                t = keep.set_index(keep[best_col].astype(str))[num].T
+                t.insert(0, "_gene", [str(x) for x in t.index])
+                df = t.reset_index(drop=True)
+                num = [c for c in df.columns if c != "_gene"]
+                txt = ["_gene"]
         if not txt and df.index.dtype == object:
             df = df.reset_index(); txt = [df.columns[0]]
         if not txt or len(num) < 2:

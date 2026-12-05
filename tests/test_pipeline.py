@@ -567,3 +567,31 @@ def test_supplementary_counts_table(monkeypatch, tmp_path):
     bad = [dict(s, title=f"other{i}", gsm=f"GSMX{i}") for i, s in enumerate(samples)]
     with pytest.raises(expression.Skip, match="could not be matched"):
         expression.load_supplementary_panel("GSE1", bad)
+
+
+def test_supplementary_sideways_table(monkeypatch, tmp_path):
+    """GeoMx-style export: one row per AOI with metadata columns, one column per gene."""
+    monkeypatch.setattr(expression, "CACHE_DIR", tmp_path)
+    monkeypatch.setattr(expression, "SUPPL_MIN_GENES", 3)
+    genes = ["KRT17", "TP53"] + [f"G{i}" for i in range(1100)]
+    annot = "GeneID\tSymbol\tSynonyms\tEnsemblGeneID\n3872\tKRT17\t\t\n7157\tTP53\t\t\n" + \
+            "".join(f"{100 + i}\tG{i}\t\t\n" for i in range(1100))
+    aois = ["88-1-PanCK-", "88-1-PanCK+", "88-3-PanCK-", "88-3-PanCK+"]
+    lines = ["sample_id,RawReads," + ",".join(genes)]
+    for k, a in enumerate(aois):
+        lines.append(f"{a},12345," + ",".join(str(5 + k + (2 if g == 'KRT17' and k % 2 else 0)) for g in genes))
+    table = "\n".join(lines) + "\n"
+    listing = '<a href="GSE2_log2_Q3.csv.gz">x</a>  2024-01-01 10:00  3.0M\n'
+
+    def dl(url, params=None):
+        if params and params.get("file", "").startswith("Human."):
+            return annot.encode()
+        return listing.encode() if url.endswith("/suppl/") else table.encode()
+    monkeypatch.setattr(expression, "_download", dl)
+    samples = [{"gsm": f"GSM{i}", "title": a, "source": "Skin", "characteristics": {},
+                "state": "actinic_keratosis" if i < 2 else "sun_protected"} for i, a in enumerate(aois)]
+    p = expression.load_supplementary_panel("GSE2", samples)
+    assert sorted(p.samples) == ["GSM0", "GSM1", "GSM2", "GSM3"]
+    assert "RAWREADS" not in set(p.genes) and p.row("KRT17") is not None
+    k = dict(zip(p.samples, p.row("KRT17")))
+    assert k["GSM1"] - k["GSM0"] == 3      # PanCK+ and PanCK- kept apart (5+1+2 vs 5+0)
