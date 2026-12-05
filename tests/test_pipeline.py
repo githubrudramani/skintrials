@@ -481,3 +481,13 @@ def test_site_combos_and_gene_info(geo_env):
     assert d["gene_info"]["KRT17"]["desc"].startswith("Type I intermediate filament chain keratin 17")
     assert d["gene_info"]["TP53"]["desc"] == ("Tumor suppressor protein containing transcriptional activation, "
                                               "DNA binding, and oligomerization domains")
+
+
+def test_pdt_is_not_a_partner_of_its_photosensitiser():
+    from skintrials import agents
+    study = {"protocolSection": {"armsInterventionsModule": {"armGroups": [
+        {"interventionNames": ["Drug: Ameluz", "Procedure: Photodynamic therapy"]},
+        {"interventionNames": ["Drug: Calcitriol", "Procedure: Photodynamic therapy"]}]}}}
+    assert agents.arm_combinations(study) == [["photodynamic therapy (unspecified)", "vitamin D"]]
+    ag, _, _ = agents.trial_agents([{"name": "BF-200 ALA", "type": "DRUG"}, {"name": "PDT", "type": "PROCEDURE"}])
+    assert ag == ["aminolevulinic acid (ALA)"]

@@ -146,6 +146,16 @@ def normalise(name: str, itype: str | None = None, description: str | None = Non
     return agents, list(dict.fromkeys(other))
 
 
+_PS = {"aminolevulinic acid (ALA)", "methyl aminolevulinate (MAL)", "hexyl aminolevulinate"}
+
+
+def _tidy(agents: list[str]) -> list[str]:
+    """PDT is how ALA/MAL are given: when a photosensitiser is named, drop 'photodynamic therapy (unspecified)'."""
+    if "photodynamic therapy (unspecified)" in agents and _PS & set(agents):
+        agents = [a for a in agents if a != "photodynamic therapy (unspecified)"]
+    return agents
+
+
 def trial_agents(interventions: list[dict]) -> tuple[list[str], list[str], list[str]]:
     """-> (agents, other interventions, intervention types) for one trial."""
     agents, other, types = [], [], []
@@ -155,7 +165,7 @@ def trial_agents(interventions: list[dict]) -> tuple[list[str], list[str], list[
         other += o
         if i.get("type"):
             types.append(i["type"].replace("_", " ").lower())
-    return list(dict.fromkeys(agents)), list(dict.fromkeys(other)), sorted(set(types))
+    return _tidy(list(dict.fromkeys(agents))), list(dict.fromkeys(other)), sorted(set(types))
 
 
 def arm_combinations(study: dict) -> list[list[str]]:
@@ -174,7 +184,7 @@ def arm_combinations(study: dict) -> list[list[str]]:
                 itype, name = None, entry
             a, _ = normalise(name, itype.upper().replace(" ", "_") if itype else None)
             agents += [x for x in a if not x.startswith("placebo")]
-        agents = sorted(set(agents))
+        agents = sorted(set(_tidy(agents)))
         if len(agents) >= 2 and agents not in combos:
             combos.append(agents)
     return combos
