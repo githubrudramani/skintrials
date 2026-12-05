@@ -7,7 +7,7 @@ import json
 from datetime import date
 from pathlib import Path
 
-from . import config, db, genes
+from . import agents, config, db, genes
 
 # One shared stage axis for trials (tags) and GEO samples (labels)
 STAGES = ["SP", "SD", "AK", "SCCis", "cSCC", "ADV"]
@@ -20,6 +20,7 @@ GEO_STAGE = {"sun_protected": "SP", "sun_exposed": "SD", "perilesional": "SD", "
 def _trials(conn):
     out = []
     for r in conn.execute("""SELECT t.nct_id, t.title, t.status, t.phases, t.start_date, t.sponsor,
+            t.sponsor_class, t.countries, t.interventions, t.study_type,
             t.enrollment, t.has_results, g.tissue_states, g.intervention_classes, g.drugs, g.setting,
             g.immunosuppressed_population, g.one_line_summary,
             (SELECT count(*) FROM trial_papers tp WHERE tp.nct_id=t.nct_id) AS np
@@ -34,7 +35,11 @@ def _trials(conn):
                          key=STAGES.index),
             "ic": db.loads(r["intervention_classes"]), "d": db.loads(r["drugs"]), "set": r["setting"],
             "imm": bool(r["immunosuppressed_population"]), "sum": r["one_line_summary"],
+            "sc": r["sponsor_class"], "c": db.loads(r["countries"]), "ty": r["study_type"],
         })
+        ag, oi, it = agents.trial_agents(db.loads(r["interventions"]))
+        out[-1].update(ag=[a for a in ag if not a.startswith("placebo")], pl=any(a.startswith("placebo") for a in ag),
+                       oi=oi, it=it)
     return out
 
 

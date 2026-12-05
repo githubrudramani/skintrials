@@ -1,3 +1,5 @@
+<p align="center"><img src="site/assets/logo.png" alt="skintrials logo" width="320"></p>
+
 # skintrials
 
 **Clinical trials, papers and paired GEO datasets across sun-protected skin, sun-damaged skin, actinic keratosis and cutaneous squamous cell carcinoma, with gene-by-stage box plots and a Claude chat interface.**
@@ -18,6 +20,7 @@ GEO series + samples ──┘   (skintrials.db)       ├─ terminal chat (Cla
 | **Collects** | Every ClinicalTrials.gov study on AK, cSCC, Bowen's disease, field cancerization and photodamage. Every page of results is fetched, and after the first run only records that changed. PubMed trials, RCTs, reviews and meta-analyses on the topic, plus any paper that cites a stored NCT id. Human GEO series on these tissues, with every sample's metadata. |
 | **Labels** | Trials and papers get schema-validated tags: stage, intervention class, drugs, setting, immunosuppressed population, and whether the study compares sun-protected with sun-damaged skin. Each GEO sample gets a stage and a patient id; rules handle most samples and Claude labels the series the rules can't. |
 | **Pairs** | For each dataset, records which stages each patient contributed, then counts paired patients and the combinations found, e.g. "SP + SD + AK + cSCC: 3 patients". |
+| **Maps the agents** | Normalises every intervention name into an agent ("Libtayo", "REGN2810" and "cemiplimab 350 mg IV" all count as cemiplimab), splits combinations, and keeps placebo, vehicle and procedures apart. The website charts agent frequency by phase, agents by stage, trials per year, phase, status, sponsor, country and enrolment. |
 | **Plots** | Any gene by stage across every labelled dataset: box plots, same-patient lines, Kruskal–Wallis and paired Wilcoxon tests, CSV of all values. |
 | **Scores** | Signature scores by stage for the gene sets in `gene_sets.csv`: the four Project axes (RET, STAT1, PD-L1, HDAC1/2 and TP63), keratinocyte state, immune checkpoint and TLR4 pathways. |
 | **Answers** | Claude chat over the database (retrieval-augmented generation) with 16 tools, citing NCT ids, PMIDs and GSE ids. |
@@ -309,10 +312,11 @@ Example questions:
 
 `site/index.html` is a single static page. It has:
 
-- **Progression ribbon:** counts for each stage; click a stage to filter the explorer.
+- **Progression ribbon:** counts for each stage, drawn as a skin section; click a stage to filter the whole page.
+- **Trial landscape:** the most-tested agents split by phase, an agent × stage heatmap, trials started per year (active vs ended), and phase, status, intervention class, non-drug interventions, sponsor, country and enrolment-size charts. There's also a searchable, sortable table of every agent. All of it follows the stage and status filters, and clicking an agent lists its trials.
 - **Trial explorer:** search, stage, intervention class, status and immunosuppressed filters.
 - **Dataset explorer:** pick the stages the same patient must have, and it shows datasets with matching patients.
-- **Gene and signature viewer:** interactive box plots with same-patient lines and hover details for every gene and signature score in `gene_sets.csv`, grouped by project, with search.
+- **Gene and signature viewer:** violin and box plots with a stage-median trend line, a pooled panel, same-patient lines (hover a point to follow that patient) for every gene and signature score in `gene_sets.csv`, grouped by project, with search.
 - **Documentation:** the reference sections from this README.
 
 The page loads `site/data/site.json` (written by `export-site`). If that file is missing, it falls back to `site/data/sample.json`, which is built from the offline test fixtures and clearly labelled as sample data.
@@ -395,6 +399,7 @@ skintrials/
 │   ├── queries.py       tools shared by chat and MCP
 │   ├── chat.py          terminal chat
 │   ├── mcp_server.py    MCP server
+│   ├── agents.py        intervention names → agents (synonyms, brands, code names)
 │   ├── site.py          website JSON export
 ├── gene_sets.csv        genes and signatures shown on the website
 │   ├── db.py, net.py    storage and HTTP helpers
@@ -410,7 +415,7 @@ skintrials/
 python -m pytest -q
 ```
 
-The 21 tests run fully offline against fake ClinicalTrials.gov, PubMed, GEO, NCBI and Claude responses (`tests/fakes.py`). They cover:
+The 23 tests run fully offline against fake ClinicalTrials.gov, PubMed, GEO, NCBI and Claude responses (`tests/fakes.py`). They cover:
 
 - paging and incremental updates
 - paper linking
@@ -422,9 +427,21 @@ The 21 tests run fully offline against fake ClinicalTrials.gov, PubMed, GEO, NCB
 - statistics, plots and the chat loop
 - the MCP server (including the returned image)
 - gene sets: loading, signature scores, safe alias resolution
+- agent normalisation
 - the website export
 
 `python tests/make_sample_site.py` regenerates the website's sample data.
+
+## Agents
+
+`skintrials/agents.py` turns each ClinicalTrials.gov intervention into one or more agents:
+
+- **Synonyms:** brand names and code names map to one generic name (e.g. Keytruda / MK-3475 → pembrolizumab; Ameluz / BF-200 / ALA → aminolevulinic acid). The list covers the main topical, PDT, checkpoint, EGFR, chemo and chemoprevention agents for this field. Add more to `SYNONYMS`.
+- **Cleaning:** doses, units and formulation words are removed (e.g. "Lenvatinib pill" → lenvatinib).
+- **Combinations** are split on `+`, `/`, "and", "plus", "with", "followed by".
+- **Placebo, vehicle, sham and control** arms are kept apart; the website leaves them out of the agent charts but marks trials as placebo-controlled.
+- **Non-drug interventions** (procedures, devices, radiation, behavioural, diagnostic and "other" types) are grouped: cryotherapy, surgery / excision, radiotherapy, laser, light source, microneedling, chemical peel, skin care, assessment / sampling.
+- **Unknown names** (often new compound codes) are kept as written after cleaning.
 
 ## Limitations
 

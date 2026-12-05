@@ -4,22 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>skintrials atlas</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* VOICE work: a reference atlas plus a data explorer, calm and exact
-   IDEA an H&E-stained skin section: violet hematoxylin for the stages, eosin pink for the dermis field
-   PICTURE the progression ribbon: epidermis thickening and turning atypical from SP to advanced cSCC, real counts on each station
-   COLOUR white ground, ink #1d1530, hematoxylin violet ramp for stages, eosin #f4cfdb field, accent #c2255c
-   TYPE Instrument Sans 600 display + Inter text
-   LAYOUT title and counts across the top, ribbon full width beneath; explorer tabs; reference sections in two columns where they fit */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17131f);--ink:light-dark(#1d1530,#ece8f5);--ink2:light-dark(#5d5670,#a9a2bb);--line:light-dark(#e6e1ee,#2e2740);--panel:light-dark(#faf8fd,#1f1a2b);--eosin:light-dark(#f4cfdb,#3a2030);--accent:light-dark(#c2255c,#f0789f);--t0:light-dark(#b3a3ef,#5238b8);--t1:light-dark(#8569e3,#7559dc);--t2:light-dark(#5b3cc4,#9c86ec);--t3:light-dark(#35208a,#c9bdf7)}
+/* VOICE work: a research atlas and trial landscape, exact and calm, with one illustrated idea
+   IDEA the logo's lens over a skin section: flowing navy/teal lines, blush stratum corneum, teal epidermis, pale dermis
+   PICTURE the progression ribbon drawn as a skin section that thickens and turns atypical from SP to advanced cSCC
+   COLOUR white ground, navy ink #0c2454, teal #16807f lead, blush #f6e1da field, coral #d9644f for selection only
+   TYPE Sora 600 display + Inter text
+   LAYOUT logo bar; hero title + figures with the logo card; ribbon full width; landscape charts in a 3/2 grid; explorer; reference */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1628);--ink:light-dark(#0c2454,#e6eef6);--ink2:light-dark(#56657d,#9fb0c4);--line:light-dark(#e2e9ee,#1f2d45);--panel:light-dark(#f5fafa,#101f36);--aqua:light-dark(#e6f4f3,#0f2a36);--blush:light-dark(#f6e1da,#3a2a2e);--teal:light-dark(#16807f,#3fb7b3);--coral:light-dark(#d9644f,#f08a74);--t0:light-dark(#6fbdbd,#1b5f73);--t1:light-dark(#2f9a9f,#2b8f97);--t2:light-dark(#18727f,#5cc0bf);--t3:light-dark(#0d4a57,#a9e3df);--na:light-dark(#c9d2da,#3a4a60)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px}
+html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Instrument Sans",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
-a{color:var(--accent)}
+h1,h2,h3{font-family:Sora,Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+a{color:var(--teal)}
 .band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
@@ -30,74 +31,164 @@ button,select,input{font:inherit;color:inherit}
 <body>
 
 <style>
-header.band{padding-bottom:12px}
-.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
-h1{font-size:clamp(34px,4.6vw,52px)}
-.lead{font-size:17px;color:var(--ink2);max-width:62ch;margin:14px 0 0}
-.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
-.figs div{border-top:2px solid var(--ink);padding-top:6px}
-.figs b{display:block;font:600 clamp(26px,3vw,34px)/1.1 "Instrument Sans",Inter,sans-serif;font-variant-numeric:tabular-nums}
-.figs span{font-size:13px;color:var(--ink2)}
-nav.links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:20px;font-size:14px}
-nav.links a{color:var(--ink2);text-decoration:none;padding:6px 0}
-nav.links a:hover{color:var(--accent)}
-.banner{margin-top:16px;padding:10px 14px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--ink2)}
-.banner[hidden]{display:none}
-@media(max-width:760px){.top{grid-template-columns:1fr}}
+.bar{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);flex-wrap:wrap}
+@media(min-width:900px){.bar{position:sticky;top:0;z-index:5}}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:600 19px Sora,Inter,sans-serif}
+.brand img{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.bar nav{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-left:auto}
+.bar nav a{color:var(--ink2);text-decoration:none;padding:8px 0}
+.bar nav a:hover{color:var(--teal)}
 </style>
-<header class="band"><div class="wrap">
-  <div class="top">
-    <div>
-      <h1>Sun-damaged skin to cSCC, trial by trial and sample by sample</h1>
-      <p class="lead">An open pipeline that tracks clinical trials, papers and GEO expression datasets across sun-protected skin, sun-damaged skin, actinic keratosis and cutaneous squamous cell carcinoma, finds patients sampled at more than one stage, and plots any gene by stage.</p>
-    </div>
-    <div class="figs" id="figs" aria-live="polite"></div>
-  </div>
-  <p class="banner" id="banner" hidden></p>
-  <nav class="links"><a href="#explore">Explore</a><a href="#start">Quick start</a><a href="#how">How it works</a><a href="#commands">Commands</a><a href="#chat">Chat with Claude</a><a href="#stages">Stage labels</a><a href="#methods">Methods and caveats</a><a href="#github">GitHub automation</a><a href="https://github.com/githubrudramani/skintrials">Source code</a></nav>
-</div></header>
+<div class="bar">
+  <a class="brand" href="#top"><img src="assets/mark.png" alt="" width="40" height="40">skintrials</a>
+  <nav><a href="#landscape">Trial landscape</a><a href="#explore">Explore</a><a href="#genes-anchor">Genes</a><a href="#start">Quick start</a><a href="#how">How it works</a><a href="#chat">Chat</a><a href="#methods">Methods</a><a href="https://github.com/githubrudramani/skintrials">GitHub</a></nav>
+</div>
 
 <style>
-.ribbon{background:var(--eosin);padding:18px max(5vw,16px) 22px}
-.fig{position:relative;height:clamp(230px,24vw,270px);max-width:1240px;margin:0 auto}
+.hero{background:var(--aqua);position:relative;overflow:hidden}
+.hero .waves{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px 48px;align-items:center}
+h1{font-size:clamp(34px,4.4vw,52px)}
+.lead{font-size:17px;color:var(--ink2);max-width:60ch;margin:16px 0 22px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.figs div{background:var(--bg);border-radius:12px;padding:12px 14px;box-shadow:0 1px 0 var(--line)}
+.figs b{display:block;font:600 clamp(24px,2.6vw,32px)/1.1 Sora,Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.figs span{font-size:13px;color:var(--ink2)}
+.logocard{background:#fff;border-radius:24px;padding:18px;box-shadow:0 12px 32px -18px rgba(12,36,84,.45);justify-self:center;max-width:430px;width:100%}
+.logocard img{display:block;width:100%;height:auto}
+.banner{margin:18px 0 0;padding:10px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:14px;color:var(--ink2)}
+.banner[hidden]{display:none}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.logocard{max-width:300px;order:-1}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="band hero" id="top">
+  <svg class="waves" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1200 400" id="waves"></svg>
+  <div class="wrap">
+    <div>
+      <h1>Sun-damaged skin to cSCC, trial by trial and sample by sample</h1>
+      <p class="lead">Every clinical trial, paper and GEO expression dataset on sun-protected skin, sun-damaged skin, actinic keratosis and cutaneous squamous cell carcinoma, with the agents being tested, patients sampled at more than one stage, and any gene or signature plotted by stage.</p>
+      <div class="figs" id="figs" aria-live="polite"></div>
+      <p class="banner" id="banner" hidden></p>
+    </div>
+    <div class="logocard"><img src="assets/logo.png" alt="skintrials logo: a magnifying glass over a cross-section of skin" width="460" height="322"></div>
+  </div>
+</header>
+
+<style>
+.ribbon{padding:16px max(5vw,16px) 18px;border-bottom:1px solid var(--line)}
+.fig{position:relative;height:clamp(250px,25vw,290px);max-width:1240px;margin:0 auto}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig svg text{font:13px Inter,system-ui,sans-serif;fill:var(--ink)}
 .fig .st{cursor:pointer}
-.fig .st:focus-visible{outline:2px solid var(--accent)}
+.fig .st:focus-visible{outline:2px solid var(--coral)}
 .cap{max-width:1240px;margin:8px auto 0;font-size:14px;color:var(--ink2)}
 </style>
 <section class="ribbon" aria-label="Progression overview">
   <div class="fig"><svg id="ribbon" role="img" aria-label="Stages from sun-protected skin to advanced cSCC with counts of trials, datasets and samples"></svg></div>
-  <p class="cap">Each station counts the trials that target that stage, the GEO datasets that sample it, and the labelled samples (on phones the rows read trials, datasets, samples). The violet band is a stylised epidermis that thickens and fills with atypical nuclei towards cSCC. Click a station to filter the explorer.</p>
+  <p class="cap">Each station counts the trials that target that stage, the GEO datasets that sample it, and the labelled samples. The drawing is a stylised skin section: the epidermis thickens and fills with atypical nuclei towards cSCC. Click a station to filter the whole page.</p>
 </section>
 
 <style>
-.tabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);margin:18px 0 16px}
-.tabs button{border:0;background:none;padding:12px 4px;margin-right:14px;font-weight:600;color:var(--ink2);border-bottom:2px solid transparent;cursor:pointer;min-height:44px}
-.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+.sec-h{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
+.sec-h h2{font-size:clamp(28px,3vw,36px)}
+.sec-h p{margin:6px 0 0;color:var(--ink2);max-width:70ch}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 18px}
+.filters .lab{font-size:13px;color:var(--ink2);margin-right:2px}
+.tog{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:7px 14px;min-height:40px;cursor:pointer;font-size:14px}
+.tog[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tog:focus-visible,.tabs button:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin-bottom:18px}
+.kpis div{border-top:3px solid var(--teal);padding:8px 2px 0}
+.kpis b{display:block;font:600 26px/1.1 Sora,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.kpis span{font-size:13px;color:var(--ink2)}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+.grid4 .wide{grid-column:span 2}
+.grid4 .row{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 2.8em}
+@media(max-width:1100px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.grid4{grid-template-columns:1fr}.grid4 .wide{grid-column:auto}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px}
+.card h3{font-size:17px;margin-bottom:2px}
+.card .sub{font-size:13px;color:var(--ink2);margin:0 0 12px}
+.rows{display:grid;gap:5px}
+.row{display:grid;grid-template-columns:minmax(0,12.5em) minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:13.5px;cursor:default}
+.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .tr{display:flex;height:16px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--line) 55%,transparent)}
+.row .tr i{display:block;height:100%}
+.row .tr i+i{box-shadow:-2px 0 0 var(--panel)}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.row.click{cursor:pointer}.row.click:hover .nm{color:var(--teal);text-decoration:underline}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ink2);margin:0 0 10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.fig2{position:relative;height:250px}.fig2>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig2 svg text{font:12.5px Inter,system-ui,sans-serif;fill:var(--ink2)}
+.heat{display:grid;gap:3px;font-size:12.5px}
+.heat .h{color:var(--ink2);font-weight:600;text-align:center;padding-bottom:2px}
+.heat .r{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+.heat .c{border-radius:4px;text-align:center;padding:4px 0;font-variant-numeric:tabular-nums}
+.more{margin-top:12px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,8em) minmax(0,1fr) 2.6em}}
+</style>
+<section class="band" id="landscape"><div class="wrap">
+  <div class="sec-h"><div><h2>Trial landscape</h2><p>The agents being tested, how far trials have got and where they run. Every chart follows the filters; click an agent to see its trials.</p></div></div>
+  <div class="filters" id="lfilt">
+    <span class="lab">Stage</span><span id="lstage"></span>
+    <span class="lab" style="margin-left:10px">Status</span>
+    <button class="tog" data-s="all" aria-pressed="true">All</button><button class="tog" data-s="active" aria-pressed="false">Active</button><button class="tog" data-s="closed" aria-pressed="false">Ended</button>
+  </div>
+  <div class="kpis" id="lkpi"></div>
+  <div class="grid">
+    <div class="card"><h3>Most-tested agents</h3><p class="sub" id="agsub">Trials per agent, split by phase. Placebo and vehicle arms are left out.</p>
+      <div class="legend" id="phleg"></div><div class="rows" id="agrows"></div></div>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="card"><h3>Trials started per year</h3><p class="sub">Still active vs ended, by start date</p><div class="legend" id="yrleg"></div><div class="fig2"><svg id="years" role="img" aria-label="Trials started per year"></svg></div></div>
+      <div class="card"><h3>Phase</h3><p class="sub">Phase 1/2 counts with 2, 2/3 with 3</p><div class="rows" id="phrows"></div></div>
+    </div>
+  </div>
+  <div class="grid4">
+    <div class="card wide"><h3>Agents by stage</h3><p class="sub">Trials testing each of the top agents, by the stage they target; darker means more trials</p><div class="heat" id="heat"></div></div>
+    <div class="card"><h3>Intervention class</h3><p class="sub">From the trial tags</p><div class="rows" id="icrows"></div></div>
+    <div class="card"><h3>Status</h3><p class="sub">As registered on ClinicalTrials.gov</p><div class="rows" id="strows"></div></div>
+    <div class="card"><h3>Non-drug interventions</h3><p class="sub">Procedures, devices and light sources</p><div class="rows" id="oirows"></div></div>
+    <div class="card"><h3>Sponsor</h3><p class="sub">Lead sponsor type</p><div class="rows" id="sprows"></div></div>
+    <div class="card"><h3>Countries</h3><p class="sub">Trials with a site in each country</p><div class="rows" id="cnrows"></div></div>
+    <div class="card"><h3>Enrolment size</h3><p class="sub">Participants planned or enrolled per trial</p><div class="rows" id="enrows"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="sec-h" style="margin-bottom:8px"><div><h3>All agents</h3><p class="sub" style="margin:2px 0 0" id="atsub"></p></div>
+      <input type="search" id="aq" placeholder="Search agents" aria-label="Search agents" style="min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;width:min(100%,280px)"></div>
+    <div class="scroll"><table class="stack" id="atab"><thead><tr><th data-k="a">Agent</th><th data-k="n" class="num">Trials</th><th data-k="act" class="num">Active</th><th>Phase mix</th><th>Stages</th><th data-k="y0" class="num">Years</th><th data-k="res" class="num">With results</th></tr></thead><tbody id="abody"></tbody></table></div>
+    <button class="tog more" id="amore" hidden>Show 30 more</button>
+  </div>
+</div></section>
+
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);margin:8px 0 16px}
+.tabs button{border:0;background:none;padding:12px 4px;margin-right:14px;font-weight:600;color:var(--ink2);border-bottom:3px solid transparent;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--teal)}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
-.ctl input[type=search],.ctl select{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+.ctl input[type=search],.ctl select{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
 .ctl input[type=search]{flex:1 1 220px}
 .ctl label{font-size:14px;display:flex;gap:6px;align-items:center}
 .chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;color:#fff;margin:1px 2px 1px 0;white-space:nowrap}
-.chip.t0{background:var(--t0);color:#1d1530}.chip.t1{background:var(--t1)}.chip.t2{background:var(--t2)}.chip.t3{background:var(--t3)}
-:root[data-theme=dark] .chip.t3,:root[data-theme=dark] .chip.t2{color:#17131f}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip.t3,:root:not([data-theme=light]) .chip.t2{color:#17131f}}
-.tog{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px}
-.tog[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.t0{background:var(--t0);color:#0c2454}.chip.t1{background:var(--t1)}.chip.t2{background:var(--t2)}.chip.t3{background:var(--t3)}
+:root[data-theme=dark] .chip.t2,:root[data-theme=dark] .chip.t3{color:#0b1628}:root[data-theme=dark] .chip.t0{color:#e6eef6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip.t2,:root:not([data-theme=light]) .chip.t3{color:#0b1628}:root:not([data-theme=light]) .chip.t0{color:#e6eef6}}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--blush);color:var(--ink);border-radius:99px;padding:4px 6px 4px 12px;font-size:14px}
+.pill button{border:0;background:var(--bg);border-radius:99px;width:26px;height:26px;cursor:pointer}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;font-weight:600;color:var(--ink2);border-bottom:1px solid var(--ink);padding:8px 8px 6px}
+th{text-align:left;font-weight:600;color:var(--ink2);border-bottom:1.5px solid var(--ink);padding:8px 8px 6px;white-space:nowrap}
+th[data-k]{cursor:pointer}th[data-k]:hover{color:var(--teal)}
 td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:top}
-td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 td small{display:block;color:var(--ink2);margin-top:2px}
+.mini{display:flex;width:110px;height:10px;border-radius:3px;overflow:hidden;background:var(--line);margin-top:5px}.mini i{display:block;height:100%}
 .meta{font-size:14px;color:var(--ink2);margin:6px 0 0}
-.more{margin-top:12px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--ink2)}.stack td:empty{display:none}}
 </style>
-<section class="band" id="explore"><div class="wrap">
-  <h2 style="font-size:32px">Explore the data</h2>
-  <p class="meta" id="synced"></p>
-  <div class="tabs" role="tablist">
+<section class="band" id="explore" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
+  <div class="sec-h"><div><h2>Explore the data</h2><p class="meta" id="synced"></p></div></div>
+  <div class="tabs" role="tablist" id="etabs">
     <button role="tab" id="tab-trials" aria-selected="true" data-p="trials">Clinical trials</button>
     <button role="tab" id="tab-ds" aria-selected="false" data-p="ds">GEO datasets</button>
     <button role="tab" id="tab-gene" aria-selected="false" data-p="gene">Genes and signatures by stage</button>
@@ -105,53 +196,62 @@ td small{display:block;color:var(--ink2);margin-top:2px}
 
   <div id="p-trials" role="tabpanel">
     <div class="ctl">
-      <input type="search" id="tq" placeholder="Search title, drug, NCT id" aria-label="Search trials">
+      <input type="search" id="tq" placeholder="Search title, agent, sponsor, NCT id" aria-label="Search trials">
       <select id="tstage" aria-label="Stage"><option value="">Any stage</option></select>
       <select id="tclass" aria-label="Intervention class"><option value="">Any intervention</option></select>
       <select id="tstatus" aria-label="Status"><option value="">Any status</option></select>
       <label><input type="checkbox" id="timm"> Transplant / immunosuppressed</label>
     </div>
+    <div id="agpill" style="margin-bottom:10px"></div>
     <p class="meta" id="tcount"></p>
-    <div class="scroll"><table class="stack"><thead><tr><th>Trial</th><th>Title</th><th>Stages</th><th>Phase</th><th>Status</th><th>Start</th><th>Papers</th></tr></thead><tbody id="tbody"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Trial</th><th>Title and agents</th><th>Stages</th><th class="num">Phase</th><th>Status</th><th class="num">Start</th><th class="num">Papers</th></tr></thead><tbody id="tbody"></tbody></table></div>
     <button class="tog more" id="tmore" hidden>Show 50 more</button>
   </div>
 
   <div id="p-ds" role="tabpanel" hidden>
-    <div class="ctl" id="dsreq" aria-label="Stages the same patient must have"><span style="font-size:14px;color:var(--ink2)">Same patient sampled at:</span></div>
+    <div class="ctl" id="dsreq"><span style="font-size:14px;color:var(--ink2)">Same patient sampled at:</span></div>
     <div class="ctl">
       <input type="search" id="dq" placeholder="Search title or GSE id" aria-label="Search datasets">
       <label><input type="checkbox" id="dpaired"> Paired patients only</label>
       <label><input type="checkbox" id="dsuper" checked> Hide SuperSeries</label>
     </div>
     <p class="meta" id="dcount"></p>
-    <div class="scroll"><table class="stack"><thead><tr><th>Dataset</th><th>Title</th><th>Stages present</th><th>Samples</th><th>Matching patients</th><th>Combinations</th></tr></thead><tbody id="dbody"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Dataset</th><th>Title</th><th>Stages present</th><th class="num">Samples</th><th class="num">Matching patients</th><th>Combinations</th></tr></thead><tbody id="dbody"></tbody></table></div>
   </div>
 
   <div id="p-gene" role="tabpanel" hidden>
+    <span id="genes-anchor"></span>
     <div class="ctl">
       <input type="search" id="gfind" list="glist" placeholder="Find a gene or signature" aria-label="Find a gene or signature">
       <datalist id="glist"></datalist>
-      <select id="gsel" aria-label="Gene or signature"></select>
+      <select id="gsel" aria-label="Gene or signature" style="max-width:100%"></select>
     </div>
-    <p class="gnote" id="gnote"></p>
+    <div id="gnote" class="gnote"></div>
     <div id="gpanels"></div>
-    <p class="meta">Genes and signatures come from <code>gene_sets.csv</code> in the repository; edit it to change this list. A signature score is, per sample, the mean of its genes' z-scores within the dataset; a dataset needs at least 3 of the genes. For any other gene, run <code>python -m skintrials gene SYMBOL</code> or ask in chat. Each panel keeps its dataset's own scale; grey lines join samples from the same patient.</p>
+    <p class="meta">Genes and signatures come from <code>gene_sets.csv</code> in the repository; edit it to change this list. A signature score is, per sample, the mean of its genes' z-scores within the dataset (at least 3 genes). Each panel keeps its dataset's own scale. The first panel pools every dataset after z-scoring within each one. Shapes show the distribution, the coral line joins stage medians, grey lines join samples from the same patient; hover a point to follow that patient.</p>
   </div>
 </div></section>
 
 <style>
-.gnote{font-size:14px;color:var(--ink2);margin:0 0 12px;max-width:90ch}
-.gnote b{color:var(--ink)}
-.gnote .warn{display:block;margin-top:6px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--panel);color:var(--ink)}
-#gsel{max-width:100%}
-.gp{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;background:var(--panel)}
+.gnote{font-size:14px;color:var(--ink2);margin:0 0 14px;max-width:95ch}
+.gnote b{color:var(--ink);font-size:16px}
+.gnote .warn{display:block;margin-top:8px;padding:9px 12px;border-left:3px solid var(--coral);background:var(--bg);color:var(--ink);border-radius:0 8px 8px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px}
+.gp{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.gp.pooled{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset}
+.gp header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
 .gp h3{font-size:18px}
-.gp .fig2{position:relative;height:300px}
-.gp .fig2>svg{position:absolute;inset:0;width:100%;height:100%}
-.gp svg text{font:13px Inter,system-ui,sans-serif;fill:var(--ink2)}
-.gp ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--ink2)}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:14px}
-#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 8px;border-radius:6px;opacity:0;transition:opacity .1s;z-index:9;max-width:260px}
+.gp h3 a{color:var(--ink);text-decoration:none}.gp h3 a:hover{color:var(--teal)}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.tag.sig{background:var(--teal);border-color:var(--teal);color:#fff}
+.gp .ttl{font-size:13px;color:var(--ink2);margin:4px 0 6px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.gp .fig3{position:relative;height:320px}.gp .fig3>svg{position:absolute;inset:0;width:100%;height:100%}
+.gp svg text{font:12.5px Inter,system-ui,sans-serif;fill:var(--ink2)}
+.gp svg .pt{cursor:pointer;transition:r .12s}
+.cmp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cmp span{font-size:12.5px;padding:3px 9px;border-radius:8px;background:var(--panel);color:var(--ink2);white-space:nowrap}
+.cmp span.s{background:color-mix(in srgb,var(--teal) 16%,var(--bg));color:var(--ink)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:7px 9px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:9;max-width:280px;line-height:1.4}
 </style>
 <div id="tip" role="status"></div>
 
@@ -159,19 +259,18 @@ td small{display:block;color:var(--ink2);margin-top:2px}
 .ref{border-top:1px solid var(--line)}
 .ref h2{font-size:30px;margin-bottom:6px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px 40px;margin-top:16px}
-.code{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0}
+.code{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
 .code pre{margin:0}
 .copy{position:absolute;top:8px;right:8px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 10px;font-size:13px;cursor:pointer;min-height:32px}
-.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
-.flow div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;position:relative}
-.flow div+div::before{content:"→";position:absolute;left:-12px;top:40%;color:var(--accent);font-weight:700}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.flow div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;position:relative;border-top:4px solid var(--teal)}
+.flow div+div::before{content:"→";position:absolute;left:-12px;top:42%;color:var(--coral);font-weight:700}
 .flow h3{font-size:17px;margin-bottom:6px}
 .flow p{margin:0;font-size:14px;color:var(--ink2)}
 .ref li{margin-bottom:6px}
 @media(max-width:760px){.flow{grid-template-columns:1fr 1fr}.flow div+div::before{display:none}}
 @media(max-width:460px){.flow{grid-template-columns:1fr}}
 </style>
-
 <section class="band ref" id="start"><div class="wrap">
   <h2>Quick start</h2>
   <p>Python 3.10 or newer. The test suite runs offline, so run it first to confirm the install works.</p>
@@ -182,26 +281,26 @@ td small{display:block;color:var(--ink2);margin-top:2px}
   </div>
   <div class="code"><button class="copy">Copy</button><pre><code id="qcode"></code></pre></div>
   <p>Then, with the environment active:</p>
-  <div class="code"><button class="copy">Copy</button><pre><code>python -m pytest -q                                          # expect: all passed (offline)
+  <div class="code"><button class="copy">Copy</button><pre><code>python -m pytest -q                                            # expect: all passed (offline)
 python -m skintrials update --max-pages 1 --no-llm --skip-geo  # small live test
-python -m skintrials geo --max-series 20 --no-llm
-python -m skintrials update                                    # full run (30-60 min the first time)
+python -m skintrials update                                    # full run
 python -m skintrials expr-prefetch                             # expression data for gene plots
 python -m skintrials gene KRT17                                # plots/KRT17_by_stage.png
+python -m skintrials geneset "REACTOME RET signaling"          # signature score by stage
 python -m skintrials chat                                      # needs ANTHROPIC_API_KEY</code></pre></div>
 </div></section>
 
 <section class="band ref" id="how"><div class="wrap">
   <h2>How it works</h2>
   <div class="flow">
-    <div><h3>1 · Collect</h3><p>ClinicalTrials.gov v2 (every page, incremental by last update), PubMed E-utilities (topic search plus papers citing each NCT id), GEO series and every sample's metadata.</p></div>
-    <div><h3>2 · Store</h3><p>One SQLite file. A record is re-processed only when its content hash changes, so daily runs are cheap.</p></div>
-    <div><h3>3 · Label</h3><p>Trials and papers get a schema-checked set of tags (stage, intervention class, drugs, setting, immunosuppressed). GEO samples get a stage and patient id: rules first, Claude when the rules can't decide.</p></div>
-    <div><h3>4 · Use</h3><p>Pairing scores per dataset, gene-by-stage box plots, CSV exports, this page, and chat through an MCP server or the terminal.</p></div>
+    <div><h3>1 · Collect</h3><p>ClinicalTrials.gov v2 (every page, incremental by last update), PubMed (topic search plus papers citing each NCT id), GEO series and every sample's metadata.</p></div>
+    <div><h3>2 · Store</h3><p>One SQLite file. A record is re-processed only when its content changes, so daily runs take minutes.</p></div>
+    <div><h3>3 · Label</h3><p>Trials get stage, intervention class and setting tags; intervention names are normalised into agents (brands and codes merged). GEO samples get a stage and patient id.</p></div>
+    <div><h3>4 · Use</h3><p>This page, pairing scores, gene and signature plots by stage, CSV exports, and chat with Claude through an MCP server.</p></div>
   </div>
   <div class="two">
-    <div><h3>Expression sources</h3><p>Microarrays come from the GEO series matrix, with probes mapped to genes through the platform table. Values are log2-transformed only when they aren't already (the GEO2R rule), and the brightest probe per gene is kept. Bulk RNA-seq comes from NCBI's own uniform re-processing (TPM, GRCh38), shown as log2(TPM+1). Single-cell, copy-number and methylation series are skipped, each with its reason.</p></div>
-    <div><h3>Retrieval-augmented chat</h3><p>Claude answers from this database through 16 tools: search, counts, pairing, gene plots, read-only SQL, plus live ClinicalTrials.gov and PubMed lookups. It cites NCT ids, PMIDs and GSE ids so every answer can be checked.</p></div>
+    <div><h3>Agents</h3><p>"Cemiplimab (REGN2810) 350 mg IV", "Libtayo" and "REGN2810" all count as cemiplimab; doses and formulations are stripped, combinations are split, and placebo, vehicle and sham arms are kept apart. Procedures, devices and light sources are counted separately. Synonyms live in <code>skintrials/agents.py</code>.</p></div>
+    <div><h3>Expression</h3><p>Microarrays come from the GEO series matrix with probes mapped to genes; values are log2-transformed only when they aren't already (the GEO2R rule). Bulk RNA-seq comes from NCBI's uniform re-processing (TPM). Gene lookups follow NCBI aliases. Single-cell, copy-number and methylation series are skipped with a reason.</p></div>
   </div>
 </div></section>
 
@@ -214,7 +313,7 @@ python -m skintrials chat                                      # needs ANTHROPIC
   <h2>Chat with Claude</h2>
   <div class="two">
     <div>
-      <p>For <b>Claude Desktop</b>, add this under Settings → Developer → Edit Config. With conda, the Python path is printed by <code>python -c "import sys; print(sys.executable)"</code>.</p>
+      <p>In <b>Claude Desktop</b> this uses your Claude subscription; no API key is needed. Add this under Settings → Developer → Edit Config. With conda, print the Python path with <code>python -c "import sys; print(sys.executable)"</code>.</p>
       <div class="code"><button class="copy">Copy</button><pre><code>{
   "mcpServers": {
     "skintrials": {
@@ -225,53 +324,36 @@ python -m skintrials chat                                      # needs ANTHROPIC
     }
   }
 }</code></pre></div>
-      <p>For <b>Claude Code</b>: <code>claude mcp add skintrials -- /path/to/python -m skintrials --db /path/to/skintrials.db mcp</code>. For a <b>terminal chat</b>: <code>python -m skintrials chat</code>.</p>
     </div>
     <div><div class="scroll"><table><thead><tr><th>Tool</th><th>Use</th></tr></thead><tbody id="toolbody"></tbody></table></div></div>
   </div>
-</div></section>
-
-<section class="band ref" id="stages"><div class="wrap">
-  <h2>Stage labels</h2>
-  <p>Trials are tagged with stages; GEO samples get a finer label that maps onto the same axis. Perilesional and unspecified "normal" skin are kept separate from sun-exposed skin because many studies don't say where the normal skin came from.</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>Axis</th><th>Trial tag</th><th>GEO sample label</th><th>Recognised from</th></tr></thead><tbody id="stagebody"></tbody></table></div>
 </div></section>
 
 <section class="band ref" id="methods"><div class="wrap">
   <h2>Methods and caveats</h2>
   <div class="two">
     <ul>
-      <li><b>Pairing.</b> Per dataset, the pipeline records which stages each patient contributed, then counts patients with two or more stages and lists the combinations, e.g. "SP + AK: 6 patients". A SuperSeries that contains another series is flagged, so its samples aren't counted twice.</li>
-      <li><b>Statistics.</b> Per dataset: n, median and IQR per stage, and a Kruskal–Wallis test. For the same patients: median paired difference, plus a Wilcoxon signed-rank p-value once at least 5 patients are paired. The pooled panel z-scores within each dataset first.</li>
-      <li><b>Not corrected.</b> P-values are exploratory and not adjusted for multiple testing. The pooled panel shifts when datasets hold very different mixes of stages.</li>
+      <li><b>Pairing.</b> Per dataset, the stages each patient contributed; patients with two or more stages count as paired. A SuperSeries that contains another series is flagged so its samples aren't counted twice.</li>
+      <li><b>Statistics.</b> Per dataset: n, median and IQR per stage and a Kruskal–Wallis test. Same-patient comparisons: median paired difference, plus a Wilcoxon signed-rank p once at least 5 patients are paired. Exploratory; not corrected for multiple testing.</li>
+      <li><b>Stage labels.</b> Trial stages come from tags; GEO sample stages from submitters' metadata, mapped as: SP sun-protected; SD sun-exposed or perilesional; AK; SCCis Bowen's / in situ; cSCC invasive; ADV advanced or metastatic. Check a dataset's GEO page before analysing it.</li>
     </ul>
     <ul>
-      <li><b>Machine labels.</b> Stages and patient ids come from metadata typed in by the people who uploaded the data. Check a dataset's GEO page before analysing it.</li>
-      <li><b>Keyword fallback.</b> Without an API key, trials are tagged by keywords, which over-tags. For example, "follow-up for cSCC" counts as a cSCC study. Run <code>python -m skintrials tag</code> with a key to upgrade.</li>
-      <li><b>Access.</b> GEO processed data is open. Raw sequencing from human patients is often controlled-access (dbGaP / EGA).</li>
-      <li><b>Not medical advice.</b> This is a research tool.</li>
+      <li><b>Agents.</b> Counted once per trial; long-tail code names (e.g. new compound ids) stay as written until a synonym is added.</li>
+      <li><b>Keyword tags.</b> Without an API key, trials are tagged by keywords, which over-tags (e.g. "follow-up for cSCC" counts as cSCC).</li>
+      <li><b>Access.</b> GEO processed data is open; raw human sequencing is often controlled-access (dbGaP / EGA).</li>
+      <li><b>Not medical advice.</b> A research tool.</li>
     </ul>
   </div>
-</div></section>
-
-<section class="band ref" id="github"><div class="wrap">
-  <h2>GitHub automation</h2>
-  <div class="two">
-    <ol>
-      <li>Make the repository public (Settings → General → Danger zone → Change visibility). Free GitHub Pages needs a public repo.</li>
-      <li>Settings → Pages → Build and deployment → Source: <b>GitHub Actions</b>.</li>
-      <li>Settings → Secrets and variables → Actions: add <code>NCBI_EMAIL</code>, and optionally <code>ANTHROPIC_API_KEY</code> and <code>NCBI_API_KEY</code>.</li>
-      <li>Actions → <b>Update data and deploy site</b> → Run workflow. After that it runs every day.</li>
-    </ol>
-    <p>To change the genes and signatures on this page, edit <code>gene_sets.csv</code> on GitHub (columns: group, set, kind, gene, human, note); the next run picks it up. Each run fetches new and changed records, labels them, downloads expression data (cached between runs), exports <code>site/data/site.json</code> and the gene files, commits the database and CSVs, and redeploys this page. Until the first run finishes, the page shows sample data.</p>
-  </div>
+  <p class="meta">To change the genes and signatures on this page, edit <code>gene_sets.csv</code> on GitHub; the daily workflow picks it up. Data: <a href="https://clinicaltrials.gov/data-api/api">ClinicalTrials.gov API</a> · <a href="https://www.ncbi.nlm.nih.gov/books/NBK25501/">NCBI E-utilities</a> · <a href="https://www.ncbi.nlm.nih.gov/geo/">GEO</a>.</p>
 </div></section>
 
 <style>
-footer{border-top:1px solid var(--line);font-size:14px;color:var(--ink2)}
-footer a{color:var(--ink2)}
+footer{background:var(--ink);color:var(--bg);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
+footer img{width:48px;height:48px;border-radius:50%;background:#fff}
+footer a{color:var(--bg)}
 </style>
-<footer class="band"><div class="wrap">Data: <a href="https://clinicaltrials.gov/data-api/api">ClinicalTrials.gov API</a> · <a href="https://www.ncbi.nlm.nih.gov/books/NBK25501/">NCBI E-utilities</a> · <a href="https://www.ncbi.nlm.nih.gov/geo/">Gene Expression Omnibus</a>. Code: <a href="https://github.com/githubrudramani/skintrials">github.com/githubrudramani/skintrials</a>.</div></footer>
+<footer class="band"><div class="wrap"><img src="assets/mark.png" alt="" width="48" height="48"><div><b style="font:600 17px Sora,Inter,sans-serif">skintrials</b><br>Open pipeline · updated daily · <a href="https://github.com/githubrudramani/skintrials">github.com/githubrudramani/skintrials</a></div></div></footer>
 
 <script>
 {
@@ -282,91 +364,175 @@ const GEO={sun_protected:"SP",sun_exposed:"SD",perilesional:"SD",actinic_keratos
 const ORDER=["sun_protected","sun_exposed","perilesional","normal_unspecified","actinic_keratosis","cscc_in_situ","cscc_invasive","cscc_metastatic"];
 const SHORT={sun_protected:"SP",sun_exposed:"SD",perilesional:"Peri",normal_unspecified:"Normal*",actinic_keratosis:"AK",cscc_in_situ:"SCCis",cscc_invasive:"cSCC",cscc_metastatic:"Met"};
 const GTIER={sun_protected:0,sun_exposed:0,perilesional:0,normal_unspecified:0,actinic_keratosis:1,cscc_in_situ:2,cscc_invasive:2,cscc_metastatic:3};
+const ACTIVE=new Set(["RECRUITING","ACTIVE_NOT_RECRUITING","NOT_YET_RECRUITING","ENROLLING_BY_INVITATION","AVAILABLE"]);
+const PHB=[["Phase 1","var(--t0)"],["Phase 2","var(--t1)"],["Phase 3","var(--t2)"],["Phase 4","var(--t3)"],["Not applicable","var(--na)"]];
+const phb=p=>({"EARLY_1":0,"1":0,"1/2":1,"2":1,"2/3":2,"3":2,"4":3}[p]??4);
+const SPN={INDUSTRY:"Industry",OTHER:"Academic / other",NIH:"NIH",FED:"US federal",OTHER_GOV:"Other government",NETWORK:"Network",INDIV:"Individual"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString();
 const chip=s=>`<span class="chip t${TIER[s]}">${esc(s)}</span>`;
 const nice=s=>esc(String(s||"").replace(/_/g," ").toLowerCase());
-let D=null,stageFilter="",shown=50,req=new Set();
+const cap=s=>{s=String(s||"");return s.charAt(0).toUpperCase()+s.slice(1)};
+let D=null,stageFilter="",statusF="all",agentF="",shown=50,req=new Set(),aShown=30,aSort={k:"n",d:-1};
+const tip=$("tip");
+const showTip=(e,html)=>{tip.innerHTML=html;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+14,innerWidth-290)+"px";tip.style.top=(e.clientY+14)+"px"};
+const hideTip=()=>tip.style.opacity=0;
 
-const COMMANDS=[["update","Fetch new/changed trials, papers and GEO series, then tag them. Flags: --full, --no-llm, --skip-geo, --max-pages N, --max-series N, --relink-all"],["geo","GEO only: label samples and score pairing (--full, --no-llm, --max-series)"],["tag","Tag anything untagged or changed; with an API key, upgrades keyword tags to Claude tags"],["expr-prefetch","Download expression matrices for every plottable dataset (--gse, --retry-skipped)"],["gene SYMBOL","Box plot + CSV + stats for one gene by stage (--stages, --gse, --no-download)"],["geneset NAME","Signature score by stage for a set in gene_sets.csv, or --genes A,B,C; no name lists the sets"],["export","trials.csv with every trial and its tags"],["export-geo","geo_datasets.csv and geo_samples.csv"],["export-site","site/data JSON for this page (--genes, --out)"],["stats","Counts and top paired datasets"],["chat","Terminal chat with Claude over the database"],["mcp","Start the MCP server for Claude Desktop / Claude Code"]];
-const TOOLS=[["find_matched_sets","Datasets where the same patient gave every listed stage"],["gene_expression","One gene by stage: statistics and a box-plot image"],["gene_set_score / list_gene_sets","Signature scores by stage for the sets in gene_sets.csv or any gene list"],["search_datasets","GEO datasets by stages present, pairing, data type"],["get_dataset","Patient × stage matrix with GSM ids, linked papers and trials"],["search_trials","Filter by stage, class, drug, status, phase, setting"],["get_trial","Full record, tags and linked papers"],["trend_counts","Counts grouped by stage, class, drug, phase, year…"],["recent_changes","New or updated trials in the last N days"],["search_papers / get_paper","Stored PubMed literature"],["live_trial_search / live_pubmed_search","Query the live APIs"],["run_sql","Read-only SQL for anything else"],["database_overview","What's stored, last sync, allowed values"]];
-const STAGEROWS=[["SP","sun_protected","sun_protected","sun-protected, photoprotected, buttock, inner upper arm, non-sun-exposed"],["SD","sun_damaged_field","sun_exposed · perilesional","sun-exposed, photodamaged, solar elastosis, field cancerization · adjacent, non-lesional, uninvolved"],["–","–","normal_unspecified","\"normal\", \"healthy\", \"control\" when exposure isn't stated"],["AK","actinic_keratosis","actinic_keratosis","actinic or solar keratosis, Olsen grade, AK"],["SCCis","cscc_in_situ","cscc_in_situ","Bowen's disease, SCC in situ, intraepidermal carcinoma"],["cSCC","cscc_invasive","cscc_invasive","cutaneous SCC, cSCC, keratinocyte carcinoma, tumour"],["ADV","cscc_advanced","cscc_metastatic","locally advanced, unresectable, metastatic, lymph node"],["–","–","model_system · other_condition","cell lines, culture, xenografts, non-human · BCC, melanoma, psoriasis, wounds (excluded)"]];
+/* hero waves: the logo's flowing lines */
+{const w=$("waves");let s="";for(let i=0;i<9;i++){const y=60+i*34,a=10+i*2,dash=i%3===1?' stroke-dasharray="26 14"':"";const col=i%3===0?"#0c2454":i%3===1?"#16807f":"#8fcfd0";
+  s+=`<path d="M-20 ${y} C 200 ${y-a}, 300 ${y+a*2}, 520 ${y} S 900 ${y-a*2}, 1220 ${y+a}" fill="none" stroke="${col}" stroke-width="${i%3===0?3:2}" stroke-opacity="${i%3===0?.18:.3}"${dash}/>`}w.innerHTML=s}
+
+/* reference tables */
+const COMMANDS=[["update","Fetch new/changed trials, papers and GEO series, then tag them. Flags: --full, --no-llm, --skip-geo, --max-pages N, --max-series N"],["geo","GEO only: label samples and score pairing"],["tag","Tag anything untagged or changed; with an API key, upgrades keyword tags"],["expr-prefetch","Download expression matrices for every plottable dataset"],["gene SYMBOL","Box plot + CSV + stats for one gene by stage"],["geneset NAME","Signature score by stage for a set in gene_sets.csv, or --genes A,B,C"],["export / export-geo","CSV exports of trials, datasets and samples"],["export-site","site/data JSON for this page"],["stats","Counts and top paired datasets"],["chat","Terminal chat (needs ANTHROPIC_API_KEY)"],["mcp","MCP server for Claude Desktop / Claude Code"]];
+const TOOLS=[["find_matched_sets","Datasets where the same patient gave every listed stage"],["gene_expression","One gene by stage: statistics and a box-plot image"],["gene_set_score / list_gene_sets","Signature scores by stage"],["search_datasets / get_dataset","GEO datasets and their patient × stage matrix"],["search_trials / get_trial","Trials by stage, class, drug, status, phase, setting"],["trend_counts / recent_changes","Counts by any field; what changed lately"],["search_papers / get_paper","Stored PubMed literature"],["live_trial_search / live_pubmed_search","Query the live APIs"],["run_sql","Read-only SQL for anything else"]];
 $("cmdbody").innerHTML=COMMANDS.map(([c,d])=>`<tr><td data-l="Command"><code>python -m skintrials ${esc(c)}</code></td><td data-l="Does">${esc(d)}</td></tr>`).join("");
 $("toolbody").innerHTML=TOOLS.map(([c,d])=>`<tr><td><code>${esc(c)}</code></td><td>${esc(d)}</td></tr>`).join("");
-$("stagebody").innerHTML=STAGEROWS.map(r=>`<tr><td data-l="Axis">${r[0]==="–"?"–":chip(r[0])}</td><td data-l="Trial tag"><code>${esc(r[1])}</code></td><td data-l="GEO label"><code>${esc(r[2])}</code></td><td data-l="From">${esc(r[3])}</td></tr>`).join("");
-
 const QS={conda:`cd path/to/skintrials
 conda create -n skintrials -c conda-forge python=3.12 numpy scipy matplotlib pandas requests pydantic pytest -y
 conda activate skintrials
 pip install anthropic mcp
 conda env config vars set NCBI_EMAIL=you@example.org
-conda env config vars set ANTHROPIC_API_KEY=sk-ant-...   # optional
 conda deactivate && conda activate skintrials`,venv:`cd path/to/skintrials
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-export NCBI_EMAIL=you@example.org
-export ANTHROPIC_API_KEY=sk-ant-...   # optional`,win:`cd path\\to\\skintrials
+export NCBI_EMAIL=you@example.org`,win:`cd path\\to\\skintrials
 python -m venv .venv; .venv\\Scripts\\Activate.ps1
 pip install -r requirements.txt
-$env:NCBI_EMAIL="you@example.org"
-$env:ANTHROPIC_API_KEY="sk-ant-..."   # optional`};
+$env:NCBI_EMAIL="you@example.org"`};
 const setQ=k=>{$("qcode").textContent=QS[k];document.querySelectorAll("#qtabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.q===k))};
 document.querySelectorAll("#qtabs button").forEach(b=>b.onclick=()=>setQ(b.dataset.q));setQ("conda");
 document.querySelectorAll(".copy").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent.replace(/\s+#.*$/gm,""));b.textContent="Copied"}catch(e){b.textContent="Select and copy"}setTimeout(()=>b.textContent="Copy",1500)});
 
-const tabs=document.querySelectorAll('.tabs[role=tablist]:not(#qtabs) button');
+const tabs=document.querySelectorAll("#etabs button");
 const showTab=p=>{tabs.forEach(b=>{const on=b.dataset.p===p;b.setAttribute("aria-selected",on);$("p-"+b.dataset.p).hidden=!on});if(p==="gene")drawGene()};
 tabs.forEach(b=>b.onclick=()=>showTab(b.dataset.p));
 
+/* ---------- ribbon: skin section ---------- */
 const ribbon=$("ribbon");
+function setStage(k){stageFilter=k;$("tstage").value=k;req=new Set(k?[k]:[]);syncReq();shown=50;aShown=30;renderAll();}
 function drawRibbon(){
   if(!D)return;const W=ribbon.clientWidth,H=ribbon.clientHeight,n=STAGES.length,pad=4,cw=(W-pad*2)/n,narrow=W<620;
-  const cardH=narrow?92:104,surf=cardH+22,maxTh=H-surf-14;
+  const cardH=narrow?88:100,surf=cardH+26,maxTh=Math.max(40,H-surf-40);
+  const th=f=>16+(maxTh-16)*Math.pow(f/(n-1),1.1);
   let s="";
-  // skin section: epidermis (violet) thickening from SP to advanced, rete ridges below, pink dermis behind
-  const th=i=>18+(maxTh-18)*Math.pow(i/(n-1),1.15),cx=i=>pad+cw*i+cw/2;
-  let top=`M${pad},${surf}`,bot="";
-  for(let x=pad;x<=W-pad;x+=6){const f=Math.min(n-1,Math.max(0,(x-pad-cw/2)/cw)),t=th(f)+Math.sin(x/9)*(2+f*1.6);bot=`L${x},${surf+t} `+bot;}
-  s+=`<path d="${top} L${W-pad},${surf} ${bot.replace(/^L/,"L")}Z" fill="var(--t0)" fill-opacity=".45"/>`;
-  s+=`<line x1="${pad}" x2="${W-pad}" y1="${surf}" y2="${surf}" stroke="var(--t1)" stroke-width="3" stroke-linecap="round"/>`;
+  // dermis
+  s+=`<rect x="${pad}" y="${surf}" width="${W-pad*2}" height="${H-surf}" rx="14" fill="var(--blush)" fill-opacity=".55"/>`;
+  // vessels in the dermis
+  let seed=5;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  for(let v=0;v<4;v++){let x=pad+30+v*(W/4),y=H-6;let d=`M${x},${y}`;for(let k=0;k<4;k++){x+=(rnd()-.4)*40;y-=12+rnd()*10;d+=` L${x},${y}`;s+=`<path d="M${x},${y} l${-10-rnd()*14},${-8-rnd()*8}" stroke="var(--coral)" stroke-opacity=".35" stroke-width="1.5" fill="none"/>`}s+=`<path d="${d}" stroke="var(--coral)" stroke-opacity=".35" stroke-width="2" fill="none" stroke-linecap="round"/>`}
+  // epidermis: thickening band with rete ridges
+  let bot="";for(let x=pad;x<=W-pad;x+=6){const f=Math.min(n-1,Math.max(0,(x-pad-cw/2)/cw)),t=th(f)+Math.sin(x/10)*(2+f*1.8);bot=`L${x},${surf+t} `+bot}
+  s+=`<path d="M${pad},${surf} L${W-pad},${surf} ${bot}Z" fill="var(--t0)" fill-opacity=".38"/>`;
+  // cells (outlines) and atypical nuclei per station
+  STAGES.forEach((k,i)=>{const x=pad+cw*i,t=th(i);seed=i*97+11;
+    const nc=10+i*6;for(let j=0;j<nc;j++){const cx=x+8+rnd()*(cw-16),cy=surf+5+rnd()*(t-10),r=3+rnd()*2.5+i*.25;
+      s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--t1)" stroke-opacity=".45" stroke-width="1"/>`;
+      if(rnd()<.25+i*.13)s+=`<circle cx="${cx}" cy="${cy}" r="${1.2+i*.32}" fill="var(--t${TIER[k]})" fill-opacity="${.6+i*.07}"/>`}});
+  // stratum corneum: blush wavy lines on the surface
+  for(let l=0;l<3;l++){let d=`M${pad},${surf-2-l*3}`;for(let x=pad;x<=W-pad;x+=20)d+=` Q${x+10},${surf-5-l*3+(l%2?2:-2)} ${x+20},${surf-2-l*3}`;s+=`<path d="${d}" stroke="${l===0?"var(--coral)":"var(--blush)"}" stroke-opacity="${l===0?.5:.95}" stroke-width="2" fill="none"/>`}
   STAGES.forEach((k,i)=>{const x=pad+cw*i,c=D.stage_counts[k]||{},sel=stageFilter===k;
-    let seed=i*97+11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,t=th(i);
-    for(let j=0;j<8+i*9;j++){const r=1.8+i*0.45+rnd()*i*0.4;s+=`<circle cx="${x+8+rnd()*(cw-16)}" cy="${surf+5+rnd()*(t-10)}" r="${r}" fill="var(--t${TIER[k]})" fill-opacity="${.55+i*.08}"/>`;}
-    s+=`<g class="st" tabindex="0" role="button" aria-label="${esc(NAME[k])}: ${c.trials||0} trials, ${c.datasets||0} datasets, ${c.samples||0} samples" data-k="${k}">`;
-    s+=`<rect x="${x+3}" y="4" width="${cw-6}" height="${cardH}" rx="8" fill="var(--bg)" stroke="${sel?"var(--accent)":"var(--line)"}" stroke-width="${sel?2.5:1}"/>`;
+    s+=`<g class="st" tabindex="0" role="button" aria-pressed="${sel}" aria-label="${esc(NAME[k])}: ${c.trials||0} trials, ${c.datasets||0} datasets, ${c.samples||0} samples" data-k="${k}">`;
+    s+=`<rect x="${x+3}" y="4" width="${cw-6}" height="${cardH}" rx="10" fill="var(--bg)" stroke="${sel?"var(--coral)":"var(--line)"}" stroke-width="${sel?2.5:1}"/>`;
     s+=`<rect x="${x+3}" y="4" width="${cw-6}" height="6" rx="3" fill="var(--t${TIER[k]})"/>`;
-    s+=`<line x1="${x+cw/2}" x2="${x+cw/2}" y1="${cardH+4}" y2="${surf-3}" stroke="var(--t${TIER[k]})" stroke-width="2"/>`;
-    s+=`<text x="${x+12}" y="32" style="font-weight:600;font-size:${narrow?13:15}px">${esc(narrow?k:NAME[k])}</text>`;
-    [["trials",c.trials],["datasets",c.datasets],["samples",c.samples]].forEach(([lab,v],r)=>{s+=`<text x="${x+12}" y="${54+r*(narrow?17:19)}"><tspan style="font-weight:600;font-variant-numeric:tabular-nums">${fmt(v)}</tspan>${narrow?"":` <tspan style="fill:var(--ink2)">${lab}</tspan>`}</text>`;});
+    s+=`<line x1="${x+cw/2}" x2="${x+cw/2}" y1="${cardH+4}" y2="${surf-8}" stroke="var(--t${TIER[k]})" stroke-width="2" stroke-dasharray="3 3"/>`;
+    s+=`<text x="${x+12}" y="32" style="font-weight:600;font-size:${narrow?13:15}px;font-family:Sora,Inter,sans-serif">${esc(narrow?k:NAME[k])}</text>`;
+    [["trials",c.trials],["datasets",c.datasets],["samples",c.samples]].forEach(([lab,v],r)=>{s+=`<text x="${x+12}" y="${53+r*(narrow?16:18)}"><tspan style="font-weight:600;font-variant-numeric:tabular-nums">${fmt(v)}</tspan>${narrow?"":` <tspan style="fill:var(--ink2)">${lab}</tspan>`}</text>`;});
     s+=`</g>`;});
   ribbon.innerHTML=s;
-  ribbon.querySelectorAll(".st").forEach(g=>{const go=()=>{stageFilter=stageFilter===g.dataset.k?"":g.dataset.k;$("tstage").value=stageFilter;req=new Set(stageFilter?[stageFilter]:[]);syncReq();shown=50;renderTrials();renderDs();drawRibbon()};g.onclick=go;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
+  ribbon.querySelectorAll(".st").forEach(g=>{const go=()=>setStage(stageFilter===g.dataset.k?"":g.dataset.k);g.onclick=go;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
 }
-const ro=new ResizeObserver(drawRibbon);ro.observe(ribbon);
+const roR=new ResizeObserver(drawRibbon);roR.observe(ribbon);
 
+/* ---------- trial landscape ---------- */
+const inStatus=t=>statusF==="all"||(statusF==="active"?ACTIVE.has(t.s):!ACTIVE.has(t.s));
+const lTrials=()=>D.trials.filter(t=>(!stageFilter||t.st.includes(stageFilter))&&inStatus(t));
+const count=(arr,key)=>{const m=new Map();arr.forEach(t=>[].concat(key(t)||[]).forEach(k=>{if(k!=null&&k!=="")m.set(k,(m.get(k)||0)+1)}));return [...m].sort((a,b)=>b[1]-a[1])};
+function barRows(el,pairs,{max=pairs[0]?.[1]||1,label=x=>x,color="var(--teal)",click=null,top=10}={}){
+  el.innerHTML=pairs.slice(0,top).map(([k,v])=>`<div class="row${click?" click":""}" data-k="${esc(k)}" title="${esc(label(k))}: ${v}"><span class="nm">${esc(label(k))}</span><span class="tr"><i style="width:${v/max*100}%;background:${color}"></i></span><span class="v">${fmt(v)}</span></div>`).join("")||`<p class="meta">Nothing for these filters.</p>`;
+  if(click)el.querySelectorAll(".row").forEach(r=>r.onclick=()=>click(r.dataset.k));
+}
+function agentStats(T){
+  const m=new Map();
+  T.forEach(t=>(t.ag||[]).forEach(a=>{let o=m.get(a);if(!o){o={a,n:0,act:0,res:0,ph:[0,0,0,0,0],st:{},y0:9999,y1:0};m.set(a,o)}
+    o.n++;if(ACTIVE.has(t.s))o.act++;if(t.res)o.res++;o.ph[phb(t.ph)]++;t.st.forEach(s=>o.st[s]=(o.st[s]||0)+1);const y=+t.y;if(y){o.y0=Math.min(o.y0,y);o.y1=Math.max(o.y1,y)}}));
+  return [...m.values()];
+}
+function goAgent(a){agentF=a;shown=50;renderTrials();showTab("trials");$("explore").scrollIntoView({behavior:"smooth"})}
+function renderLandscape(){
+  const T=lTrials(),AG=agentStats(T).sort((a,b)=>b.n-a.n);
+  const enr=T.map(t=>t.n).filter(Boolean).sort((a,b)=>a-b),med=enr.length?enr[Math.floor(enr.length/2)]:0;
+  $("lkpi").innerHTML=[["trials",T.length],["active now",T.filter(t=>ACTIVE.has(t.s)).length],["with posted results",T.filter(t=>t.res).length],["phase 3 or 4",T.filter(t=>[2,3].includes(phb(t.ph))).length],["distinct agents",AG.length],["median enrolment",med]].map(([l,v])=>`<div><b>${fmt(v)}</b><span>${l}</span></div>`).join("");
+  $("phleg").innerHTML=PHB.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("");
+  const top=AG.slice(0,22),mx=top[0]?.n||1;
+  $("agrows").innerHTML=top.map(o=>`<div class="row click" data-k="${esc(o.a)}"><span class="nm">${esc(cap(o.a))}</span><span class="tr">${o.ph.map((v,i)=>v?`<i style="width:${v/mx*100}%;background:${PHB[i][1]}"></i>`:"").join("")}</span><span class="v">${o.n}</span></div>`).join("")||`<p class="meta">No agents for these filters.</p>`;
+  $("agrows").querySelectorAll(".row").forEach(r=>{const o=AG.find(x=>x.a===r.dataset.k);r.onclick=()=>goAgent(o.a);
+    r.onpointermove=e=>showTip(e,`<b>${esc(cap(o.a))}</b><br>${o.n} trials · ${o.act} active · ${o.res} with results<br>${PHB.map((p,i)=>o.ph[i]?`${p[0]}: ${o.ph[i]}`:"").filter(Boolean).join(" · ")}<br>${o.y0<9999?`${o.y0}–${o.y1}`:""}`);r.onpointerleave=hideTip});
+  $("agsub").textContent=`Top ${top.length} of ${AG.length} agents in ${fmt(T.length)} trials, split by phase. Placebo and vehicle arms are left out. Click a bar to list its trials.`;
+  barRows($("phrows"),PHB.map((p,i)=>[p[0],T.filter(t=>phb(t.ph)===i).length]),{color:"var(--t1)",top:5});
+  $("phrows").querySelectorAll(".row").forEach((r,i)=>r.querySelector(".tr i").style.background=PHB[i][1]);
+  barRows($("icrows"),count(T,t=>t.ic.filter(x=>x!=="none_observational")),{label:x=>cap(String(x).replace(/_/g," ").replace("pd1 pdl1","PD-1 / PD-L1").replace("egfr","EGFR")),top:9});
+  barRows($("strows"),count(T,t=>t.s),{label:x=>cap(String(x).replace(/_/g," ").toLowerCase()),top:9,color:"var(--t2)"});
+  barRows($("oirows"),count(T,t=>t.oi),{label:cap,top:9,color:"var(--t1)"});
+  barRows($("sprows"),count(T,t=>t.sc),{label:x=>SPN[x]||x,top:7,color:"var(--t2)"});
+  barRows($("cnrows"),count(T,t=>t.c),{top:10,color:"var(--t0)"});
+  const EB=[["Under 50",0,50],["50–99",50,100],["100–249",100,250],["250–499",250,500],["500–999",500,1000],["1,000 or more",1000,1e12]];
+  barRows($("enrows"),EB.map(([l,a,b])=>[l,T.filter(t=>t.n>=a&&t.n<b).length]),{top:6,color:"var(--t1)"});
+  // heatmap
+  const hm=AG.slice(0,14),hmax=Math.max(1,...hm.flatMap(o=>STAGES.map(s=>o.st[s]||0)));
+  const shade=v=>v?`color-mix(in srgb,var(--teal) ${18+Math.round(v/hmax*82)}%,var(--bg))`:"transparent";
+  $("heat").style.gridTemplateColumns=`minmax(0,12em) repeat(${STAGES.length},minmax(0,1fr))`;
+  $("heat").innerHTML=`<span></span>`+STAGES.map(s=>`<span class="h" title="${esc(NAME[s])}">${s}</span>`).join("")+hm.map(o=>`<span class="r" title="${esc(o.a)}">${esc(cap(o.a))}</span>`+STAGES.map(s=>{const v=o.st[s]||0;return `<span class="c" style="background:${shade(v)};color:${v/hmax>.55?"var(--bg)":"var(--ink)"}">${v||""}</span>`}).join("")).join("")||`<p class="meta">No agents.</p>`;
+  drawYears(T);renderAgentTable(AG);
+}
+const yrs=$("years");let yearsData=[];
+function drawYears(T){if(T)yearsData=T;const W=yrs.clientWidth,H=yrs.clientHeight;if(!W)return;
+  const now=new Date().getFullYear(),ys=yearsData.map(t=>+t.y).filter(y=>y>=1995&&y<=now+1),y0=Math.min(...ys,now-10),y1=Math.max(...ys,now);
+  const bins=[];for(let y=y0;y<=y1;y++)bins.push({y,a:0,c:0});yearsData.forEach(t=>{const y=+t.y;if(y>=y0&&y<=y1){const b=bins[y-y0];ACTIVE.has(t.s)?b.a++:b.c++}});
+  const m={l:30,r:6,t:8,b:24},mx=Math.max(1,...bins.map(b=>b.a+b.c)),bw=(W-m.l-m.r)/bins.length,Y=v=>m.t+(H-m.t-m.b)*(1-v/mx);
+  let s="";const step=mx>40?20:mx>15?10:5;for(let v=0;v<=mx;v+=step){s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`}
+  bins.forEach((b,i)=>{const x=m.l+i*bw+1,w=Math.max(1,bw-2);s+=`<g data-i="${i}"><rect x="${x}" y="${Y(b.c)}" width="${w}" height="${Y(0)-Y(b.c)}" fill="var(--t0)" rx="2"/><rect x="${x}" y="${Y(b.c+b.a)}" width="${w}" height="${Y(b.c)-Y(b.c+b.a)}" fill="var(--t2)" rx="2"/><rect x="${x-1}" y="${m.t}" width="${bw}" height="${H-m.t-m.b}" fill="transparent"/></g>`;
+    const every=W<520?10:5;if(b.y%every===0)s+=`<text x="${x+w/2}" y="${H-6}" text-anchor="middle">${b.y}</text>`});
+  yrs.innerHTML=s;yrs.querySelectorAll("g[data-i]").forEach(g=>{const b=bins[g.dataset.i];g.onpointermove=e=>showTip(e,`<b>${b.y}</b><br>${b.a+b.c} trials started<br>${b.a} still active · ${b.c} ended`);g.onpointerleave=hideTip});
+  $("yrleg").innerHTML=`<span><i style="background:var(--t2)"></i>Active</span><span><i style="background:var(--t0)"></i>Ended</span>`;
+}
+const roY=new ResizeObserver(()=>drawYears());roY.observe(yrs);
+function renderAgentTable(AG){
+  const q=$("aq").value.trim().toLowerCase();let rows=AG.filter(o=>!q||o.a.includes(q));
+  rows.sort((a,b)=>{const k=aSort.k;const va=k==="a"?a.a:a[k],vb=k==="a"?b.a:b[k];return (va>vb?1:va<vb?-1:0)*aSort.d});
+  $("atsub").textContent=`${fmt(rows.length)} agents · brands and code names merged · click a row to list its trials`;
+  $("abody").innerHTML=rows.slice(0,aShown).map(o=>`<tr data-k="${esc(o.a)}" style="cursor:pointer"><td data-l="Agent"><b>${esc(cap(o.a))}</b></td><td data-l="Trials" class="num">${o.n}</td><td data-l="Active" class="num">${o.act||""}</td><td data-l="Phase mix"><span class="mini" title="${PHB.map((p,i)=>`${p[0]}: ${o.ph[i]}`).join(", ")}">${o.ph.map((v,i)=>v?`<i style="width:${v/o.n*100}%;background:${PHB[i][1]}"></i>`:"").join("")}</span></td><td data-l="Stages">${STAGES.filter(s=>o.st[s]).map(chip).join("")}</td><td data-l="Years" class="num">${o.y0<9999?(o.y0===o.y1?o.y0:`${o.y0}–${o.y1}`):"–"}</td><td data-l="Results" class="num">${o.res||""}</td></tr>`).join("")||`<tr><td colspan="7">No agents match.</td></tr>`;
+  $("abody").querySelectorAll("tr[data-k]").forEach(r=>r.onclick=()=>goAgent(r.dataset.k));
+  $("amore").hidden=rows.length<=aShown;
+}
+$("amore").onclick=()=>{aShown+=30;renderAgentTable(agentStats(lTrials()))};
+$("aq").addEventListener("input",()=>{aShown=30;renderAgentTable(agentStats(lTrials()))});
+document.querySelectorAll("#atab th[data-k]").forEach(th=>th.onclick=()=>{const k=th.dataset.k;aSort={k,d:aSort.k===k?-aSort.d:(k==="a"?1:-1)};renderAgentTable(agentStats(lTrials()))});
+document.querySelectorAll("#lfilt [data-s]").forEach(b=>b.onclick=()=>{statusF=b.dataset.s;document.querySelectorAll("#lfilt [data-s]").forEach(x=>x.setAttribute("aria-pressed",x===b));aShown=30;renderLandscape()});
+function buildStageToggles(){$("lstage").innerHTML=[["","All"],...STAGES.map(s=>[s,s])].map(([k,l])=>`<button class="tog" data-st="${k}" aria-pressed="${stageFilter===k}" title="${esc(NAME[k]||"All stages")}">${l}</button>`).join(" ");
+  $("lstage").querySelectorAll("button").forEach(b=>b.onclick=()=>setStage(b.dataset.st))}
+
+/* ---------- trials explorer ---------- */
 function renderTrials(){
   const q=$("tq").value.trim().toLowerCase(),st=$("tstage").value,ic=$("tclass").value,ss=$("tstatus").value,imm=$("timm").checked;
-  const rows=D.trials.filter(t=>(!st||t.st.includes(st))&&(!ic||t.ic.includes(ic))&&(!ss||t.s===ss)&&(!imm||t.imm)&&(!q||[t.id,t.t,t.sum,(t.d||[]).join(" "),t.sp].join(" ").toLowerCase().includes(q)));
+  const rows=D.trials.filter(t=>(!st||t.st.includes(st))&&(!ic||t.ic.includes(ic))&&(!ss||t.s===ss)&&(!imm||t.imm)&&(!agentF||(t.ag||[]).includes(agentF))&&(!q||[t.id,t.t,t.sum,(t.ag||[]).join(" "),(t.d||[]).join(" "),t.sp].join(" ").toLowerCase().includes(q)));
+  $("agpill").innerHTML=agentF?`<span class="pill">Agent: <b>${esc(cap(agentF))}</b><button aria-label="Clear agent filter" id="agx">×</button></span>`:"";
+  if(agentF)$("agx").onclick=()=>{agentF="";renderTrials()};
   $("tcount").textContent=`${fmt(rows.length)} of ${fmt(D.trials.length)} trials`;
-  $("tbody").innerHTML=rows.slice(0,shown).map(t=>`<tr><td data-l="Trial"><a href="https://clinicaltrials.gov/study/${esc(t.id)}">${esc(t.id)}</a></td><td data-l="Title">${esc(t.t)}${t.d&&t.d.length?`<small>${esc(t.d.join(", "))}${t.imm?" · immunosuppressed":""}</small>`:""}</td><td data-l="Stages">${t.st.map(chip).join("")}</td><td data-l="Phase" class="num">${esc(t.ph)}</td><td data-l="Status">${nice(t.s)}</td><td data-l="Start" class="num">${esc(t.y)}</td><td data-l="Papers" class="num">${t.np||""}</td></tr>`).join("")||`<tr><td colspan="7">No trials match these filters.</td></tr>`;
+  $("tbody").innerHTML=rows.slice(0,shown).map(t=>`<tr><td data-l="Trial"><a href="https://clinicaltrials.gov/study/${esc(t.id)}">${esc(t.id)}</a></td><td data-l="Title">${esc(t.t)}<small>${esc((t.ag||[]).map(cap).join(", "))}${t.pl?" · placebo-controlled":""}${t.imm?" · immunosuppressed":""}</small></td><td data-l="Stages">${t.st.map(chip).join("")}</td><td data-l="Phase" class="num">${esc(t.ph==="EARLY_1"?"Early 1":t.ph==="NA"?"–":t.ph)}</td><td data-l="Status">${nice(t.s)}</td><td data-l="Start" class="num">${esc(t.y)}</td><td data-l="Papers" class="num">${t.np||""}</td></tr>`).join("")||`<tr><td colspan="7">No trials match these filters.</td></tr>`;
   $("tmore").hidden=rows.length<=shown;
 }
 $("tmore").onclick=()=>{shown+=50;renderTrials()};
-["tq","tstage","tclass","tstatus","timm"].forEach(id=>$(id).addEventListener("input",()=>{shown=50;if(id==="tstage"){stageFilter=$("tstage").value;drawRibbon()}renderTrials()}));
+["tq","tstage","tclass","tstatus","timm"].forEach(id=>$(id).addEventListener("input",()=>{shown=50;if(id==="tstage"){stageFilter=$("tstage").value;drawRibbon();buildStageToggles();renderLandscape()}renderTrials()}));
 
+/* ---------- datasets ---------- */
 function syncReq(){document.querySelectorAll("#dsreq .tog").forEach(b=>b.setAttribute("aria-pressed",req.has(b.dataset.k)))}
 function renderDs(){
-  const q=$("dq").value.trim().toLowerCase(),po=$("dpaired").checked,hs=$("dsuper").checked,need=[...req];
-  const rows=[];
-  for(const d of D.datasets){
-    if(hs&&d.sub&&d.sub.length)continue;if(po&&!d.paired)continue;
-    if(q&&!(d.id+" "+d.t).toLowerCase().includes(q))continue;
-    const present=new Set(d.states.map(s=>GEO[s]).filter(Boolean));
-    let match=null;
+  const q=$("dq").value.trim().toLowerCase(),po=$("dpaired").checked,hs=$("dsuper").checked,need=[...req],rows=[];
+  for(const d of D.datasets){if(hs&&d.sub&&d.sub.length)continue;if(po&&!d.paired)continue;if(q&&!(d.id+" "+d.t).toLowerCase().includes(q))continue;
+    const present=new Set(d.states.map(s=>GEO[s]).filter(Boolean));let match=null;
     if(need.length>=2){match=Object.values(d.pp||{}).filter(sts=>{const m=new Set(sts.map(s=>GEO[s]));return need.every(k=>m.has(k))}).length;if(!match)continue}
-    else if(need.length===1&&!present.has(need[0]))continue;
-    rows.push([d,present,match]);}
+    else if(need.length===1&&!present.has(need[0]))continue;rows.push([d,present,match]);}
   rows.sort((a,b)=>(b[2]??b[0].paired)-(a[2]??a[0].paired));
   $("dcount").textContent=`${fmt(rows.length)} of ${fmt(D.datasets.length)} datasets`+(need.length>=2?` with at least one patient sampled at ${need.join(" + ")}`:"");
   $("dbody").innerHTML=rows.map(([d,present,m])=>`<tr><td data-l="Dataset"><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${esc(d.id)}">${esc(d.id)}</a></td><td data-l="Title">${esc(d.t)}<small>${esc((d.type||"").replace("Expression profiling by ",""))}${d.note?" · "+esc(d.note):""}${d.sub&&d.sub.length?" · SuperSeries of "+esc(d.sub.join(", ")):""}</small></td><td data-l="Stages">${STAGES.filter(k=>present.has(k)).map(chip).join("")}</td><td data-l="Samples" class="num">${fmt(d.n)}</td><td data-l="Matching" class="num">${m??d.paired??0}</td><td data-l="Combos">${Object.entries(d.combos||{}).slice(0,3).map(([c,n])=>`${esc(c.split(" + ").map(s=>SHORT[s]||s).join("+"))}: ${n}`).join("<br>")}</td></tr>`).join("")||`<tr><td colspan="6">No dataset has these stages from the same patient. Try fewer stages, or untick "Paired patients only".</td></tr>`;
@@ -374,71 +540,86 @@ function renderDs(){
 STAGES.forEach(k=>{const b=document.createElement("button");b.className="tog";b.dataset.k=k;b.textContent=k;b.setAttribute("aria-pressed","false");b.title=NAME[k];b.onclick=()=>{req.has(k)?req.delete(k):req.add(k);syncReq();renderDs()};$("dsreq").appendChild(b)});
 ["dq","dpaired","dsuper"].forEach(id=>$(id).addEventListener("input",renderDs));
 
-const tip=$("tip");
-const showTip=(e,t)=>{tip.textContent=t;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+12,innerWidth-270)+"px";tip.style.top=(e.clientY+12)+"px"};
-const hideTip=()=>tip.style.opacity=0;
-const geneCache={};const gros=[];let ITEMS={};
+/* ---------- genes and signatures ---------- */
+const geneCache={},gros=[];let ITEMS={};
 function buildGeneSelect(d){
   const groups=d.groups&&d.groups.length?d.groups:[{name:"Genes",note:"",items:d.genes.map(g=>({t:"gene",id:g,label:g,ok:true}))}];
   ITEMS={};let opts="",dl="";
-  groups.forEach((g,gi)=>{opts+=`<optgroup label="${esc(g.name)}">`;
-    g.items.forEach((it,ii)=>{const key=`${gi}:${ii}`;ITEMS[key]={...it,group:g.name,note:g.note};
-      const lab=it.t==="set"?`Score · ${it.label} (${it.n} genes)`:it.label;
-      opts+=`<option value="${key}"${it.ok?"":" disabled"}>${esc(lab)}${it.ok?"":" (not measured)"}</option>`;
-      if(it.ok)dl+=`<option value="${esc(it.t==="set"?it.label:it.label)}">${esc(g.name)}</option>`;});
-    opts+=`</optgroup>`;});
-  $("gsel").innerHTML=opts;$("glist").innerHTML=dl;
-  const first=Object.keys(ITEMS).find(k=>ITEMS[k].ok);if(first)$("gsel").value=first;
+  groups.forEach((g,gi)=>{opts+=`<optgroup label="${esc(g.name)}">`;g.items.forEach((it,ii)=>{const key=`${gi}:${ii}`;ITEMS[key]={...it,group:g.name,note:g.note};
+    const lab=it.t==="set"?`Score · ${it.label} (${it.n} genes)`:it.label;opts+=`<option value="${key}"${it.ok?"":" disabled"}>${esc(lab)}${it.ok?"":" (not measured)"}</option>`;
+    if(it.ok)dl+=`<option value="${esc(it.label)}">${esc(g.name)}</option>`;});opts+=`</optgroup>`;});
+  $("gsel").innerHTML=opts;$("glist").innerHTML=dl;const first=Object.keys(ITEMS).find(k=>ITEMS[k].ok);if(first)$("gsel").value=first;
 }
 $("gfind").addEventListener("change",()=>{const q=$("gfind").value.trim().toLowerCase();if(!q)return;
   const k=Object.keys(ITEMS).find(k=>ITEMS[k].ok&&ITEMS[k].label.toLowerCase()===q)||Object.keys(ITEMS).find(k=>ITEMS[k].ok&&ITEMS[k].label.toLowerCase().includes(q));
-  if(k){$("gsel").value=k;drawGene()}else{$("gnote").textContent=`No gene or signature matching "${$("gfind").value}" on this page. Try python -m skintrials gene SYMBOL.`}});
-async function drawGene(){
-  const key=$("gsel").value,it=ITEMS[key];if(!it){$("gpanels").innerHTML=`<p class="meta">No genes have been exported yet. Run <code>python -m skintrials export-site</code>.</p>`;return}
-  const g=it.id;
-  if(!geneCache[g]){$("gpanels").innerHTML=`<p class="meta">Loading ${esc(g)}…</p>`;try{const r=await fetch(`data/${D.sample?"sample-genes":"genes"}/${encodeURIComponent(g)}.json`);geneCache[g]=await r.json()}catch(e){$("gpanels").innerHTML=`<p class="meta">Couldn't load ${esc(g)}.</p>`;return}}
-  const G=geneCache[g];gros.forEach(o=>o.disconnect());gros.length=0;
-  const sk=(G.skipped||[]).length;
-  $("gnote").innerHTML=`<b>${esc(it.t==="set"?it.label+" score":it.label)}</b> · ${esc(it.group)} · ${G.panels.length} dataset${G.panels.length===1?"":"s"}${sk?` · ${sk} skipped`:""}`+
-    (it.t==="set"&&it.absent&&it.absent.length?`<br>Not measured in any dataset: ${esc(it.absent.join(", "))}`:"")+
-    (it.note?`<span class="warn">${esc(it.note)}</span>`:"");
-  $("gpanels").innerHTML=`<div class="grid2">`+G.panels.map((p,i)=>`<div class="gp"><h3>${esc(p.key)}</h3><p class="meta">${esc(p.platform)}${p.used?` · ${esc(p.used.length)} genes in score`:""} · Kruskal–Wallis ${p.kw==null?"–":p.kw<0.001?"p<0.001":"p="+esc(p.kw)}${p.pp?` · ${esc(p.pp)} paired patients`:""}</p><div class="fig2"><svg id="gs${i}" role="img" aria-label="${esc(g)} in ${esc(p.key)} by stage"></svg></div>${p.paired&&p.paired.length?`<ul>${p.paired.map(x=>`<li>${esc(x.comparison)}: median paired difference ${esc(x.median_difference)} (n=${esc(x.n_patients)}${x.wilcoxon_p!=null?", Wilcoxon p="+esc(x.wilcoxon_p):""})</li>`).join("")}</ul>`:""}</div>`).join("")+`</div>`;
-  G.panels.forEach((p,i)=>{const svg=$("gs"+i);const draw=()=>boxplot(svg,p);const o=new ResizeObserver(draw);o.observe(svg);gros.push(o)});
-}
-const q=(a,f)=>{const s=[...a].sort((x,y)=>x-y),pos=(s.length-1)*f,lo=Math.floor(pos),hi=Math.ceil(pos);return s[lo]+(s[hi]-s[lo])*(pos-lo)};
-function boxplot(svg,p){
-  const W=svg.clientWidth,H=svg.clientHeight,m={l:48,r:12,t:12,b:44};
-  const states=ORDER.filter(s=>p.recs.some(r=>r[0]===s));const vals=p.recs.map(r=>r[1]);
-  let lo=Math.min(...vals),hi=Math.max(...vals);const padv=(hi-lo)*0.08||0.5;lo-=padv;hi+=padv;
-  const xw=(W-m.l-m.r)/states.length,X=i=>m.l+xw*(i+.5),Y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo));
-  let s="";const ticks=5;for(let k=0;k<=ticks;k++){const v=lo+(hi-lo)*k/ticks,y=Y(v);s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${m.l-8}" y="${y+4}" text-anchor="end">${v.toFixed(1)}</text>`}
-  s+=`<text transform="translate(12 ${(H-m.b)/2+m.t}) rotate(-90)" text-anchor="middle">${esc(p.scale)}</text>`;
-  const byP={};p.recs.forEach(r=>{if(r[2]){(byP[r[2]]??={})[r[0]]??=[];byP[r[2]][r[0]].push(r[1])}});
-  Object.values(byP).forEach(o=>{const st=states.filter(x=>o[x]);if(st.length<2)return;s+=`<polyline fill="none" stroke="var(--ink2)" stroke-opacity=".35" points="${st.map(x=>`${X(states.indexOf(x))},${Y(o[x].reduce((a,b)=>a+b,0)/o[x].length)}`).join(" ")}"/>`});
-  states.forEach((st,i)=>{const v=p.recs.filter(r=>r[0]===st).map(r=>r[1]),q1=q(v,.25),q3=q(v,.75),md=q(v,.5),iq=q3-q1,wl=Math.min(...v.filter(x=>x>=q1-1.5*iq)),wh=Math.max(...v.filter(x=>x<=q3+1.5*iq)),bw=Math.min(56,xw*.55),x=X(i);
-    s+=`<line x1="${x}" x2="${x}" y1="${Y(wh)}" y2="${Y(wl)}" stroke="var(--ink2)"/><rect x="${x-bw/2}" y="${Y(q3)}" width="${bw}" height="${Math.max(2,Y(q1)-Y(q3))}" rx="3" fill="var(--t${GTIER[st]})" opacity=".9"/><line x1="${x-bw/2}" x2="${x+bw/2}" y1="${Y(md)}" y2="${Y(md)}" stroke="var(--ink)" stroke-width="2"/>`;
-    s+=`<text x="${x}" y="${H-m.b+18}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${SHORT[st]}</text><text x="${x}" y="${H-m.b+34}" text-anchor="middle">n=${v.length}</text>`});
-  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-  p.recs.forEach((r,j)=>{const i=states.indexOf(r[0]);s+=`<circle data-j="${j}" cx="${X(i)+(rnd()-.5)*Math.min(30,xw*.3)}" cy="${Y(r[1])}" r="4.5" fill="var(--ink)" fill-opacity=".7" stroke="var(--panel)" stroke-width="1.5"/>`});
-  svg.innerHTML=s;
-  svg.querySelectorAll("circle").forEach(c=>{const r=p.recs[c.dataset.j];c.onpointerenter=e=>showTip(e,`${r[3]} · ${SHORT[r[0]]} · ${Number(r[1]).toFixed(2)}${r[2]?" · patient "+r[2]:""}`);c.onpointermove=e=>showTip(e,tip.textContent);c.onpointerleave=hideTip});
-}
+  if(k){$("gsel").value=k;drawGene()}else $("gnote").textContent=`Nothing matching "${$("gfind").value}" on this page. For any gene, run python -m skintrials gene SYMBOL.`});
 $("gsel").addEventListener("input",drawGene);
+const fmtP=p=>p==null?"–":p<0.001?"p<0.001":"p="+(+p).toPrecision(2);
+const qnt=(s,f)=>{const pos=(s.length-1)*f,lo=Math.floor(pos),hi=Math.ceil(pos);return s[lo]+(s[hi]-s[lo])*(pos-lo)};
+function pooledPanel(G){const recs=[];G.panels.forEach(p=>{const v=p.recs.map(r=>r[1]),m=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/Math.max(1,v.length-1))||1;
+  p.recs.forEach(r=>recs.push([r[0],(r[1]-m)/sd,r[2]?p.key+":"+r[2]:null,r[3]]))});return {key:"All datasets",pooled:true,platform:`${G.panels.length} datasets`,scale:"z-score within dataset",recs,paired:[]}}
+async function drawGene(){
+  const it=ITEMS[$("gsel").value];if(!it){$("gpanels").innerHTML=`<p class="meta">No genes have been exported yet. Run <code>python -m skintrials export-site</code>.</p>`;return}
+  const g=it.id;
+  if(!geneCache[g]){$("gpanels").innerHTML=`<p class="meta">Loading ${esc(it.label)}…</p>`;try{const r=await fetch(`data/${D.sample?"sample-genes":"genes"}/${encodeURIComponent(g)}.json`);geneCache[g]=await r.json()}catch(e){$("gpanels").innerHTML=`<p class="meta">Couldn't load ${esc(it.label)}.</p>`;return}}
+  const G=geneCache[g];gros.forEach(o=>o.disconnect());gros.length=0;const sk=(G.skipped||[]).length;
+  $("gnote").innerHTML=`<b>${esc(it.t==="set"?it.label+" · signature score":it.label)}</b><br>${esc(it.group)} · ${G.panels.length} dataset${G.panels.length===1?"":"s"}${sk?` · ${sk} skipped`:""}`+(it.t==="set"&&it.absent&&it.absent.length?` · not measured anywhere: ${esc(it.absent.join(", "))}`:"")+(it.note?`<span class="warn">${esc(it.note)}</span>`:"");
+  const panels=(G.panels.length>=2?[pooledPanel(G)]:[]).concat(G.panels);
+  $("gpanels").innerHTML=`<div class="grid2">`+panels.map((p,i)=>`<article class="gp${p.pooled?" pooled":""}"><header><h3>${p.pooled?"All datasets":`<a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${esc(String(p.key).split("-")[0])}">${esc(p.key)}</a>`}</h3><span class="tag">${esc(p.platform)}</span>${p.used?`<span class="tag">${esc(p.used.length)} genes in score</span>`:""}${p.kw!=null?`<span class="tag${p.kw<0.05?" sig":""}">Kruskal–Wallis ${fmtP(p.kw)}</span>`:""}${p.pp?`<span class="tag">${esc(p.pp)} paired patients</span>`:""}</header><div class="fig3"><svg id="gs${i}" role="img" aria-label="${esc(it.label)} in ${esc(p.key)} by stage"></svg></div>${p.paired&&p.paired.length?`<div class="cmp">${p.paired.map(x=>`<span class="${x.wilcoxon_p!=null&&x.wilcoxon_p<0.05?"s":""}">${esc(x.comparison)}: ${x.median_difference>0?"+":""}${esc(x.median_difference)} (n=${esc(x.n_patients)}${x.wilcoxon_p!=null?", "+fmtP(x.wilcoxon_p):""})</span>`).join("")}</div>`:""}</article>`).join("")+`</div>`;
+  panels.forEach((p,i)=>{const svg=$("gs"+i),o=new ResizeObserver(()=>violin(svg,p));o.observe(svg);gros.push(o)});
+}
+function kde(v,lo,hi,n=48){const sd=Math.sqrt(v.reduce((a,b)=>a+(b-v.reduce((x,y)=>x+y,0)/v.length)**2,0)/Math.max(1,v.length-1))||(hi-lo)/10||1;const bw=Math.max(1.06*sd*Math.pow(v.length,-.2),(hi-lo)/40);
+  const pts=[];for(let i=0;i<n;i++){const x=lo+(hi-lo)*i/(n-1);let d=0;v.forEach(u=>d+=Math.exp(-.5*((x-u)/bw)**2));pts.push([x,d/(v.length*bw)])}return pts}
+function violin(svg,p){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const m={l:48,r:10,t:14,b:46};
+  const states=ORDER.filter(s=>p.recs.some(r=>r[0]===s)),vals=p.recs.map(r=>r[1]);
+  let lo=Math.min(...vals),hi=Math.max(...vals);const pd=(hi-lo)*.1||.5;lo-=pd;hi+=pd;
+  const xw=(W-m.l-m.r)/states.length,X=i=>m.l+xw*(i+.5),Y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo));
+  let s="";const nt=5;for(let k=0;k<=nt;k++){const v=lo+(hi-lo)*k/nt,y=Y(v);s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${m.l-8}" y="${y+4}" text-anchor="end">${v.toFixed(1)}</text>`}
+  s+=`<text transform="translate(12 ${(H-m.b)/2+m.t}) rotate(-90)" text-anchor="middle">${esc(p.scale)}</text>`;
+  const dense=p.recs.length>120,R0=dense?2.6:4.2,LO=dense?.12:.28;
+  const med=[];let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;const pos=[];
+  states.forEach((st,i)=>{const v=p.recs.filter(r=>r[0]===st).map(r=>r[1]).sort((a,b)=>a-b),x=X(i),hw=Math.min(46,xw*.42);
+    if(v.length>=3){const k=kde(v,v[0],v[v.length-1]),dm=Math.max(...k.map(q=>q[1]));const L=k.map(([y,d])=>`${x-d/dm*hw},${Y(y)}`),R=k.map(([y,d])=>`${x+d/dm*hw},${Y(y)}`).reverse();
+      s+=`<path d="M${L.join(" L")} L${R.join(" L")} Z" fill="var(--t${GTIER[st]})" fill-opacity=".22" stroke="var(--t${GTIER[st]})" stroke-opacity=".55"/>`;
+      v._k=k;v._dm=dm}
+    const q1=qnt(v,.25),q3=qnt(v,.75),md=qnt(v,.5),iq=q3-q1,wl=Math.min(...v.filter(z=>z>=q1-1.5*iq)),wh=Math.max(...v.filter(z=>z<=q3+1.5*iq)),bw=Math.min(16,xw*.14);
+    s+=`<line x1="${x}" x2="${x}" y1="${Y(wh)}" y2="${Y(wl)}" stroke="var(--ink2)"/><rect x="${x-bw/2}" y="${Y(q3)}" width="${bw}" height="${Math.max(2,Y(q1)-Y(q3))}" rx="4" fill="var(--t${GTIER[st]})"/>`;
+    med.push([x,Y(md)]);
+    s+=`<text x="${x}" y="${H-m.b+20}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${SHORT[st]}</text><text x="${x}" y="${H-m.b+36}" text-anchor="middle">n=${v.length}</text>`;
+    pos[i]={x,hw,k:v._k,dm:v._dm}});
+  // patient lines
+  const byP={};p.recs.forEach((r,j)=>{if(r[2]){(byP[r[2]]??={})[r[0]]??=[];byP[r[2]][r[0]].push(r[1])}});
+  Object.entries(byP).forEach(([pid,o])=>{const st=states.filter(x=>o[x]);if(st.length<2)return;s+=`<polyline class="pl" data-p="${esc(pid)}" fill="none" stroke="var(--ink2)" stroke-opacity="${LO}" stroke-width="1.2" points="${st.map(x=>`${X(states.indexOf(x))},${Y(o[x].reduce((a,b)=>a+b,0)/o[x].length)}`).join(" ")}"/>`});
+  // median trend
+  if(med.length>1)s+=`<polyline fill="none" stroke="var(--coral)" stroke-width="2.2" stroke-linejoin="round" points="${med.map(q=>q.join(",")).join(" ")}"/>`+med.map(([x,y])=>`<rect x="${x-4.5}" y="${y-4.5}" width="9" height="9" transform="rotate(45 ${x} ${y})" fill="var(--coral)"/>`).join("");
+  // points, spread by local density inside the violin
+  p.recs.forEach((r,j)=>{const i=states.indexOf(r[0]),P=pos[i];let spread=.35;if(P.k){let best=P.k[0];for(const q of P.k)if(Math.abs(q[0]-r[1])<Math.abs(best[0]-r[1]))best=q;spread=best[1]/P.dm*.8}
+    const x=P.x+(rnd()-.5)*2*P.hw*spread;s+=`<circle class="pt" data-j="${j}" data-p="${esc(r[2]||"")}" cx="${x}" cy="${Y(r[1])}" r="${R0}" fill="var(--bg)" stroke="var(--ink)" stroke-width="${dense?1:1.4}" stroke-opacity="${dense?.7:1}"/>`});
+  svg.innerHTML=s;
+  const lines=svg.querySelectorAll(".pl"),pts=svg.querySelectorAll(".pt");
+  pts.forEach(c=>{const r=p.recs[c.dataset.j];
+    c.onpointerenter=e=>{const pid=c.dataset.p;if(pid){lines.forEach(l=>{if(l.dataset.p===pid){l.setAttribute("stroke","var(--coral)");l.setAttribute("stroke-opacity","1");l.setAttribute("stroke-width","2.4")}});pts.forEach(q=>{if(q.dataset.p===pid){q.setAttribute("r",String(R0+2));q.setAttribute("fill","var(--coral)")}})}
+      showTip(e,`<b>${esc(r[3])}</b> · ${SHORT[r[0]]}<br>value ${Number(r[1]).toFixed(2)}${r[2]?`<br>patient ${esc(String(r[2]).split(":").pop())}`:""}`)};
+    c.onpointermove=e=>showTip(e,tip.innerHTML);
+    c.onpointerleave=()=>{hideTip();lines.forEach(l=>{l.setAttribute("stroke","var(--ink2)");l.setAttribute("stroke-opacity",String(LO));l.setAttribute("stroke-width","1.2")});pts.forEach(q=>{q.setAttribute("r",String(R0));q.setAttribute("fill","var(--bg)")})}});
+}
 
+/* ---------- boot ---------- */
+function renderAll(){drawRibbon();buildStageToggles();renderLandscape();renderTrials();renderDs()}
 function boot(d){
-  D=d;const c=d.counts;
+  D=d;D.trials.forEach(t=>{t.ag=t.ag||[];t.oi=t.oi||[];t.c=t.c||[]});const c=d.counts;
   $("figs").innerHTML=[["trials",c.trials],["papers",c.papers],["GEO datasets",c.datasets],["with paired patients",c.paired_datasets]].map(([l,v])=>`<div><b>${fmt(v)}</b><span>${l}</span></div>`).join("");
-  const b=$("banner");if(d.sample){b.hidden=false;b.textContent="Showing sample data from the offline test fixtures (made-up NCT and GSE ids, simulated expression). Real data replaces it after the GitHub workflow's first run."}
+  if(d.sample){$("banner").hidden=false;$("banner").textContent="Showing sample data from the offline test fixtures (made-up NCT and GSE ids, simulated expression). Real data replaces it after the GitHub workflow's first run."}
   $("synced").textContent=d.sample?"Sample data.":`Updated ${d.generated} · trials synced ${d.last_sync.ctgov_last_sync||"–"} · GEO synced ${d.last_sync.geo_last_sync||"–"}`;
   $("tstage").innerHTML=`<option value="">Any stage</option>`+STAGES.map(k=>`<option value="${k}">${esc(NAME[k])}</option>`).join("");
   const cls=[...new Set(d.trials.flatMap(t=>t.ic))].sort(),sts=[...new Set(d.trials.map(t=>t.s))].sort();
   $("tclass").innerHTML=`<option value="">Any intervention</option>`+cls.map(x=>`<option value="${esc(x)}">${nice(x)}</option>`).join("");
   $("tstatus").innerHTML=`<option value="">Any status</option>`+sts.map(x=>`<option value="${esc(x)}">${nice(x)}</option>`).join("");
-  buildGeneSelect(d);
-  drawRibbon();renderTrials();renderDs();
+  buildGeneSelect(d);renderAll();
 }
 (async()=>{for(const f of ["data/site.json","data/sample.json"]){try{const r=await fetch(f);if(r.ok){boot(await r.json());return}}catch(e){}}
-  $("figs").innerHTML="";$("banner").hidden=false;$("banner").textContent="No data file found. Run python -m skintrials export-site.";})();
+  $("banner").hidden=false;$("banner").textContent="No data file found. Run python -m skintrials export-site.";})();
 }
 </script>
 </body>

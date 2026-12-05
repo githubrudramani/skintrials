@@ -17,9 +17,9 @@ SHORT = {"sun_protected": "SP", "sun_exposed": "SD", "perilesional": "Peri",
 # colour = disease tier (one-hue ordinal ramp, validated); the x-axis names the exact stage
 TIER = {s: 0 for s in ORDER[:4]} | {"actinic_keratosis": 1, "cscc_in_situ": 2, "cscc_invasive": 2,
                                      "cscc_metastatic": 3}
-TIER_COLORS = ["#b3a3ef", "#8569e3", "#5b3cc4", "#35208a"]  # validated ordinal ramp (light)
+TIER_COLORS = ["#6fbdbd", "#2f9a9f", "#18727f", "#0d4a57"]  # validated one-hue ordinal ramp (light)
 TIER_NAMES = ["Non-lesional skin", "Actinic keratosis", "Primary cSCC", "Metastatic cSCC"]
-INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
+INK, INK2, GRID, AXIS = "#0c2454", "#5b6b82", "#e4ebef", "#c3ced6"
 
 PAIRS = [("sun_protected", "sun_exposed"), ("sun_exposed", "actinic_keratosis"),
          ("sun_protected", "actinic_keratosis"), ("actinic_keratosis", "cscc_invasive"),
@@ -166,7 +166,17 @@ def _draw_panel(ax, recs, value_key, title, subtitle, ylabel, rng):
     states = [s for s in ORDER if any(x["state"] == s for x in recs)]
     xpos = {s: i for i, s in enumerate(states)}
     data = [[x[value_key] for x in recs if x["state"] == s] for s in states]
-    bp = ax.boxplot(data, positions=range(len(states)), widths=0.58, patch_artist=True, showfliers=False,
+    # violin (distribution shape) behind a slim box
+    vio = [d if len(d) >= 3 else None for d in data]
+    pos = [i for i, d in enumerate(vio) if d is not None]
+    if pos:
+        vp = ax.violinplot([vio[i] for i in pos], positions=pos, widths=0.82, showextrema=False, bw_method=0.45)
+        for body, i in zip(vp["bodies"], pos):
+            body.set_facecolor(TIER_COLORS[TIER[states[i]]])
+            body.set_edgecolor("none")
+            body.set_alpha(0.28)
+            body.set_zorder(0)
+    bp = ax.boxplot(data, positions=range(len(states)), widths=0.32, patch_artist=True, showfliers=False,
                     medianprops=dict(color=INK, linewidth=1.6), whiskerprops=dict(color=INK2, linewidth=1),
                     capprops=dict(color=INK2, linewidth=1), boxprops=dict(linewidth=1))
     for patch, s in zip(bp["boxes"], states):
@@ -186,8 +196,8 @@ def _draw_panel(ax, recs, value_key, title, subtitle, ylabel, rng):
                     color=INK2, alpha=0.35, linewidth=0.8, zorder=2)
     for s in states:
         ys = [x[value_key] for x in recs if x["state"] == s]
-        xs = xpos[s] + rng.uniform(-0.13, 0.13, len(ys))
-        ax.scatter(xs, ys, s=11, color=INK, alpha=0.6, linewidths=0, zorder=3)
+        xs = xpos[s] + rng.uniform(-0.2, 0.2, len(ys))
+        ax.scatter(xs, ys, s=13, color="white", edgecolors=INK, linewidths=0.7, alpha=0.9, zorder=3)
     ax.set_xticks(range(len(states)))
     ax.set_xticklabels([f"{SHORT[s]}\nn={len(d)}" for s, d in zip(states, data)], fontsize=8, color=INK2)
     ax.set_ylabel(ylabel, fontsize=8, color=INK2)

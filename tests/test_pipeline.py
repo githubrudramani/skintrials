@@ -411,3 +411,36 @@ def test_gene_set_tool_and_site_groups(geo_env, monkeypatch):
     sig = json.load(open(tmp / "site" / "genes" / "set-Demo-signature.json"))
     assert sig["panels"][0]["used"] and "missing" in sig["panels"][0]
     assert not list((tmp / "site" / "genes").glob("*.csv"))
+
+
+# ---------------------------------------------------------------- agents
+def test_agent_normalisation():
+    from skintrials import agents
+    n = lambda s, t="DRUG": agents.normalise(s, t)  # noqa: E731
+    assert n("Cemiplimab (REGN2810) 350 mg IV")[0] == ["cemiplimab"]
+    assert n("Libtayo")[0] == ["cemiplimab"] and n("MK-3475")[0] == ["pembrolizumab"]
+    assert n("Placebo for tirbanibulin")[0] == ["placebo / vehicle / control"]
+    assert n("Calcipotriene 0.005% + 5-FU 5% cream")[0] == ["fluorouracil", "calcipotriol"]
+    assert n("LEO 43204 0.037% gel")[0] == ["ingenol disoxate (LEO 43204)"]
+    assert n("ALA-PDT with BF-200 ALA")[0] == ["aminolevulinic acid (ALA)"]   # unspecified PDT dropped
+    assert n("2940-nm Er:YAG AFL pretreatment", "PROCEDURE") == ([], ["laser"])
+    assert n("Computed Tomography", "PROCEDURE") == ([], ["assessment / sampling (non-therapeutic)"])
+    assert n("Lenvatinib pill")[0] == ["lenvatinib"]
+    assert n("XYZ-123 topical gel 2%")[0] == ["xyz-123"]                        # unknown code kept, cleaned
+    assert n("Mohs surgery", "PROCEDURE") == ([], ["surgery / excision"])
+    ag, oi, it = agents.trial_agents([{"name": "Imiquimod 5% cream", "type": "DRUG"},
+                                      {"name": "Vehicle cream", "type": "DRUG"},
+                                      {"name": "Cryotherapy", "type": "PROCEDURE"}])
+    assert ag == ["imiquimod", "placebo / vehicle / control"] and oi == ["cryotherapy"] and it == ["drug", "procedure"]
+
+
+def test_site_trials_have_agents(geo_env):
+    fake, conn, tmp = geo_env
+    from skintrials import site
+    pipeline.update_trials(conn)
+    pipeline.tag_pending(conn, use_llm=False)
+    d = json.load(open(site.export_site(conn, tmp / "s", ["KRT17"])["file"]))
+    t = {x["id"]: x for x in d["trials"]}
+    assert t["NCT90000002"]["ag"] == ["cemiplimab"] and t["NCT90000002"]["c"] == ["Australia", "United States"]
+    assert t["NCT90000005"]["ag"] == ["fluorouracil", "calcipotriol"]
+    assert t["NCT90000004"]["ag"] == [] and "pl" in t["NCT90000004"]
