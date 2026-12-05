@@ -32,7 +32,7 @@ SINGLE_CELL = re.compile(r"single[- ]cell|scRNA|snRNA|10x genomics|chromium|drop
 DNA_MOLECULE = re.compile(r"genomic dna|\bdna\b", re.I)
 
 
-EXPR_VERSION = 5   # bump when loaders improve: datasets skipped by an older version are retried
+EXPR_VERSION = 6   # bump when loaders improve: datasets skipped by an older version are retried
 
 
 class Skip(Exception):
@@ -428,7 +428,7 @@ def _match_columns(headers: list[str], samples: list[dict]) -> dict[str, str]:
 def _tokens(x) -> set:
     t = str(x).lower().replace("+", " pos ")
     t = re.sub(r"-(?=$|[\s_.|,])", " neg ", t)
-    return set(re.findall(r"[a-z]+|\d+", t))
+    return {str(int(w)) if w.isdigit() else w for w in re.findall(r"[a-z]+|\d+", t)}   # "001" == "1"
 
 
 def _match_rows(rows_txt: list[str], samples: list[dict]) -> dict[int, str]:
@@ -482,8 +482,10 @@ def load_supplementary_panel(gse: str, samples: list[dict]) -> Panel:
                     want = [dict(s_, _row=f"row{i}") for i, s_ in ((i, next(x for x in want if x["gsm"] == rmap[i]))
                                                                     for i in idx)]
                 else:
-                    ex = "; ".join(r[:60] for r in rows_txt[:2])
-                    reasons.append(f"{name}: sample x gene table, rows not matched ({len(rmap)} of {len(want)}; rows like {ex})")
+                    cols = ", ".join(str(c) for c in meta_cols[:15])
+                    first = " | ".join(f"{c}={df.iloc[0][c]}" for c in meta_cols[:15])[:400]
+                    reasons.append(f"{name}: sample x gene table, rows not matched ({len(rmap)} of {len(want)}; "
+                                   f"metadata columns: {cols}; first row: {first})")
                     continue
         if not txt and df.index.dtype == object:
             df = df.reset_index(); txt = [df.columns[0]]
