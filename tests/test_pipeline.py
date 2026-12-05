@@ -491,3 +491,79 @@ def test_pdt_is_not_a_partner_of_its_photosensitiser():
     assert agents.arm_combinations(study) == [["photodynamic therapy (unspecified)", "vitamin D"]]
     ag, _, _ = agents.trial_agents([{"name": "BF-200 ALA", "type": "DRUG"}, {"name": "PDT", "type": "PROCEDURE"}])
     assert ag == ["aminolevulinic acid (ALA)"]
+
+
+# ---------------------------------------------------------------- recovering more GEO datasets
+def test_rules_guard_non_skin_and_cell_lines():
+    st = lambda **kw: geo.rule_state({"characteristics": {}, "title": "", "source": "", **kw})  # noqa: E731
+    assert st(title="CSCC_F1_T", characteristics={"tissue": "cervix", "phenotype": "cancer"}) == "other_condition"
+    assert st(title="cSCC_1", characteristics={"tissue": "Lung"}) == "other_condition"
+    assert st(title="cSCC 4", characteristics={"tissue": "skin", "note": "kidney transplant recipient"}) == "cscc_invasive"
+    assert st(title="UT-SCC12A", characteristics={"tissue": "Cutaneous SCC", "cell line": "UT-SCC12A"}) == "model_system"
+    assert st(title="cSCC tumor 1", characteristics={"cell line": "skin cell", "tissue type": "cSCC tumor"}) == "cscc_invasive"
+    assert st(title="Si2AK-1") != "actinic_keratosis" and st(title="AK144841 high") != "actinic_keratosis"
+    assert st(characteristics={"tissue type": "EMPD tumor"}) == "other_condition"
+    assert st(title="Butt, Young") == "sun_protected" and st(source="photoaging(Arm) skin") == "sun_exposed"
+    assert st(characteristics={"lesion type": "Non Lesion"}) == "perilesional"
+
+
+def test_manual_labels_and_local_relabel(geo_env, tmp_path, monkeypatch):
+    fake, conn, tmp = geo_env
+    labels = tmp_path / "labels.csv"
+    labels.write_text("gse,field,pattern,tissue_state,patient,note\n"
+                      "GSE90002,characteristics,sun-protected,sun_exposed,,test override\n"
+                      "GSE90002,title,biopsy 4,unknown,,\n")
+    monkeypatch.setattr(config, "GEO_LABELS_FILE", labels)
+    n = geo.relabel_stored(conn)
+    assert n == 4
+    rows = dict(conn.execute("SELECT gsm, tissue_state FROM geo_series_samples WHERE gse='GSE90002'").fetchall())
+    assert rows["GSM8001"] == "sun_exposed" and rows["GSM8004"] == "unknown" and rows["GSM8002"] == "actinic_keratosis"
+    r = conn.execute("SELECT * FROM geo_series WHERE gse='GSE90002'").fetchone()
+    assert r["labeller"] == "manual" and json.loads(r["patients"])["1"] == ["sun_exposed", "actinic_keratosis"]
+    labels.write_text("gse,field,pattern,tissue_state,patient,note\nGSE90002,title,x,not_a_state,,\n")
+    with pytest.raises(ValueError):
+        geo.load_overrides()
+
+
+def test_refseq_only_platform(monkeypatch, tmp_path):
+    monkeypatch.setattr(expression, "CACHE_DIR", tmp_path)
+    ft = "# feature\tclass\tproduct_accession\tsymbol\nmRNA\twith_protein\tNM_000422.3\tKRT17\nmRNA\twith_protein\tNM_000546.6\tTP53\n"
+    monkeypatch.setattr(expression, "_download", lambda url, params=None: ft.encode())
+    hdr = ["ID", "RANGE_GB", "GB_ACC", "SPOT_ID"]
+    rows = [["16000001", "NC_000017.11", "NM_000422", "chr17"], ["16000002", "NC_000017.11", "NR_999999", "chr17"],
+            ["16000003", "", "", "NM_000546 // RefSeq // tumor protein p53 (TP53)"]]
+    assert expression.probe_to_genes(hdr, rows) == {"16000001": ["KRT17"], "16000003": ["TP53"]}
+
+
+def test_supplementary_counts_table(monkeypatch, tmp_path):
+    monkeypatch.setattr(expression, "CACHE_DIR", tmp_path)
+    monkeypatch.setattr(expression, "SUPPL_MIN_GENES", 3)
+    import gzip as gz
+    annot = "GeneID\tSymbol\tSynonyms\tEnsemblGeneID\n3872\tKRT17\t\tENSG00000128422\n7157\tTP53\tP53\tENSG00000141510\n" + \
+            "".join(f"{100 + i}\tG{i}\t\tENSG{i:011d}\n" for i in range(5))
+    table = "gene_id\tP1_SP\tP1_AK\tP2_SP\tP2_AK\tjunk\n" + \
+            "ENSG00000128422.5\t100\t900\t120\t1000\t1\n" + "ENSG00000141510\t500\t480\t510\t490\t1\n" + \
+            "".join(f"ENSG{i:011d}\t{100000 * (i + 1)}\t{100000 * (i + 1)}\t{100000 * (i + 1)}\t{100000 * (i + 1)}\t1\n" for i in range(5))
+    listing = '<a href="GSE1_RAW.tar">x</a>  2024-01-01 10:00  2.0G\n<a href="GSE1_raw_counts.tsv.gz">x</a>  2024-01-01 10:00  1.2M\n'
+
+    def dl(url, params=None):
+        if params and params.get("file", "").startswith("Human."):
+            return annot.encode()
+        if url.endswith("/suppl/"):
+            return listing.encode()
+        if url.endswith("raw_counts.tsv.gz"):
+            return table.encode()
+        raise FileNotFoundError(url)
+    monkeypatch.setattr(expression, "_download", dl)
+    samples = [{"gsm": f"GSM{i}", "title": t, "source": "skin", "characteristics": {}, "state": st}
+               for i, (t, st) in enumerate([("P1_SP", "sun_protected"), ("P1_AK", "actinic_keratosis"),
+                                            ("P2_SP", "sun_protected"), ("P2_AK", "actinic_keratosis")])]
+    p = expression.load_supplementary_panel("GSE1", samples)
+    assert list(p.samples) == ["GSM0", "GSM1", "GSM2", "GSM3"] and p.scale.startswith("log2 CPM")
+    krt = p.row("KRT17")
+    assert krt[1] > krt[0] and krt[3] > krt[2]          # AK above SP in both patients
+    assert p.row("P53") is not None                       # alias works on authors' tables too
+    # skip text says why when columns don't match
+    bad = [dict(s, title=f"other{i}", gsm=f"GSMX{i}") for i, s in enumerate(samples)]
+    with pytest.raises(expression.Skip, match="could not be matched"):
+        expression.load_supplementary_panel("GSE1", bad)

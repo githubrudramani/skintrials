@@ -1,0 +1,12 @@
+gse,field,pattern,tissue_state,patient,note
+GSE111354,characteristics,risk-group: Normal Skin,normal_unspecified,,Normal skin; exposure not stated
+GSE111354,characteristics,risk-group: (Low|High)-Risk,cscc_invasive,,cSCC stratified by histological risk
+GSE207744,characteristics,lesion type: Actinic Keratosis,actinic_keratosis,,
+GSE207744,characteristics,lesion type: Non Lesion,perilesional,,Non-lesional skin from the same face area
+GSE207744,characteristics,lesion type: Lesion$,unknown,,"'Lesion' is not defined in the metadata, so left out"
+GSE90643,characteristics,after treatment,unknown,,Post-PDT samples are not a disease stage
+GSE90643,characteristics,sample type: Lesional before treatment,actinic_keratosis,"^\d+_([A-Z-]+)_",Lesions treated with Metvix (MAL-PDT)
+GSE90643,characteristics,sample type: peri lesional before treatment,perilesional,"^\d+_([A-Z-]+)_",
+GSE90643,characteristics,sample type: Healthy,normal_unspecified,"^\d+_([A-Z-]+)_",
+GSE274955,title,^Arm,sun_exposed,,Arm skin taken as sun-exposed
+GSE274955,title,^Butt,sun_protected,,

@@ -136,23 +136,33 @@ PATIENT_KEYS = ("patient", "patient id", "patient number", "donor", "donor id", 
 _RULES: list[tuple[str, re.Pattern]] = [
     # order matters: first match wins
     ("model_system", re.compile(r"cell line|cultured|\bculture\b|organoid|xenograft|\bmouse\b|murine|"
-                                r"\ba431\b|hacat|\bnhek\b|immortali[sz]ed", re.I)),
+                                r"\ba-?431\b|hacat|\bnhek\b|immortali[sz]ed|monolayer|fibroblast|\bh[dfk]fs?\b|"
+                                r"\bhffs?\b|melanocyte|\bcal-?27\b|\bhsc-?1\b|\bsiha\b|\bthp-?1\b|"
+                                r"macrophage|crispr|lentivir|knockdown|transfect|"
+                                r"(?-i:\bsh(?:RNA|CTRL|[A-Z][A-Z0-9_]+)|\bsi(?:RNA|NC|[A-Z][A-Z0-9_]+))", re.I)),
+    # squamous carcinoma of other organs is not cutaneous SCC
+    # (organ names only as a whole tissue value, so "kidney transplant recipient" skin is not caught)
+    ("other_condition", re.compile(r"cervi[cx]|cervical|\boral\b|tongue|o?esophag|head and neck|\bhnscc\b|"
+                                   r"lar[yn]n?x|pharyn|tonsil|vulv|\banal\b|paracancer|\bt cells?\b|\bblood\b|\bpbmc|"
+                                   r"epidermolysis|\brdeb\b|lentigo|\bempd\b|paget|\ba?mm (?:peri-?)?tumou?r|"
+                                   r"(?:^|\| )(?:lung|liver|kidney|colon|breast|prostate|bladder|stomach|pancreas)"
+                                   r"(?: tissue)?(?= \||$)", re.I)),
     ("other_condition", re.compile(r"basal cell|(?<![A-Za-z])BCC(?![A-Za-z])|melanoma|\bnaevus|\bnevus|"
                                    r"psoria|eczema|atopic|wound|keloid|\bscar\b|lupus|keratoacanthoma|"
                                    r"merkel|seborrh?eic", re.I)),
-    ("perilesional", re.compile(r"peri-?lesion|peri-?tumou?r|non-?lesion|uninvolved|"
+    ("perilesional", re.compile(r"peri[- ]?lesion|peri-?tumou?r|non[- ]?lesion|uninvolved|"
                                 r"(?:tumou?r|lesion)[- ]adjacent|adjacent (?:normal|skin|non)|"
                                 r"normal[- ]adjacent|tumou?r margin", re.I)),
     ("cscc_metastatic", re.compile(r"metasta|lymph node|nodal", re.I)),
     ("cscc_in_situ", re.compile(r"in[ -]situ|bowen|\bsccis\b|\bscc-?is\b|intra-?epidermal carcinoma", re.I)),
-    ("actinic_keratosis", re.compile(r"actinic|solar keratos|(?<![A-Za-z])AKs?(?![A-Za-z])")),
+    ("actinic_keratosis", re.compile(r"actinic|solar keratos|(?<![A-Za-z0-9])AKs?(?![A-Za-z]|\d{3,})")),
     ("cscc_invasive", re.compile(r"squamous cell carcinoma|(?<![A-Za-z])c?u?SCCs?(?![A-Za-z])|"
                                  r"\bcarcinoma\b|\btumou?r\b|keratinocyte cancer", re.I)),
     ("sun_protected", re.compile(r"sun[- ]?protected|photo-?protected|non[- ]?sun[- ]?exposed|"
-                                 r"un-?exposed|buttock|gluteal|inner (?:upper )?arm|upper inner arm|"
+                                 r"un-?exposed|buttock|\bbutt\b|gluteal|inner (?:upper )?arm|upper inner arm|"
                                  r"(?<![A-Za-z])SP(?![A-Za-z])", re.I)),
     ("sun_exposed", re.compile(r"sun[- ]?exposed|photo-?exposed|sun[- ]?damaged|photo-?damage|"
-                               r"photo-?aged|chronic(?:ally)? (?:uv|sun)|solar elastosis|"
+                               r"photo-?aged|photo-?age?ing|chronic(?:ally)? (?:uv|sun)|solar elastosis|"
                                r"(?<![A-Za-z])S[ED](?![A-Za-z])")),
     ("normal_unspecified", re.compile(r"normal|healthy|control", re.I)),
 ]
@@ -168,8 +178,14 @@ def norm_pid(pid: str) -> str:
     return pid.lstrip("0") or pid
 
 
+_NOT_A_LINE = {"", "n/a", "na", "none", "tissue", "skin", "skin cell", "skin cells", "primary tissue", "-", "not applicable"}
+
+
 def rule_state(sample: dict) -> str:
     ch = sample.get("characteristics", {})
+    line = (ch.get("cell line") or "").strip().lower()
+    if line and line not in _NOT_A_LINE and "tissue" not in line:
+        return "model_system"   # a named cell line, whatever the other fields say
     focused = " | ".join(v for k, v in ch.items() if k in STATE_KEYS)
     for text in (focused, sample.get("source", ""), sample.get("title", ""),
                  " ".join(ch.values()) + " " + sample.get("description", "")):
@@ -274,6 +290,93 @@ def label_with_llm(series: dict, samples: list[dict], client=None, model: str | 
     return " ".join(dict.fromkeys(notes))
 
 
+# --------------------------------------------------------------------------- manual overrides
+LABEL_VERSION = 2   # bump when the rules change: stored series are relabelled locally on the next run
+
+
+def load_overrides(path=None) -> dict:
+    """geo_labels.csv -> {gse: [(field, regex, state, patient_regex)]}. Hand-checked labels win over rules."""
+    import csv
+    from pathlib import Path
+    path = Path(path or config.GEO_LABELS_FILE)
+    out: dict = {}
+    if not path.exists():
+        return out
+    with open(path, newline="") as f:
+        for r in csv.DictReader(f):
+            if r["tissue_state"] not in TISSUE_STATES:
+                raise ValueError(f"geo_labels.csv: unknown tissue_state {r['tissue_state']!r} for {r['gse']}")
+            out.setdefault(r["gse"].strip().upper(), []).append(
+                (r["field"].strip(), re.compile(r["pattern"], re.I), r["tissue_state"],
+                 re.compile(r["patient"]) if r.get("patient") else None))
+    return out
+
+
+def _field_text(sample: dict, field: str) -> str:
+    ch = sample.get("characteristics") or {}
+    if isinstance(ch, str):
+        ch = db.loads(ch, {})
+    chars = "; ".join(f"{k}: {v}" for k, v in ch.items())
+    return {"title": sample.get("title") or "", "source": sample.get("source") or "",
+            "characteristics": chars}.get(field, " | ".join([sample.get("title") or "", sample.get("source") or "", chars]))
+
+
+def apply_overrides(gse: str, samples: list[dict], overrides: dict | None = None) -> int:
+    rules = (overrides if overrides is not None else load_overrides()).get(gse, [])
+    n = 0
+    for s in samples:
+        for field, rx, state, prx in rules:
+            if rx.search(_field_text(s, field)):
+                s["tissue_state"] = state
+                if prx:
+                    m = prx.search(s.get("title") or "")
+                    if m:
+                        s["patient_id"] = norm_pid(m.group(1))
+                s["labeller"] = "manual"
+                n += 1
+                break
+    return n
+
+
+def _override_sig(gse: str) -> str:
+    import hashlib
+    rules = load_overrides().get(gse, [])
+    return hashlib.sha256(repr([(f, r.pattern, st, p.pattern if p else "") for f, r, st, p in rules]).encode()).hexdigest()[:8]
+
+
+def relabel_stored(conn) -> int:
+    """Re-run the rules + overrides over every stored series, from the database (no downloads)."""
+    overrides = load_overrides()
+    n = 0
+    for (gse,) in conn.execute("SELECT gse FROM geo_series").fetchall():
+        rows = conn.execute("""SELECT s.gsm, s.title, s.source, s.characteristics, s.organism, ss.labeller,
+                                      ss.tissue_state, ss.patient_id
+                               FROM geo_series_samples ss JOIN geo_samples s ON s.gsm=ss.gsm WHERE ss.gse=?""",
+                            (gse,)).fetchall()
+        samples = [{"gsm": r["gsm"], "title": r["title"] or "", "source": r["source"] or "",
+                    "characteristics": db.loads(r["characteristics"], {}), "organism": r["organism"],
+                    "llm": (r["labeller"] or "").startswith("llm:"), "tissue_state": r["tissue_state"],
+                    "patient_id": r["patient_id"], "labeller": r["labeller"]} for r in rows]
+        keep_llm = [dict(s) for s in samples if s["llm"]]
+        label_with_rules(samples)
+        for s, old in zip([s for s in samples if s["llm"]], keep_llm):   # Claude's labels beat the rules
+            s.update(tissue_state=old["tissue_state"], patient_id=old["patient_id"], labeller=old["labeller"])
+        apply_overrides(gse, samples, overrides)
+        for s in samples:
+            conn.execute("UPDATE geo_series_samples SET tissue_state=?, patient_id=?, labeller=? WHERE gse=? AND gsm=?",
+                         (s["tissue_state"], s.get("patient_id"), s.get("labeller"), gse, s["gsm"]))
+        p = compute_pairing(samples)
+        manual = any(s.get("labeller") == "manual" for s in samples)
+        conn.execute("""UPDATE geo_series SET states_present=?, n_patients_identified=?, n_paired_patients=?,
+                        max_states_per_patient=?, combos=?, patients=?,
+                        labeller=CASE WHEN ? THEN 'manual' ELSE labeller END WHERE gse=?""",
+                     (json.dumps(p["states_present"]), p["n_patients_identified"], p["n_paired_patients"],
+                      p["max_states_per_patient"], json.dumps(p["combos"]), json.dumps(p["patients"]), manual, gse))
+        n += 1
+    conn.commit()
+    return n
+
+
 # --------------------------------------------------------------------------- pairing
 
 def compute_pairing(samples: list[dict]) -> dict:
@@ -303,15 +406,15 @@ def compute_pairing(samples: list[dict]) -> dict:
 
 # --------------------------------------------------------------------------- orchestration
 
-def _hash(samples: list[dict]) -> str:
-    basis = json.dumps([[s["gsm"], s.get("title"), s.get("source"), s.get("characteristics")]
+def _hash(samples: list[dict], gse: str = "") -> str:
+    basis = json.dumps([LABEL_VERSION, _override_sig(gse)] + [[s["gsm"], s.get("title"), s.get("source"), s.get("characteristics")]
                         for s in sorted(samples, key=lambda s: s["gsm"])], sort_keys=True)
     return hashlib.sha256(basis.encode()).hexdigest()[:16]
 
 
 def process_series(conn, series: dict, use_llm: bool, client=None) -> dict:
     samples = fetch_samples(series["gse"])
-    h = _hash(samples)
+    h = _hash(samples, series["gse"])
     old = conn.execute("SELECT content_hash, labeller FROM geo_series WHERE gse=?", (series["gse"],)).fetchone()
     if old and old["content_hash"] == h and not (use_llm and old["labeller"] == "rules"):
         conn.execute("UPDATE geo_series SET fetched_at=? WHERE gse=?", (db.now(), series["gse"]))
@@ -325,6 +428,8 @@ def process_series(conn, series: dict, use_llm: bool, client=None) -> dict:
             labeller = f"llm:{config.ANTHROPIC_MODEL}"
         except Exception as e:
             print(f"  {series['gse']}: LLM labelling failed ({type(e).__name__}); keeping rule labels")
+    if apply_overrides(series["gse"], samples):
+        labeller = "manual"
     pairing = compute_pairing(samples)
 
     conn.execute("DELETE FROM geo_series_samples WHERE gse=?", (series["gse"],))
@@ -390,6 +495,11 @@ def update_geo(conn, full: bool = False, use_llm: bool | None = None, client=Non
         if n % 10 == 0:
             conn.commit()
             print(f"  {n}/{len(series)}")
+    sig = f"{LABEL_VERSION}:" + __import__("hashlib").sha256(repr(sorted(
+        (g, [(f, r.pattern, st) for f, r, st, _ in v]) for g, v in load_overrides().items())).encode()).hexdigest()[:10]
+    if db.get_state(conn, "geo_label_sig") != sig:
+        print(f"  labelling rules or geo_labels.csv changed: relabelled {relabel_stored(conn)} stored series")
+        db.set_state(conn, "geo_label_sig", sig)
     mark_superseries(conn)
     if not max_series:
         db.set_state(conn, "geo_last_sync", date.today().isoformat())

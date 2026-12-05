@@ -161,6 +161,23 @@ How sample labelling works:
 - **Patient ids:** taken from fields like `patient id:`, `donor:` or `subject:`, or from titles like `Patient_07` or `P3_AK`. They are normalised, so `01` and `1` count as the same person.
 - **When Claude takes over:** if more than 20% of samples are unknown or vaguely "normal", or there are several stages but no patient ids, Claude labels the whole series. It reads the series summary (which explains codes like N and L) and writes a one-line design note.
 
+### Hand-checked labels (`geo_labels.csv`)
+
+Some series use codes the rules can't read ("NS1", "TS5", "001_C_NL"). `geo_labels.csv` holds hand-checked labels for them; they win over the rules (and over Claude), and every run re-applies them.
+
+| Column | Meaning |
+|---|---|
+| `gse` | Series |
+| `field` | Where to look: `title`, `source`, `characteristics` (as `key: value; …`) or `any` |
+| `pattern` | Regular expression (case-insensitive) |
+| `tissue_state` | One of the sample labels above (`unknown` leaves a sample out) |
+| `patient` | Optional regex with one group that pulls the patient id out of the sample title |
+| `note` | Why |
+
+When the rules or this file change, stored series are relabelled locally on the next run (no downloads).
+
+**Excluded on purpose:** comparisons of cell lines (e.g. cSCC lines vs cultured keratinocytes), cultured fibroblasts or keratinocytes, mouse samples, and squamous carcinomas of other organs (cervix, lung, head and neck). The rules mark these `model_system` or `other_condition`.
+
 ## Paired datasets
 
 For each series, `geo_series` stores:
@@ -201,6 +218,8 @@ A dataset is used when it has at least 2 labelled stages, contains expression da
   - When several probes measure a gene, the probe with the highest mean is kept.
   - Multi-platform series become one panel per platform.
 - **Bulk RNA-seq:** NCBI's TPM table, shown as log2(TPM+1). NCBI aliases are resolved, so P53 finds TP53.
+- **RNA-seq without NCBI counts:** the authors' supplementary gene × sample table is used if one can be read. Its columns are matched to samples by GSM id, title or field values, and gene ids (symbols, Ensembl or Entrez) are mapped to symbols. Raw counts become log2 CPM, TPM/FPKM become log2(x+1). Archives of per-sample files and single-cell matrices are not read.
+- **Microarrays listing only RefSeq accessions** (e.g. Affymetrix HuGene 2.0 GPL16686, Clariom S GPL23159): probes are mapped to genes through NCBI's GRCh38 RefSeq annotation.
 - **Excluded samples:** DNA samples, model systems and other conditions.
 
 ### Output
@@ -403,6 +422,7 @@ skintrials/
 │   ├── geneinfo.py      gene names and one-line descriptions from NCBI Gene
 │   ├── site.py          website JSON export
 ├── gene_sets.csv        genes and signatures shown on the website
+├── geo_labels.csv       hand-checked GEO sample labels
 │   ├── db.py, net.py    storage and HTTP helpers
 ├── site/                website (index.html + data/)
 ├── exports/             CSVs written by the workflow
@@ -416,7 +436,7 @@ skintrials/
 python -m pytest -q
 ```
 
-The 26 tests run fully offline against fake ClinicalTrials.gov, PubMed, GEO, NCBI and Claude responses (`tests/fakes.py`). They cover:
+The 31 tests run fully offline against fake ClinicalTrials.gov, PubMed, GEO, NCBI and Claude responses (`tests/fakes.py`). They cover:
 
 - paging and incremental updates
 - paper linking
@@ -430,6 +450,7 @@ The 26 tests run fully offline against fake ClinicalTrials.gov, PubMed, GEO, NCB
 - gene sets: loading, signature scores, safe alias resolution
 - agent normalisation and arm-level combinations
 - gene descriptions
+- hand-checked labels, local relabelling, RefSeq-only platforms and authors' count tables
 - the website export
 
 `python tests/make_sample_site.py` regenerates the website's sample data.

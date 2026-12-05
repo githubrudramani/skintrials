@@ -35,7 +35,7 @@ def _iter_panels(conn, gses, fetch, skipped):
     skipped.extend(sk)
     for r in keep:
         try:
-            loaded = ex.panels_for(r["gse"], r["data_type"], fetch=fetch)
+            loaded = ex.panels_for(r["gse"], r["data_type"], fetch=fetch, samples=ex.sample_meta(conn, r["gse"]))
         except ex.Skip as e:
             skipped.append({"gse": r["gse"], "reason": str(e)})
             continue

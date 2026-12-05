@@ -32,6 +32,9 @@ SINGLE_CELL = re.compile(r"single[- ]cell|scRNA|snRNA|10x genomics|chromium|drop
 DNA_MOLECULE = re.compile(r"genomic dna|\bdna\b", re.I)
 
 
+EXPR_VERSION = 2   # bump when loaders improve: datasets skipped by an older version are retried
+
+
 class Skip(Exception):
     """Dataset can't provide gene-level expression; message says why."""
 
@@ -105,6 +108,37 @@ def _download(url: str, params: dict | None = None) -> bytes:
     return gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
 
 
+# --------------------------------------------------------------------------- RefSeq accessions
+FEATURE_TABLE = ("https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.40_GRCh38.p14/"
+                 "GCF_000001405.40_GRCh38.p14_feature_table.txt.gz")
+FEATURE_DIR = "https://ftp.ncbi.nlm.nih.gov/genomes/refseq/vertebrate_mammalian/Homo_sapiens/latest_assembly_versions/"
+REFSEQ_RE = re.compile(r"\b([NX][MR]_\d+)")
+
+
+def refseq_map() -> dict[str, str]:
+    """RefSeq transcript accession (no version) -> gene symbol, from NCBI's human annotation."""
+    path = CACHE_DIR / "refseq_symbols.json.gz"
+    if path.exists():
+        return json.loads(gzip.decompress(path.read_bytes()))
+    try:
+        text = _download(FEATURE_TABLE).decode("utf-8", "replace")
+    except FileNotFoundError:   # newer assembly patch: find the feature table in the "latest" folder
+        listing = _download(FEATURE_DIR).decode("utf-8", "replace")
+        folder = re.findall(r'href="(GCF_000001405[^"/]+)/?"', listing)[-1]
+        text = _download(f"{FEATURE_DIR}{folder}/{folder}_feature_table.txt.gz").decode("utf-8", "replace")
+    lines = text.splitlines()
+    head = lines[0].lstrip("# ").split("\t")
+    pa, sy = head.index("product_accession"), head.index("symbol")
+    out = {}
+    for l in lines[1:]:
+        p = l.split("\t")
+        if len(p) > sy and p[pa] and p[sy]:
+            out.setdefault(p[pa].split(".")[0], p[sy].upper())
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(gzip.compress(json.dumps(out).encode()))
+    return out
+
+
 # --------------------------------------------------------------------------- platforms
 SYMBOL_COLUMNS = ["gene symbol", "gene_symbol", "symbol", "genesymbol", "ilmn_gene", "gene", "gene name"]
 
@@ -143,7 +177,20 @@ def probe_to_genes(header: list[str], rows: list[list[str]]) -> dict[str, list[s
                 if syms:
                     mapping[r[0].strip()] = syms
     if not mapping:
-        raise Skip("platform table has no gene-symbol column")
+        # Affymetrix HuGene/Clariom tables without a symbol column still carry RefSeq accessions
+        # (GB_ACC, SPOT_ID.1 ...): map those through NCBI's annotation.
+        try:
+            rs = refseq_map()
+        except Exception as e:
+            raise Skip(f"platform has only accession numbers and the RefSeq map failed ({type(e).__name__})") from None
+        for r in rows:
+            for acc in REFSEQ_RE.findall("\t".join(r[1:])):
+                sym = rs.get(acc)
+                if sym:
+                    mapping[r[0].strip()] = [sym]
+                    break
+    if not mapping:
+        raise Skip("platform table has no gene-symbol column or RefSeq accessions")
     return mapping
 
 
@@ -249,18 +296,21 @@ def human_annotation() -> tuple[dict[str, str], dict[str, str]]:
     head = [h.lower() for h in lines[0].split("\t")]
     gi, si = head.index("geneid"), head.index("symbol")
     ai = head.index("synonyms") if "synonyms" in head else None
-    symbols, aliases = {}, {}
+    ei = head.index("ensemblgeneid") if "ensemblgeneid" in head else None
+    symbols, aliases, ensembl = {}, {}, {}
     for l in lines[1:]:
         p = l.split("\t")
         if len(p) <= si:
             continue
         symbols[p[gi]] = p[si].upper()
+        if ei is not None and len(p) > ei and p[ei].startswith("ENSG"):
+            ensembl[p[ei]] = p[si].upper()
         if ai is not None and len(p) > ai:
             for a in re.split(r"[|,;]\s*", p[ai]):
                 if a and a.upper() != p[si].upper():
                     aliases.setdefault(a.upper(), p[si].upper())
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(gzip.compress(json.dumps({"symbols": symbols, "aliases": aliases}).encode()))
+    path.write_bytes(gzip.compress(json.dumps({"symbols": symbols, "aliases": aliases, "ensembl": ensembl}).encode()))
     return symbols, aliases
 
 
@@ -288,6 +338,139 @@ def load_rnaseq_panel(gse: str) -> Panel:
                  np.array(samples), vals[order].astype(np.float32))
 
 
+# --------------------------------------------------------------------------- authors' supplementary tables
+SUPPL_NAME = re.compile(r"count|tpm|fpkm|rpkm|cpm|express|matrix|normali[sz]ed|abundance|quant|rsem|readcount", re.I)
+SUPPL_SKIP = re.compile(r"_RAW\.tar|filelist|\.(bam|bw|bigwig|bed|h5|h5ad|rds|mtx|loom|fastq|zip|tar)(\.gz)?$|barcodes|features",
+                        re.I)
+SUPPL_MAX_MB = 150
+SUPPL_MIN_GENES = 5000   # a real gene x sample table maps thousands of genes
+
+
+def _norm_key(x) -> str:
+    return re.sub(r"[^a-z0-9]", "", str(x).lower())
+
+
+def _suppl_files(gse: str) -> list[str]:
+    html = _download(f"{GEO_FTP}/series/{_stub(gse)}/{gse}/suppl/").decode("utf-8", "replace")
+    out = []
+    for name, size in re.findall(r'href="([^"?/]+)"[^\n]*?\s([\d.]+[KMG]?)\s*$', html, re.M) or \
+            [(n, "") for n in re.findall(r'href="([^"?/]+)"', html)]:
+        if not re.search(r"\.(txt|tsv|csv|xlsx?)(\.gz)?$", name, re.I) or SUPPL_SKIP.search(name):
+            continue
+        mb = float(size[:-1]) * {"K": 1e-3, "M": 1, "G": 1e3}[size[-1]] if size and size[-1] in "KMG" else 0
+        if mb <= SUPPL_MAX_MB:
+            out.append(name)
+    return sorted(out, key=lambda n: (not SUPPL_NAME.search(n), n))
+
+
+def _read_table(data: bytes, name: str):
+    import pandas as pd
+    if re.search(r"\.xlsx?$", name, re.I):
+        return pd.read_excel(io.BytesIO(data))
+    text = data.decode("utf-8", "replace")
+    first = text.split("\n", 1)[0]
+    sep = "\t" if "\t" in first else ("," if "," in first else r"\s+")
+    return pd.read_csv(io.StringIO(text), sep=sep, engine="python" if sep == r"\s+" else "c", comment=None)
+
+
+def _gene_symbols(ids: list[str]) -> list[str | None]:
+    """Map a column of gene ids (symbols, Ensembl ENSG, Entrez numbers or combos) to symbols."""
+    symbols, aliases = human_annotation()
+    path = CACHE_DIR / "Human.GRCh38.annot.json.gz"
+    ens = json.loads(gzip.decompress(path.read_bytes())).get("ensembl", {}) if path.exists() else {}
+    known = set(symbols.values())
+    out = []
+    for raw in ids:
+        x = str(raw).strip()
+        parts = [p for p in re.split(r"[|_:;,\s]+", x) if p]
+        sym = None
+        for p in parts:
+            p0 = p.split(".")[0]
+            if p0.upper().startswith("ENSG"):
+                sym = sym or ens.get(p0.upper())
+            elif p0.isdigit():
+                sym = sym or symbols.get(p0)
+            elif p.upper() in known:
+                sym = p.upper()
+                break
+            elif p.upper() in aliases:
+                sym = sym or aliases[p.upper()]
+        out.append(sym)
+    return out
+
+
+def _match_columns(headers: list[str], samples: list[dict]) -> dict[str, str]:
+    """Column header -> GSM, by GSM id, sample title, source or a characteristics value."""
+    keys = []
+    for s in samples:
+        cands = {_norm_key(s["gsm"]), _norm_key(s.get("title", "")), _norm_key(s.get("source", ""))}
+        cands |= {_norm_key(v) for v in (s.get("characteristics") or {}).values()}
+        keys.append((s["gsm"], {c for c in cands if len(c) >= 2}))
+    out, used = {}, set()
+    for h in headers:
+        hk = _norm_key(h)
+        if len(hk) < 2:
+            continue
+        exact = [g for g, c in keys if hk in c and g not in used]
+        part = [g for g, c in keys if g not in used and any(len(k) >= 4 and (k in hk or hk in k) for k in c)]
+        hit = exact if len(exact) == 1 else (part if len(part) == 1 else [])
+        if hit:
+            out[h] = hit[0]
+            used.add(hit[0])
+    return out
+
+
+def load_supplementary_panel(gse: str, samples: list[dict]) -> Panel:
+    """Gene x sample table from the authors' supplementary files (counts -> log2 CPM; TPM/FPKM -> log2(x+1))."""
+    import pandas as pd
+    want = [s for s in samples if s.get("state") not in ("model_system", "other_condition", "unknown")] or samples
+    files = _suppl_files(gse)
+    if not files:
+        raise Skip("no usable supplementary table (only raw archives or single-cell files)")
+    reasons = []
+    for name in files[:4]:
+        try:
+            df = _read_table(_download(f"{GEO_FTP}/series/{_stub(gse)}/{gse}/suppl/{name}"), name)
+        except Exception as e:
+            reasons.append(f"{name}: unreadable ({type(e).__name__})")
+            continue
+        num = [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c])]
+        txt = [c for c in df.columns if c not in num]
+        if not txt and df.index.dtype == object:
+            df = df.reset_index(); txt = [df.columns[0]]
+        if not txt or len(num) < 2:
+            reasons.append(f"{name}: not a gene x sample table"); continue
+        named = [c for c in txt if _norm_key(c) in ("genename", "symbol", "genesymbol", "externalgenename", "gene", "hgncsymbol")]
+        idcol = named[0] if named else txt[0]
+        colmap = _match_columns([str(c) for c in num], want)
+        if len(colmap) < max(2, len(want) // 2):
+            reasons.append(f"{name}: columns could not be matched to samples ({len(colmap)} of {len(want)})"); continue
+        cols = [c for c in num if str(c) in colmap]
+        syms = _gene_symbols(df[idcol].tolist())
+        vals = df[cols].to_numpy(dtype=float)
+        ok = np.array([s is not None for s in syms])
+        if ok.sum() < SUPPL_MIN_GENES:
+            reasons.append(f"{name}: only {ok.sum()} rows mapped to genes"); continue
+        vals, syms = vals[ok], [s for s in syms if s]
+        finite = vals[np.isfinite(vals)]
+        sums = np.nansum(vals, axis=0)
+        if finite.size and np.allclose(finite, np.round(finite)) and np.median(sums) > 1e5:
+            vals, scale = np.log2(vals / sums * 1e6 + 1), "log2 CPM (authors' counts)"
+        elif finite.size and finite.max() > 50:
+            vals, scale = np.log2(np.clip(vals, 0, None) + 1), "log2(value + 1), authors' table"
+        else:
+            scale = "authors' values (already log scale)"
+        best = {}
+        means = np.nanmean(vals, axis=1)
+        for i, g in enumerate(syms):
+            if g not in best or means[i] > means[best[g]]:
+                best[g] = i
+        genes = np.array(sorted(best))
+        return Panel(gse, gse, "authors' table", "rnaseq", scale, genes,
+                     np.array([colmap[str(c)] for c in cols]), vals[[best[g] for g in genes]].astype(np.float32))
+    raise Skip("supplementary tables unusable: " + "; ".join(reasons[:3]))
+
+
 # --------------------------------------------------------------------------- cache + selection
 def _save(p: Panel):
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -300,7 +483,10 @@ def _load_cached(gse: str) -> list[Panel] | None:
     files = sorted(CACHE_DIR.glob(f"{gse}.npz")) + sorted(CACHE_DIR.glob(f"{gse}-GPL*.npz"))
     skip = CACHE_DIR / f"{gse}.skip"
     if skip.exists():
-        raise Skip(skip.read_text())
+        ver, _, reason = skip.read_text().partition("\t")
+        if ver == f"v{EXPR_VERSION}":
+            raise Skip(reason)
+        skip.unlink()   # skipped by an older loader: try again
     if not files:
         return None
     out = []
@@ -315,7 +501,7 @@ def _load_cached(gse: str) -> list[Panel] | None:
 _MEMO: dict[str, list[Panel]] = {}
 
 
-def panels_for(gse: str, data_type: str, fetch: bool = True) -> list[Panel]:
+def panels_for(gse: str, data_type: str, fetch: bool = True, samples: list[dict] | None = None) -> list[Panel]:
     key = f"{CACHE_DIR}|{gse}"
     if key in _MEMO:
         return _MEMO[key]
@@ -330,22 +516,37 @@ def panels_for(gse: str, data_type: str, fetch: bool = True) -> list[Panel]:
         if "by array" in dt:
             panels = load_array_panels(gse)
         elif "sequencing" in dt:
-            panels = [load_rnaseq_panel(gse)]
+            try:
+                panels = [load_rnaseq_panel(gse)]
+            except Skip as first:
+                if samples is None:
+                    raise
+                try:
+                    panels = [load_supplementary_panel(gse, samples)]
+                except (Skip, FileNotFoundError) as second:
+                    raise Skip(f"{first}; {second}") from None
         else:
             raise Skip(f"not an expression dataset ({data_type})")
     except FileNotFoundError as e:
         e = Skip(f"file not found on GEO: {e}")
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        (CACHE_DIR / f"{gse}.skip").write_text(str(e))
+        (CACHE_DIR / f"{gse}.skip").write_text(f"v{EXPR_VERSION}\t{e}")
         raise e from None
     except Skip as e:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        (CACHE_DIR / f"{gse}.skip").write_text(str(e))  # remember, don't retry every query
+        (CACHE_DIR / f"{gse}.skip").write_text(f"v{EXPR_VERSION}\t{e}")  # remember, don't retry every query
         raise
     for p in panels:
         _save(p)
     _MEMO[key] = panels
     return panels
+
+
+def _mostly_single_cell(conn, gse: str) -> bool:
+    rows = conn.execute("""SELECT s.title FROM geo_series_samples ss JOIN geo_samples s ON s.gsm=ss.gsm
+                           WHERE ss.gse=? AND ss.tissue_state NOT IN ('model_system','other_condition','unknown')""",
+                        (gse,)).fetchall()
+    return bool(rows) and sum(bool(SINGLE_CELL.search(r["title"] or "")) for r in rows) > len(rows) / 2
 
 
 def eligible_series(conn, gses: list[str] | None = None) -> tuple[list, list]:
@@ -362,10 +563,19 @@ def eligible_series(conn, gses: list[str] | None = None) -> tuple[list, list]:
             why = f"SuperSeries (uses {', '.join(db.loads(r['subseries']))} instead)"
         elif "expression profiling" not in (r["data_type"] or "").lower():
             why = f"not expression data ({r['data_type']})"
-        elif SINGLE_CELL.search(f"{r['title']} {r['summary']}"):
+        elif SINGLE_CELL.search(f"{r['title']} {r['summary']}") or _mostly_single_cell(conn, r["gse"]):
             why = "single-cell dataset (needs pseudo-bulking; not supported)"
         (skipped.append({"gse": r["gse"], "reason": why}) if why else keep.append(r))
     return keep, skipped
+
+
+def sample_meta(conn, gse: str) -> list[dict]:
+    """Sample titles and fields, used to match the columns of authors' tables to GSM ids."""
+    return [{"gsm": r["gsm"], "title": r["title"] or "", "source": r["source"] or "",
+             "characteristics": db.loads(r["characteristics"], {}), "state": r["tissue_state"]}
+            for r in conn.execute("""SELECT s.gsm, s.title, s.source, s.characteristics, ss.tissue_state
+                                     FROM geo_series_samples ss JOIN geo_samples s ON s.gsm=ss.gsm WHERE ss.gse=?""",
+                                  (gse,))]
 
 
 def sample_labels(conn, gse: str) -> dict[str, tuple[str, str | None]]:
@@ -388,7 +598,7 @@ def prefetch(conn, gses: list[str] | None = None, retry_skipped: bool = False) -
     ok = []
     for r in keep:
         try:
-            ok += [p.key for p in panels_for(r["gse"], r["data_type"], fetch=True)]
+            ok += [p.key for p in panels_for(r["gse"], r["data_type"], fetch=True, samples=sample_meta(conn, r["gse"]))]
             print(f"  {r['gse']}: cached")
         except Skip as e:
             skipped.append({"gse": r["gse"], "reason": str(e)})
