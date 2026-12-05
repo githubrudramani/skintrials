@@ -32,7 +32,7 @@ SINGLE_CELL = re.compile(r"single[- ]cell|scRNA|snRNA|10x genomics|chromium|drop
 DNA_MOLECULE = re.compile(r"genomic dna|\bdna\b", re.I)
 
 
-EXPR_VERSION = 2   # bump when loaders improve: datasets skipped by an older version are retried
+EXPR_VERSION = 3   # bump when loaders improve: datasets skipped by an older version are retried
 
 
 class Skip(Exception):
@@ -347,7 +347,11 @@ SUPPL_MIN_GENES = 5000   # a real gene x sample table maps thousands of genes
 
 
 def _norm_key(x) -> str:
-    return re.sub(r"[^a-z0-9]", "", str(x).lower())
+    """Lower-case alphanumerics, keeping the meaning of +/- markers ("PanCK+" != "PanCK-")."""
+    t = str(x).lower().replace("+", "pos")
+    t = re.sub(r"-(?=$|[\s_.|])", "neg", t)
+    t = re.sub(r"\b(positive)\b", "pos", re.sub(r"\b(negative)\b", "neg", t))
+    return re.sub(r"[^a-z0-9]", "", t)
 
 
 def _suppl_files(gse: str) -> list[str]:
@@ -444,7 +448,10 @@ def load_supplementary_panel(gse: str, samples: list[dict]) -> Panel:
         idcol = named[0] if named else txt[0]
         colmap = _match_columns([str(c) for c in num], want)
         if len(colmap) < max(2, len(want) // 2):
-            reasons.append(f"{name}: columns could not be matched to samples ({len(colmap)} of {len(want)})"); continue
+            ex_h = ", ".join(str(c) for c in num[:3])
+            ex_t = ", ".join(s.get("title", "") for s in want[:3])
+            reasons.append(f"{name}: columns could not be matched to samples ({len(colmap)} of {len(want)}; "
+                           f"columns like {ex_h} vs titles like {ex_t})"); continue
         cols = [c for c in num if str(c) in colmap]
         syms = _gene_symbols(df[idcol].tolist())
         vals = df[cols].to_numpy(dtype=float)

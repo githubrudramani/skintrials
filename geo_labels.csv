@@ -10,3 +10,8 @@ GSE90643,characteristics,sample type: peri lesional before treatment,perilesiona
 GSE90643,characteristics,sample type: Healthy,normal_unspecified,"^\d+_([A-Z-]+)_",
 GSE274955,title,^Arm,sun_exposed,,Arm skin taken as sun-exposed
 GSE274955,title,^Butt,sun_protected,,
+GSE66412,any,.,model_system,,cSCC cell lines (UT-SCC) vs cultured keratinocytes: not tissue
+GSE220998,characteristics,region: AK,actinic_keratosis,^(\d+)-,GeoMx spatial: AK edge and centre AOIs (PanCK+ epidermis and PanCK- dermis)
+GSE220998,characteristics,region: Sun Protected,sun_protected,^(\d+)-,
+GSE221000,characteristics,region: AK,actinic_keratosis,^(\d+)-,GeoMx spatial: AK edge and centre AOIs (PanCK+ epidermis and PanCK- dermis)
+GSE221000,characteristics,region: Sun Protected,sun_protected,^(\d+)-,
