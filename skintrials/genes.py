@@ -106,7 +106,7 @@ def leave_one_out(effects, keys) -> dict | None:
         flips += (r["lo"] > 0 or r["hi"] < 0) != sig
         if abs(r["g"] - full["g"]) > shift:
             shift, most = abs(r["g"] - full["g"]), keys[i]
-    return {"min": round(min(gs), 3), "max": round(max(gs), 3), "flips": flips, "most": most}
+    return {"min": round(float(min(gs)), 3), "max": round(float(max(gs)), 3), "flips": int(flips), "most": most}
 
 
 def effect_size(records, hi_states, ref_states):

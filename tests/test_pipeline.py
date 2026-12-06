@@ -370,6 +370,7 @@ def test_meta_statistics():
     assert "pi" in r and r["pi"][0] < r["lo"] and r["pi"][1] > r["hi"]       # prediction interval is wider
     loo = G.leave_one_out([(1, .2), (.5, .1), (2, .3)], ["A", "B", "C"])
     assert loo["most"] == "C" and loo["min"] < 1.0745 < loo["max"]
+    json.dumps(loo)                                                         # plain types, writable to the site
     assert G.leave_one_out([(1, .2), (.5, .1)], ["A", "B"]) is None
     one = G.random_effects([(0.8, 0.04)])
     assert one["method"] == "single dataset" and abs(one["lo"] - (0.8 - 1.96 * 0.2)) < 1e-9
