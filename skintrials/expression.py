@@ -32,7 +32,7 @@ SINGLE_CELL = re.compile(r"single[- ]cell|scRNA|snRNA|10x genomics|chromium|drop
 DNA_MOLECULE = re.compile(r"genomic dna|\bdna\b", re.I)
 
 
-EXPR_VERSION = 11   # bump when loaders improve: datasets skipped by an older version are retried
+EXPR_VERSION = 12   # bump when loaders improve: datasets skipped by an older version are retried
 
 
 class Skip(Exception):
@@ -290,7 +290,8 @@ def human_annotation() -> tuple[dict[str, str], dict[str, str]]:
     path = CACHE_DIR / "Human.GRCh38.annot.json.gz"
     if path.exists():
         d = json.loads(gzip.decompress(path.read_bytes()))
-        return d["symbols"], d["aliases"]
+        if d.get("ensembl"):            # files cached before Ensembl ids were kept are rebuilt
+            return d["symbols"], d["aliases"]
     text = _download(NCBI_RNASEQ, {"format": "file", "type": "rnaseq_counts",
                                    "file": HUMAN_ANNOT}).decode("utf-8", "replace")
     lines = text.splitlines()
@@ -612,7 +613,8 @@ def load_supplementary_panels(gse: str, samples: list[dict]) -> list[Panel]:
         cols = [c for c in num if str(c) in colmap]
         syms = _gene_symbols(df[idcol].tolist())
         if sum(x is not None for x in syms) < SUPPL_MIN_GENES:     # try the other text columns and the index
-            for alt in [c for c in txt if c != idcol] + [None]:
+            plain_rows = str(df.index.dtype).startswith("int") or type(df.index).__name__ == "RangeIndex"
+            for alt in [c for c in txt if c != idcol] + ([] if plain_rows else [None]):   # never row numbers
                 vals_alt = df.index.tolist() if alt is None else df[alt].tolist()
                 cand = _gene_symbols([re.sub(r"^(gene|transcript)[-:]", "", str(v), flags=re.I) for v in vals_alt])
                 if sum(x is not None for x in cand) > sum(x is not None for x in syms):
@@ -666,7 +668,7 @@ def _load_cached(gse: str) -> list[Panel] | None:
     for f in files:
         z = np.load(f, allow_pickle=False)
         m = json.loads(str(z["meta"]))
-        if m["platform"].startswith("authors' table") and m.get("v", 0) < 8:
+        if m["platform"].startswith("authors' table") and m.get("v", 0) < 12:
             for g in files:     # authors' tables cached before compartments were split: read them again
                 g.unlink(missing_ok=True)
             return None
