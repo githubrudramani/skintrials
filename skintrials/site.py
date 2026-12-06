@@ -22,7 +22,7 @@ GEO_STAGE = {"sun_protected": "SP", "sun_exposed": "SD", "perilesional": "SD", "
 # cancer in general; anything else (basket trials of any tumour, other skin diseases) is shown only on request.
 _ON_TOPIC = re.compile(r"non[- ]?melanoma skin|\bnmsc\b|keratinocyte (carcinoma|cancer)|(cutaneous|skin) squamous|"
                        r"squamous cell (carcinoma|cancer) of (the )?skin|\bcscc\b|actinic|solar kerat|"
-                       r"bowen|photo ?(damage|ag(e)?ing)|sun[- ]damage|field cancer", re.I)
+                       r"bowen|photo ?(damage|ag(e)?ing)|sun[- ]damage|field cancer|squamous cell skin|kerato(sis|ses),? actinic", re.I)
 
 
 def _trial_fixes() -> dict:
@@ -59,8 +59,8 @@ def _trials(conn):
         })
         raw = db.loads(r["raw"], {}) if r["raw"] else {}
         ps = raw.get("protocolSection", {}) if isinstance(raw, dict) else {}
-        ctx = " ".join([r["title"] or "", ps.get("identificationModule", {}).get("officialTitle", "") or "",
-                        ps.get("descriptionModule", {}).get("briefSummary", "") or ""])
+        ctx = (" ".join([r["title"] or "", ps.get("identificationModule", {}).get("officialTitle", "") or ""])
+               + " \n " + (ps.get("descriptionModule", {}).get("briefSummary", "") or ""))   # titles, then summary
         ag, oi, it = agents.trial_agents(db.loads(r["interventions"]), ctx)
         st = out[-1]["st"]
         out[-1]["fp"] = ((ps.get("statusModule", {}).get("studyFirstPostDateStruct", {}) or {}).get("date") or "")[:10]

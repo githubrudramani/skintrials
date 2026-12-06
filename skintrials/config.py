@@ -101,6 +101,7 @@ TISSUE_KEYWORDS = {
     ],
     "actinic_keratosis": [
         "actinic keratos", "solar keratos", "olsen grade", "aks", "ak",
+        "keratosis, actinic", "keratoses, actinic", "keratosis actinic", "keratoses actinic",
     ],
     "cscc_in_situ": [
         "bowen", "squamous cell carcinoma in situ", "scc in situ", "sccis", "intraepidermal carcinoma",
@@ -108,6 +109,8 @@ TISSUE_KEYWORDS = {
     "cscc_invasive": [
         "cutaneous squamous cell carcinoma", "cscc", "squamous cell carcinoma of the skin",
         "squamous cell carcinoma of skin", "keratinocyte carcinoma", "skin squamous",
+        "squamous cell skin carcinoma", "squamous cell skin cancer", "squamous skin cancer",
+        "squamous cell cancer of the skin", "cutaneous squamous cell cancer", "cutaneous scc",
     ],
     "cscc_advanced": [
         "metastatic", "locally advanced", "unresectable", "advanced cutaneous squamous",

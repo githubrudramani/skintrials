@@ -136,23 +136,27 @@ PATIENT_KEYS = ("patient", "patient id", "patient number", "donor", "donor id", 
 
 _RULES: list[tuple[str, re.Pattern]] = [
     # order matters: first match wins
-    ("model_system", re.compile(r"cell line|cultured|\bculture\b|organoid|xenograft|\bmouse\b|murine|"
+    ("model_system", re.compile(r"cell line|(?<!un)cultured|\bculture\b|organoid|xenograft|\bmouse\b|murine|"
                                 r"\ba-?431\b|hacat|\bnhek\b|immortali[sz]ed|monolayer|fibroblast|\bh[dfk]fs?\b|"
                                 r"\bhffs?\b|melanocyte|\bcal-?27\b|\bhsc-?1\b|\bsiha\b|\bthp-?1\b|"
                                 r"macrophage|crispr|lentivir|knockdown|transfect|"
                                 r"(?-i:\bsh(?:RNA|CTRL|[A-Z][A-Z0-9_]+)|\bsi(?:RNA|NC|[A-Z][A-Z0-9_]+))", re.I)),
+    # cutaneous SCC of the head and neck is cSCC, before "head and neck" below sends it to other_condition
+    ("cscc_invasive", re.compile(r"cutaneous (?:scc|squamous cell carcinoma) of the head and neck|\bcscchn\b|"
+                                 r"head and neck cutaneous", re.I)),
     # squamous carcinoma of other organs is not cutaneous SCC
     # (organ names only as a whole tissue value, so "kidney transplant recipient" skin is not caught)
     ("other_condition", re.compile(r"cervi[cx]|cervical|\boral\b|tongue|o?esophag|head and neck|\bhnscc\b|"
                                    r"lar[yn]n?x|pharyn|tonsil|vulv|\banal\b|paracancer|\bt cells?\b|\bblood\b|\bpbmc|"
-                                   r"epidermolysis|\brdeb\b|lentigo|\bempd\b|paget|\ba?mm (?:peri-?)?tumou?r|"
+                                   r"epidermolysis|\brdeb\b|lentigo|\btscc\b|\bescc\b|adenocarcinoma|\badc\b|"
+                                   r"gliom|glioblastoma|sarcoma|lymphoma|leuka?emia|\bbowel\b|intestin|\bempd\b|paget|\ba?mm (?:peri-?)?tumou?r|"
                                    r"(?:^|\| )(?:lung|liver|kidney|colon|breast|prostate|bladder|stomach|pancreas)"
                                    r"(?: tissue)?(?= \||$)", re.I)),
     ("other_condition", re.compile(r"basal cell|(?<![A-Za-z])BCC(?![A-Za-z])|melanoma|\bnaevus|\bnevus|"
                                    r"psoria|eczema|atopic|wound|keloid|\bscar\b|lupus|"
                                    r"merkel|seborrh?eic|lentig|age spot|melasma|vitiligo", re.I)),
-    ("keratoacanthoma", re.compile(r"keratoacanthoma", re.I)),
-    ("perilesional", re.compile(r"peri[- ]?lesion|peri-?tumou?r|non[- ]?lesion|uninvolved|"
+    ("keratoacanthoma", re.compile(r"keratoacanthoma|(?-i:(?<![A-Za-z])KA[-_ ]?\d+\b)", re.I)),
+    ("perilesional", re.compile(r"peri[- ]?lesion|peri-?tumou?r|non[- ]?lesion|uninvolved|unaffected|non-?affected|"
                                 r"(?:tumou?r|lesion)[- ]adjacent|adjacent (?:normal|skin|non)|"
                                 r"normal[- ]adjacent|tumou?r margin", re.I)),
     ("cscc_metastatic", re.compile(r"metasta|lymph node|nodal", re.I)),
@@ -184,11 +188,26 @@ def norm_pid(pid: str) -> str:
 _NOT_A_LINE = {"", "n/a", "na", "none", "tissue", "skin", "skin cell", "skin cells", "primary tissue", "-", "not applicable"}
 
 
+# Signs of an experiment on cells anywhere in a sample's text (title, source, any field). They win over a
+# tissue word in another field: "cell type: Metastatic cSCC cells" with "UT-SCC-7 siRNA" in the title is a
+# cell line, not a metastasis (found in the December 2026 audit).
+_MODEL_ANYWHERE = re.compile(
+    r"(?<![A-Za-z])UT-?SCC|\bSCL-?1\b|\bHSC-?1\b|\bA-?431\b|\bHaCaT\b|\bNHEKs?\d*\b|"
+    r"normal human (?:epidermal )?keratinocytes?|\bPDX\b|xenograft|spheroid|organoid|organotypic|\bOTC\b|"
+    r"skin equivalent|reconstructed (?:human )?(?:skin|epidermis)|scaffold|(?<!un)cultured|\bin vitro\b|"
+    r"cancer cell line|cell lines?(?!s?\s*:)|empty vector|lentivir|transduc|transfect|overexpress|knock-?down|"
+    r"crispr|(?-i:\bsh(?:RNA|CTRL|NC)\b|\bsiRNA\b|\bsiNC\b|\bsiCtrl\b)", re.I)
+
+
 def rule_state(sample: dict) -> str:
     ch = sample.get("characteristics", {})
     line = (ch.get("cell line") or "").strip().lower()
     if line and line not in _NOT_A_LINE and "tissue" not in line:
         return "model_system"   # a named cell line, whatever the other fields say
+    everything = " | ".join([sample.get("title", "") or "", sample.get("source", "") or "",
+                             " | ".join(f"{k}: {v}" for k, v in ch.items() if k != "cell line")])
+    if _MODEL_ANYWHERE.search(everything):
+        return "model_system"
     focused = " | ".join(v for k, v in ch.items() if k in STATE_KEYS)
     for text in (focused, sample.get("source", ""), sample.get("title", ""),
                  " ".join(ch.values()) + " " + sample.get("description", "")):
@@ -294,7 +313,7 @@ def label_with_llm(series: dict, samples: list[dict], client=None, model: str | 
 
 
 # --------------------------------------------------------------------------- manual overrides
-LABEL_VERSION = 6   # bump when the rules change: stored series are relabelled locally on the next run
+LABEL_VERSION = 7   # bump when the rules change: stored series are relabelled locally on the next run
 
 
 def load_overrides(path=None) -> dict:

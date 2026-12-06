@@ -23,9 +23,12 @@ IMM_TYPES = {
 IMM_ANY = r"immunosuppressed|immunocompromis|immune[- ]?compromis|immunodeficien"
 
 # high-risk / clinical-setting features (mostly cSCC)
+_TX = (r"(radiotherapy|radiation|chemo\w*|immunotherapy|systemic|therapy|treatment|cemiplimab|pembrolizumab|"
+       r"nivolumab|cetuximab|cosibelimab|anti-?pd-?1)")
 FEATURES = {
     "Perineural invasion": r"perineural|\bpni\b|nerve invasion",
-    "Face, scalp or head and neck": r"head and neck|head & neck|\bh&n\b|\bface\b|facial|scalp|\bear\b|\blip\b|eyelid",
+    "Face, scalp or head and neck": r"head and neck|head & neck|\bh&n\b|(?<!to[- ])\bface\b(?![- ]to\b)|facial|scalp|"
+                                    r"\bear\b|\blip\b|eyelid",
     "High-risk primary": r"high[- ]risk (c?scc|cutaneous|squamous|primary|tumou?r|disease)|"
                          r"(≥|>=|greater than|at least|>)\s*2\s*cm|\bt[234]\b|poorly differentiated|"
                          r"brigham and women|bwh stage|ajcc stage (ii|iii|iv)",
@@ -33,8 +36,9 @@ FEATURES = {
                                        r"locally advanced|\blacscc\b",
     "Metastatic": r"metastatic|\bmcscc\b|distant metasta|nodal metasta|lymph node metasta",
     "Recurrent": r"recurrent (c?scc|cutaneous|squamous|skin cancer|disease|tumou?r|or metastatic)|relapsed",
-    "Adjuvant (after surgery)": r"\badjuvant\b|post[- ]?operative|after (surgical )?resection",
-    "Neoadjuvant (before surgery)": r"neo[- ]?adjuvant|pre[- ]?operative|before surgery",
+    # "postoperative course" or "preoperative anxiety" is not adjuvant / neoadjuvant treatment
+    "Adjuvant (after surgery)": r"\badjuvant\b|post[- ]?operative " + _TX + r"|after (surgical )?resection",
+    "Neoadjuvant (before surgery)": r"neo[- ]?adjuvant|pre[- ]?operative " + _TX + r"|before surgery",
     "Prior radiotherapy": r"(prior|previous|after|following) (radiation|radiotherapy)|radiation[- ]refractory|"
                           r"previously irradiated",
     "After anti-PD-1": r"(progress(ed|ion)?|fail(ed|ure)|refractory|resistant|relapsed) (on|after|to|following) "
@@ -57,13 +61,26 @@ def study_text(title, official_title, conditions, keywords, summary, eligibility
     return about, inclusion
 
 
+# a feature named only in a negated phrase ("no distant metastatic disease", "non-metastatic", "without prior
+# radiotherapy") does not count; the negation must be in the same clause, shortly before the match
+_NEG = re.compile(r"(\b(no|not|without|exclud\w*|absence of|free of|neither|nor)\b|\bnon-?)[^.;:\n]{0,50}$", re.I)
+
+
+def _affirmed(rx, text: str) -> bool:
+    for m in rx.finditer(text):
+        before = re.split(r"[.;:\n]", text[max(0, m.start() - 60):m.start()])[-1]
+        if not _NEG.search(before):
+            return True
+    return False
+
+
 def classify(text, immunosuppressed_tag: bool = False) -> dict:
     about, inclusion = text if isinstance(text, tuple) else (text, "")
     imm = [k for k, rx in _IMM.items() if rx.search(about)]
     if not imm and _IMM_ANY.search(about):
         imm = ["Immunosuppressed (type not stated)"]
     both = about + " \n " + inclusion
-    return {"imm": imm, "features": [k for k, rx in _FEAT.items() if rx.search(both)],
+    return {"imm": imm, "features": [k for k, rx in _FEAT.items() if _affirmed(rx, both)],
             "ka": bool(_KA.search(about))}
 
 

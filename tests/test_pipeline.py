@@ -945,3 +945,50 @@ def test_sun_exposure_rules():
     assert st("Sun exposed") == st("Sun Damaged skin") == st("Photoaged forearm") == "sun_exposed"
     assert st("Non-sun-exposed normal skin") == st("UV-unexposed buttock") == st("sun-unexposed") == "sun_protected"
     assert st("second sample") == "unknown"
+
+
+def test_audit_fixes_trials():
+    """Errors found in the December 2026 audit sample."""
+    from skintrials import agents, features
+    t = tagger.keyword_tags("Title: FLEXITHERALIGHT versus conventional PDT\nConditions: Keratosis, Actinic")
+    assert "actinic_keratosis" in t.tissue_states
+    t = tagger.keyword_tags("Title: Sirolimus in Kidney Transplant Patients With Squamous Cell Skin Carcinoma\n"
+                            "Conditions: Squamous Cell Skin Carcinoma")
+    assert "cscc_invasive" in t.tissue_states
+    f = lambda about, inc="": features.classify((about, inc))["features"]  # noqa: E731
+    assert "Face, scalp or head and neck" not in f("Referrals for a face to face dermatologist review")
+    assert "Face, scalp or head and neck" in f("AK on the face or scalp")
+    assert "Neoadjuvant (before surgery)" not in f("Lavender aromatherapy for preoperative anxiety")
+    assert "Neoadjuvant (before surgery)" in f("Preoperative cemiplimab in resectable cSCC")
+    assert "Adjuvant (after surgery)" not in f("Dressing and postoperative course after Mohs surgery")
+    assert "Metastatic" not in f("Resectable cSCC", "No evidence of distant metastatic disease. Non-metastatic.")
+    assert "Metastatic" in f("Locally advanced or metastatic cSCC")
+    assert agents.normalise("IFx-Hu2.0", "BIOLOGICAL")[0] == ["ifx-hu2.0"]
+    assert agents.normalise("Pumpkin seed extract containing ointment", "DRUG")[0] == ["pumpkin seed extract"]
+    assert agents.normalise("Wound healing", "DRUG")[0] == []
+    assert agents.trial_agents([], "Real World Study on the Use of Cemiplimab in Adult Patients in UK \n x")[0] == ["cemiplimab"]
+    assert agents.trial_agents([{"name": "Test product", "type": "DRUG"}],
+                               "Phase 3 - Evaluation of Veregen 10% Ointment for AK \n summary")[0] == ["green tea extract"]
+    assert agents.trial_agents([{"name": "Pembrolizumab", "type": "DRUG"}], "Cemiplimab or pembrolizumab \n")[0] == ["pembrolizumab"]
+
+
+def test_audit_fixes_samples():
+    """Sample-label errors found in the December 2026 audit sample."""
+    st = lambda title, source="", **ch: geo.rule_state({"title": title, "source": source,  # noqa: E731
+                                                       "characteristics": {k.replace("_", " "): v for k, v in ch.items()}})
+    # metastatic cSCC cell lines with siRNA are cell experiments, not metastases
+    assert st("UT-SCC-7 negative control siRNA", "Cutaneous squamous cell carcinoma 7",
+              cell_type="Metastatic cSCC cells") == "model_system"
+    assert st("MOCK-1", "SCC13 spheroids") == "model_system"
+    assert st("SCC24-GefR2", "sorted cSCC-PDX cells") == "model_system"
+    assert st("NHEK65", "Normal human epidermal keratinocyte 65") == "model_system"
+    assert st("control b", "skin epidermis", genotype="empty vector") == "model_system"
+    # but a tissue sample that says "cell line: N/A" is still tissue
+    assert st("P2_normal_scRNA", "Skin", tissue="Normal Skin", cell_line="N/A") == "normal_unspecified"
+    assert st("cSCCHN incidental PNI", "Cutaneous SCC of the head and neck with incidental perineural invasion",
+              disease_state="cSCCHN") == "cscc_invasive"
+    assert st("HNSCC 3", "Head and neck squamous cell carcinoma", tissue="oral cavity") == "other_condition"
+    assert st("AKUnaffected_Epidermis_skin", "Unaffected epidermis from AK patient") == "perilesional"
+    assert st("KA-1", "FFPE pathology block", tissue="Skin") == "keratoacanthoma"
+    assert st("L75P1", "Lung ADC") == "other_condition"
+    assert st("STT5682", "Fetal normal bowel 13wks", tissue="bowel") == "other_condition"

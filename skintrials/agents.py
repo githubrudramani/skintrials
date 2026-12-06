@@ -145,7 +145,8 @@ _PHARMFORM = re.compile(r"\b(concentrate|powder|film-coated|coated|prolonged-rel
 # words that are not an agent on their own ("Experimental", "Combination", "SOC")
 JUNK = {"investigational", "control", "combination", "experimental", "active comparator", "systemic", "cutaneous",
         "procedure", "cell", "aqueous", "soc", "adjuvant definitive", "standard conservative", "immunotherapy",
-        "chemotheraphy", "chemotherapy", "reduced intensity of io", "comparator", "active", "study", "intervention"}
+        "chemotheraphy", "chemotherapy", "reduced intensity of io", "comparator", "active", "study", "intervention",
+        "wound healing", "wound care", "test product", "investigational product", "study drug", "verum"}
 # salt forms, schedules and packaging after a drug name: "imatinib mesylate", "KM-001 12 weeks", "QRX003 - BID"
 _TAIL = re.compile(r"\s+(?:hydrochloride|hcl|dimaleate|maleate|sulfate|sulphate|mesylate|ditartrate|tartrate|"
                    r"sodium|citrate|acetate)\b|\b\d+\s*weeks?\b|\b(?:o d|b i d|bid|qd|qam|tid|prefilled syringe|"
@@ -155,11 +156,12 @@ _TAIL = re.compile(r"\s+(?:hydrochloride|hcl|dimaleate|maleate|sulfate|sulphate|
 def _clean(part: str) -> str:
     s = re.sub(r"\(.*?\)", " ", part)
     s = DROP.sub(" ", s)
-    s = re.sub(r"[^A-Za-z0-9\- ]+", " ", s)
+    s = re.sub(r"(?<=\d)\.(?=\d)", "\x00", s)          # keep decimal points ("IFx-Hu2.0")
+    s = re.sub(r"[^A-Za-z0-9\- \x00]+", " ", s).replace("\x00", ".")
     s = re.sub(r"\s+", " ", s)
     s = _TAIL.sub(" ", s)
     s = re.sub(r"\s+", " ", s).strip(" -").lower()
-    s = re.sub(r"^(for|of|with|ml)\s+|\s+(for|of|with|ml)$", "", s).strip()
+    s = re.sub(r"^(for|of|with|ml)\s+|\s+(for|of|with|ml|containing|in base|based)$", "", s).strip()
     return s
 
 
@@ -231,6 +233,11 @@ def trial_agents(interventions: list[dict], context: str = "") -> tuple[list[str
         if i.get("type"):
             types.append(i["type"].replace("_", " ").lower())
     agents = list(dict.fromkeys(agents))
+    # interventions with no named agent ("Test product", none listed in an observational study): take the
+    # agents the title names ("Real World Study on the Use of Cemiplimab", "Veregen 10% Ointment for AK")
+    if not [a for a in agents if not a.startswith("placebo")]:
+        title = context.split(" \n ")[0] if " \n " in context else context[:300]
+        agents += [n for n, rx in _SYN if rx.search(title) and n != "photodynamic therapy (unspecified)"]
     if "photodynamic therapy (unspecified)" in agents and not _PS & set(agents):
         text = " ".join([context] + [f"{i.get('name') or ''} {i.get('description') or ''}" for i in interventions or []])
         ps = _ps_from(text)
