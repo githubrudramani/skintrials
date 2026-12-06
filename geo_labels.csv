@@ -5,13 +5,12 @@ GSE207744,characteristics,lesion type: Actinic Keratosis,actinic_keratosis,,
 GSE207744,characteristics,lesion type: Non Lesion,perilesional,,Non-lesional skin from the same face area
 GSE207744,characteristics,lesion type: Lesion$,unknown,,"'Lesion' is not defined in the metadata, so left out"
 GSE90643,characteristics,after treatment,unknown,,Post-PDT samples are not a disease stage
-GSE90643,characteristics,sample type: Lesional before treatment,actinic_keratosis,"^\d+_([A-Z-]+)_",Lesions treated with Metvix (MAL-PDT)
-GSE90643,characteristics,sample type: peri lesional before treatment,perilesional,"^\d+_([A-Z-]+)_",
-GSE90643,characteristics,sample type: Healthy,normal_unspecified,"^\d+_([A-Z-]+)_",
+GSE90643,characteristics,sample type: Lesional before treatment,actinic_keratosis,^\d+_([A-Z-]+)_,Lesions treated with Metvix (MAL-PDT)
+GSE90643,characteristics,sample type: peri lesional before treatment,perilesional,^\d+_([A-Z-]+)_,
+GSE90643,characteristics,sample type: Healthy,normal_unspecified,^\d+_([A-Z-]+)_,
 GSE274955,title,^Arm,sun_exposed,,Arm skin taken as sun-exposed
 GSE274955,title,^Butt,sun_protected,,
 GSE66412,any,.,model_system,,cSCC cell lines (UT-SCC) vs cultured keratinocytes: not tissue
-GSE220998,characteristics,region: AK,actinic_keratosis,^(\d+)-,GeoMx spatial: AK edge and centre AOIs (PanCK+ epidermis and PanCK- dermis)
-GSE220998,characteristics,region: Sun Protected,sun_protected,^(\d+)-,
-GSE221000,characteristics,region: AK,actinic_keratosis,^(\d+)-,GeoMx spatial: AK edge and centre AOIs (PanCK+ epidermis and PanCK- dermis)
+GSE221000,characteristics,region: AK,actinic_keratosis,^(\d+)-,"GeoMx spatial, experiments 1 and 2 combined (GSE220998 + GSE221000): AK edge/centre vs sun-protected AOIs, PanCK+ and PanCK-"
 GSE221000,characteristics,region: Sun Protected,sun_protected,^(\d+)-,
+GSE220998,any,.,unknown,,"Same batch-corrected table as GSE221000 (both experiments): plotted once, under GSE221000"
