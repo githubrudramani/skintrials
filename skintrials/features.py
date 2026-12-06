@@ -1,8 +1,9 @@
 """Clinical subgroups and high-risk features of a trial, read from its registry text.
 
-Only what a study is about counts: title, official title, conditions, keywords, summary and the
-INCLUSION criteria. Exclusion criteria are ignored ("Exclusion: organ transplant recipients" does not
-make a trial a transplant trial). These are keyword rules, so they are a first pass: correct any trial
+Immunosuppressed groups are read only from what the study is about (title, official title, conditions,
+keywords, summary): eligibility lines such as "patients with HIV on therapy are eligible" allow a group,
+they don't make it the study population. Features and setting (perineural invasion, after anti-PD-1 ...)
+also use the INCLUSION criteria, where they are requirements. Exclusion criteria are never used. These are keyword rules, so they are a first pass: correct any trial
 in trial_labels.csv (columns imm_types / features) and the correction wins.
 """
 import re
@@ -17,12 +18,12 @@ IMM_TYPES = {
     "Immunosuppressive drugs": r"immunosuppressive (therapy|treatment|medication|drug|agent)s?|"
                                r"(on|receiving|taking) (chronic )?immunosuppress|iatrogenic(ally)? immunosuppress",
 }
-IMM_ANY = r"immunosuppress|immunocompromis|immune[- ]?compromis|immunodeficien"
+IMM_ANY = r"immunosuppressed|immunocompromis|immune[- ]?compromis|immunodeficien"
 
 # high-risk / clinical-setting features (mostly cSCC)
 FEATURES = {
     "Perineural invasion": r"perineural|\bpni\b|nerve invasion",
-    "Head and neck site": r"head and neck|head & neck|\bh&n\b|\bface\b|facial|scalp|\bear\b|\blip\b|eyelid",
+    "Face, scalp or head and neck": r"head and neck|head & neck|\bh&n\b|\bface\b|facial|scalp|\bear\b|\blip\b|eyelid",
     "High-risk primary": r"high[- ]risk (c?scc|cutaneous|squamous|primary|tumou?r|disease)|"
                          r"(≥|>=|greater than|at least|>)\s*2\s*cm|\bt[234]\b|poorly differentiated|"
                          r"brigham and women|bwh stage|ajcc stage (ii|iii|iv)",
@@ -46,16 +47,19 @@ _FEAT = {k: re.compile(v, re.I) for k, v in FEATURES.items()}
 _KA = re.compile(KA, re.I)
 
 
-def study_text(title, official_title, conditions, keywords, summary, eligibility) -> str:
-    """The parts of a record that say what the study is about (inclusion criteria only)."""
+def study_text(title, official_title, conditions, keywords, summary, eligibility) -> tuple[str, str]:
+    """-> (what the study is about, its inclusion criteria)."""
     inclusion = re.split(r"exclusion criteria", eligibility or "", flags=re.I)[0]
-    return " \n ".join(str(x or "") for x in (title, official_title, " ; ".join(conditions or []),
-                                               " ; ".join(keywords or []), summary, inclusion))
+    about = " \n ".join(str(x or "") for x in (title, official_title, " ; ".join(conditions or []),
+                                                " ; ".join(keywords or []), summary))
+    return about, inclusion
 
 
-def classify(text: str, immunosuppressed_tag: bool = False) -> dict:
-    imm = [k for k, rx in _IMM.items() if rx.search(text)]
-    if not imm and (immunosuppressed_tag or _IMM_ANY.search(text)):
+def classify(text, immunosuppressed_tag: bool = False) -> dict:
+    about, inclusion = text if isinstance(text, tuple) else (text, "")
+    imm = [k for k, rx in _IMM.items() if rx.search(about)]
+    if not imm and _IMM_ANY.search(about):
         imm = ["Immunosuppressed (type not stated)"]
-    return {"imm": imm, "features": [k for k, rx in _FEAT.items() if rx.search(text)],
-            "ka": bool(_KA.search(text))}
+    both = about + " \n " + inclusion
+    return {"imm": imm, "features": [k for k, rx in _FEAT.items() if rx.search(both)],
+            "ka": bool(_KA.search(about))}

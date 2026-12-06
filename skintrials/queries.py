@@ -96,7 +96,7 @@ def search_trials(text: str | None = None, tissue_state: str | None = None,
                   limit: int = 20) -> dict:
     """Search stored trials. All filters optional and combined with AND.
     population: 'Organ transplant', 'Blood cancer (CLL, lymphoma)', 'HIV', 'Immunosuppressive drugs' or 'any'.
-    feature: 'Perineural invasion', 'Head and neck site', 'High-risk primary', 'Unresectable / locally advanced',
+    feature: 'Perineural invasion', 'Face, scalp or head and neck', 'High-risk primary', 'Unresectable / locally advanced',
     'Metastatic', 'Recurrent', 'Adjuvant (after surgery)', 'Neoadjuvant (before surgery)', 'Prior radiotherapy',
     'After anti-PD-1' or 'Keratoacanthoma' (case-insensitive substring)."""
     where, args = _trial_filters(text, tissue_state, intervention_class, drug, status, phase,
