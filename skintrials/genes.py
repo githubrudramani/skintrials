@@ -44,7 +44,7 @@ def _iter_panels(conn, gses, fetch, skipped):
             continue
         labels = ex.sample_labels(conn, r["gse"])
         for p in loaded:
-            yield r, p, labels
+            yield r, p, ({**labels, **{k: tuple(v) for k, v in p.labels.items()}} if p.labels else labels)
 
 
 def _labelled(p, labels, states):

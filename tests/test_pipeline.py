@@ -605,3 +605,28 @@ def test_supplementary_sideways_table(monkeypatch, tmp_path):
     assert "RAWREADS" not in set(p.genes) and p.row("KRT17") is not None
     k = dict(zip(p.samples, p.row("KRT17")))
     assert k["GSM1"] - k["GSM0"] == 3      # PanCK+ and PanCK- kept apart (5+1+2 vs 5+0)
+
+
+def test_supplementary_rows_labelled_from_table(monkeypatch, tmp_path):
+    """No key links table rows to GSM ids, but each row carries its region: label rows with geo_labels.csv."""
+    monkeypatch.setattr(expression, "CACHE_DIR", tmp_path)
+    monkeypatch.setattr(expression, "SUPPL_MIN_GENES", 3)
+    labels = tmp_path / "labels.csv"
+    labels.write_text("gse,field,pattern,tissue_state,patient,note\nGSE3,characteristics,region: AK,actinic_keratosis,,\n"
+                      "GSE3,characteristics,region: Sun Protected,sun_protected,,\n")
+    monkeypatch.setattr(config, "GEO_LABELS_FILE", labels)
+    genes = ["KRT17"] + [f"G{i}" for i in range(1100)]
+    annot = "GeneID\tSymbol\tSynonyms\tEnsemblGeneID\n3872\tKRT17\t\t\n" + "".join(f"{100 + i}\tG{i}\t\t\n" for i in range(1100))
+    lines = ["Sample Name,region,AOI," + ",".join(genes)]
+    for k, reg in enumerate(["AK Edge", "AK Center", "Sun Protected", "Sun Protected"]):
+        lines.append(f"slide 086 | 00{k} | PanCK-,{reg},PanCK-," + ",".join(str(8 if (g == 'KRT17' and k < 2) else 5) for g in genes))
+    table = "\n".join(lines) + "\n"
+    monkeypatch.setattr(expression, "_download", lambda url, params=None: annot.encode() if params else
+                        ('<a href="GSE3_Q3.csv.gz">x</a> 1.0M\n'.encode() if url.endswith("/suppl/") else table.encode()))
+    samples = [{"gsm": f"GSM{i}", "title": f"88-{i}-PanCK-", "source": "Skin", "characteristics": {}, "state": "sun_protected"}
+               for i in range(4)]
+    p = expression.load_supplementary_panel("GSE3", samples)
+    assert p.labels == {"GSE3_row0": ["actinic_keratosis", None], "GSE3_row1": ["actinic_keratosis", None],
+                        "GSE3_row2": ["sun_protected", None], "GSE3_row3": ["sun_protected", None]}
+    k = p.row("KRT17")
+    assert k[0] == 8 and k[2] == 5

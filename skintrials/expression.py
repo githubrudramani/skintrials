@@ -32,7 +32,7 @@ SINGLE_CELL = re.compile(r"single[- ]cell|scRNA|snRNA|10x genomics|chromium|drop
 DNA_MOLECULE = re.compile(r"genomic dna|\bdna\b", re.I)
 
 
-EXPR_VERSION = 6   # bump when loaders improve: datasets skipped by an older version are retried
+EXPR_VERSION = 7   # bump when loaders improve: datasets skipped by an older version are retried
 
 
 class Skip(Exception):
@@ -49,6 +49,7 @@ class Panel:
     genes: np.ndarray   # upper-case symbols
     samples: np.ndarray # GSM ids
     values: np.ndarray  # float32 genes x samples
+    labels: dict | None = None   # sample id -> [state, patient] when the table itself carries the labels
 
     def row(self, gene: str) -> np.ndarray | None:
         """Look a gene up by symbol, then through NCBI aliases (both directions)."""
@@ -447,6 +448,23 @@ def _match_rows(rows_txt: list[str], samples: list[dict]) -> dict[int, str]:
     return out
 
 
+def _table_labels(gse: str, df, meta_cols) -> dict[int, str]:
+    """Label table rows with the geo_labels.csv patterns for this series, read against 'column: value' text."""
+    from . import geo
+    rules = geo.load_overrides().get(gse.upper(), [])
+    if not rules:
+        return {}
+    out = {}
+    for i in range(len(df)):
+        text = "; ".join(f"{c}: {df.iloc[i][c]}" for c in meta_cols)
+        for _, rx, state, _ in rules:
+            if rx.search(text):
+                if state in geo.PAIRABLE:
+                    out[i] = state
+                break
+    return out if len(set(out.values())) >= 2 else {}
+
+
 def load_supplementary_panel(gse: str, samples: list[dict]) -> Panel:
     """Gene x sample table from the authors' supplementary files (counts -> log2 CPM; TPM/FPKM -> log2(x+1))."""
     import pandas as pd
@@ -481,6 +499,29 @@ def load_supplementary_panel(gse: str, samples: list[dict]) -> Panel:
                     txt = ["_gene"]
                     want = [dict(s_, _row=f"row{i}") for i, s_ in ((i, next(x for x in want if x["gsm"] == rmap[i]))
                                                                     for i in idx)]
+                elif _table_labels(gse, df, meta_cols):
+                    # rows can't be tied to GSM ids, but each row says its own region: label rows directly
+                    lab = _table_labels(gse, df, meta_cols)
+                    idx = sorted(lab)
+                    t = df.iloc[idx][gene_cols].T
+                    syms = _gene_symbols([str(x) for x in t.index])
+                    vals = t.to_numpy(dtype=float)
+                    ok = np.array([g is not None for g in syms])
+                    vals, syms = vals[ok], [g for g in syms if g]
+                    finite = vals[np.isfinite(vals)]
+                    scale = "authors' values (already log scale)"
+                    if finite.size and finite.max() > 50:
+                        vals, scale = np.log2(np.clip(vals, 0, None) + 1), "log2(value + 1), authors' table"
+                    best = {}
+                    means = np.nanmean(vals, axis=1)
+                    for i, g in enumerate(syms):
+                        if g not in best or means[i] > means[best[g]]:
+                            best[g] = i
+                    genes = np.array(sorted(best))
+                    ids = [f"{gse}_row{i}" for i in idx]
+                    return Panel(gse, gse, "authors' table (rows labelled from the table)", "rnaseq", scale, genes,
+                                 np.array(ids), vals[[best[g] for g in genes]].astype(np.float32),
+                                 {f"{gse}_row{i}": [lab[i], None] for i in idx})
                 else:
                     cols = ", ".join(str(c) for c in meta_cols[:15])
                     first = " | ".join(f"{c}={df.iloc[0][c]}" for c in meta_cols[:15])[:400]
@@ -530,7 +571,7 @@ def _save(p: Panel):
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(CACHE_DIR / f"{p.key}.npz", genes=p.genes, samples=p.samples, values=p.values,
                         meta=json.dumps({"key": p.key, "gse": p.gse, "platform": p.platform,
-                                         "kind": p.kind, "scale": p.scale}))
+                                         "kind": p.kind, "scale": p.scale, "labels": p.labels}))
 
 
 def _load_cached(gse: str) -> list[Panel] | None:
@@ -548,7 +589,7 @@ def _load_cached(gse: str) -> list[Panel] | None:
         z = np.load(f, allow_pickle=False)
         m = json.loads(str(z["meta"]))
         out.append(Panel(m["key"], m["gse"], m["platform"], m["kind"], m["scale"], z["genes"],
-                         z["samples"], z["values"]))
+                         z["samples"], z["values"], m.get("labels")))
     return out
 
 
