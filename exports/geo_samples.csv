@@ -2137,32 +2137,32 @@ GSE191334,GSM5743965,44,cscc_invasive,P44_SCC,Skin,"{""tissue"": ""Skin"", ""con
 GSE191334,GSM5743964,44,normal_unspecified,P44_Normal_Skin,Skin,"{""tissue"": ""Skin"", ""condition"": ""Normal Skin""}",RNA-Seq,GPL11154,rules
 GSE191334,GSM5743967,45,cscc_invasive,P45_SCC,Skin,"{""tissue"": ""Skin"", ""condition"": ""cutaneous squamous cell carcinomas (cSCC)""}",RNA-Seq,GPL11154,rules
 GSE191334,GSM5743966,45,normal_unspecified,P45_Normal_Skin,Skin,"{""tissue"": ""Skin"", ""condition"": ""Normal Skin""}",RNA-Seq,GPL11154,rules
-GSE192564,GSM5751701,,actinic_keratosis,"AL, volunteer E1, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751702,,actinic_keratosis,"AL, volunteer E1, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751705,,actinic_keratosis,"AL, volunteer E2, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751706,,actinic_keratosis,"AL, volunteer E2, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751709,,actinic_keratosis,"AL, volunteer E3, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751710,,actinic_keratosis,"AL, volunteer E3, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751713,,actinic_keratosis,"AL, volunteer E4, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751714,,actinic_keratosis,"AL, volunteer E4, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751717,,actinic_keratosis,"AL, volunteer E5, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751718,,actinic_keratosis,"AL, volunteer E5, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751721,,actinic_keratosis,"AL, volunteer E6, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751722,,actinic_keratosis,"AL, volunteer E6, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751725,,actinic_keratosis,"AL, volunteer E7, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751726,,actinic_keratosis,"AL, volunteer E7, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751729,,actinic_keratosis,"AL, volunteer E8, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751730,,actinic_keratosis,"AL, volunteer E8, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751733,,actinic_keratosis,"AL, volunteer E9, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751734,,actinic_keratosis,"AL, volunteer E9, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751737,,actinic_keratosis,"AL, volunteer E10, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751738,,actinic_keratosis,"AL, volunteer E10, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751741,,actinic_keratosis,"AL, volunteer E13, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751742,,actinic_keratosis,"AL, volunteer E13, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751745,,actinic_keratosis,"AL, volunteer E14, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751746,,actinic_keratosis,"AL, volunteer E14, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751749,,actinic_keratosis,"AL, volunteer E15, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192564,GSM5751750,,actinic_keratosis,"AL, volunteer E15, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751701,,other_condition,"AL, volunteer E1, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751702,,other_condition,"AL, volunteer E1, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751705,,other_condition,"AL, volunteer E2, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751706,,other_condition,"AL, volunteer E2, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751709,,other_condition,"AL, volunteer E3, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751710,,other_condition,"AL, volunteer E3, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751713,,other_condition,"AL, volunteer E4, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751714,,other_condition,"AL, volunteer E4, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751717,,other_condition,"AL, volunteer E5, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751718,,other_condition,"AL, volunteer E5, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751721,,other_condition,"AL, volunteer E6, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751722,,other_condition,"AL, volunteer E6, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751725,,other_condition,"AL, volunteer E7, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751726,,other_condition,"AL, volunteer E7, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751729,,other_condition,"AL, volunteer E8, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751730,,other_condition,"AL, volunteer E8, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751733,,other_condition,"AL, volunteer E9, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751734,,other_condition,"AL, volunteer E9, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751737,,other_condition,"AL, volunteer E10, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751738,,other_condition,"AL, volunteer E10, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751741,,other_condition,"AL, volunteer E13, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751742,,other_condition,"AL, volunteer E13, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751745,,other_condition,"AL, volunteer E14, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751746,,other_condition,"AL, volunteer E14, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751749,,other_condition,"AL, volunteer E15, technical rep1",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192564,GSM5751750,,other_condition,"AL, volunteer E15, technical rep2",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
 GSE192564,GSM5751703,,perilesional,"NL, volunteer E1, technical rep1",non lesional skin,"{""anatomical site"": ""hand"", ""tissue"": ""non lesional skin""}",,GPL570,rules
 GSE192564,GSM5751704,,perilesional,"NL, volunteer E1, technical rep2",non lesional skin,"{""anatomical site"": ""hand"", ""tissue"": ""non lesional skin""}",,GPL570,rules
 GSE192564,GSM5751707,,perilesional,"NL, volunteer E2, technical rep1",non lesional skin,"{""anatomical site"": ""hand"", ""tissue"": ""non lesional skin""}",,GPL570,rules
@@ -2189,18 +2189,18 @@ GSE192564,GSM5751747,,perilesional,"NL, volunteer E14, technical rep1",non lesio
 GSE192564,GSM5751748,,perilesional,"NL, volunteer E14, technical rep2",non lesional skin,"{""anatomical site"": ""hand"", ""tissue"": ""non lesional skin""}",,GPL570,rules
 GSE192564,GSM5751751,,perilesional,"NL, volunteer E15, technical rep1",non lesional skin,"{""anatomical site"": ""hand"", ""tissue"": ""non lesional skin""}",,GPL570,rules
 GSE192564,GSM5751752,,perilesional,"NL, volunteer E15, technical rep2",non lesional skin,"{""anatomical site"": ""hand"", ""tissue"": ""non lesional skin""}",,GPL570,rules
-GSE192565,GSM5751754,,actinic_keratosis,"AL, volunteer J10",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192565,GSM5751756,,actinic_keratosis,"AL, volunteer J11",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192565,GSM5751758,,actinic_keratosis,"AL, volunteer J12",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192565,GSM5751760,,actinic_keratosis,"AL, volunteer J13",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192565,GSM5751762,,actinic_keratosis,"AL, volunteer J14",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192565,GSM5751764,,actinic_keratosis,"AL, volunteer J15",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192565,GSM5751766,,actinic_keratosis,"AL, volunteer J16",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192565,GSM5751768,,actinic_keratosis,"AL, volunteer J17",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192565,GSM5751770,,actinic_keratosis,"AL, volunteer J18",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192565,GSM5751772,,actinic_keratosis,"AL, volunteer J19",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192565,GSM5751774,,actinic_keratosis,"AL, volunteer J20",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
-GSE192565,GSM5751776,,actinic_keratosis,"AL, volunteer J9",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192565,GSM5751754,,other_condition,"AL, volunteer J10",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192565,GSM5751756,,other_condition,"AL, volunteer J11",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192565,GSM5751758,,other_condition,"AL, volunteer J12",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192565,GSM5751760,,other_condition,"AL, volunteer J13",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192565,GSM5751762,,other_condition,"AL, volunteer J14",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192565,GSM5751764,,other_condition,"AL, volunteer J15",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192565,GSM5751766,,other_condition,"AL, volunteer J16",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192565,GSM5751768,,other_condition,"AL, volunteer J17",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192565,GSM5751770,,other_condition,"AL, volunteer J18",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192565,GSM5751772,,other_condition,"AL, volunteer J19",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192565,GSM5751774,,other_condition,"AL, volunteer J20",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
+GSE192565,GSM5751776,,other_condition,"AL, volunteer J9",actinic lentigine,"{""anatomical site"": ""hand"", ""tissue"": ""actinic lentigine""}",,GPL570,rules
 GSE192565,GSM5751753,,perilesional,"NL, volunteer J10",non lesional skin,"{""anatomical site"": ""hand"", ""tissue"": ""non lesional skin""}",,GPL570,rules
 GSE192565,GSM5751755,,perilesional,"NL, volunteer J11",non lesional skin,"{""anatomical site"": ""hand"", ""tissue"": ""non lesional skin""}",,GPL570,rules
 GSE192565,GSM5751757,,perilesional,"NL, volunteer J12",non lesional skin,"{""anatomical site"": ""hand"", ""tissue"": ""non lesional skin""}",,GPL570,rules
