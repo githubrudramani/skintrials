@@ -130,6 +130,11 @@ _PS_ESTERS = {"methyl aminolevulinate (MAL)", "hexyl aminolevulinate"}
 _SPLIT = re.compile(r"\s*(?:\+|/|\bplus\b|\band\b|&|;|\bfollowed by\b|\bcombined with\b|\bin combination with\b)\s*", re.I)
 
 
+# EU product wording (CTIS): pharmaceutical forms that follow the product name
+_PHARMFORM = re.compile(r"\b(concentrate|powder|film-coated|coated|prolonged-release|gastro-resistant|dispersion|"
+                        r"emulsion|vial|pre-?filled|syringe|pen|for (solution|suspension|injection|infusion)|"
+                        r"solution for (injection|infusion)|for infusion|for injection|cutaneous|"
+                        r"medicated plaster)\b", re.I)
 # words that are not an agent on their own ("Experimental", "Combination", "SOC")
 JUNK = {"investigational", "control", "combination", "experimental", "active comparator", "systemic", "cutaneous",
         "procedure", "cell", "aqueous", "soc", "adjuvant definitive", "standard conservative", "immunotherapy",
@@ -147,6 +152,7 @@ def _clean(part: str) -> str:
     s = re.sub(r"\s+", " ", s)
     s = _TAIL.sub(" ", s)
     s = re.sub(r"\s+", " ", s).strip(" -").lower()
+    s = re.sub(r"^(for|of|with|ml)\s+|\s+(for|of|with|ml)$", "", s).strip()
     return s
 
 
@@ -158,6 +164,9 @@ def normalise(name: str, itype: str | None = None, description: str | None = Non
         return ["placebo / vehicle / control"], []
     is_drug = (itype or "").upper() in DRUG_TYPES or not itype
     agents, other = [], []
+    # "10 mg/ml concentrate for solution for infusion": a strength, not a combination
+    text = re.sub(r"\d+([.,]\d+)?\s*(mg|g|µg|ug|mcg|iu|mbq|%)\s*/\s*(ml|g|kg|m2|m²|dose|vial)\b", " ", text, flags=re.I)
+    text = _PHARMFORM.sub(" ", text)
     for part in _SPLIT.split(text) or [text]:
         if not part.strip():
             continue
