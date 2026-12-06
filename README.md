@@ -273,6 +273,14 @@ Gene lookup also follows NCBI aliases (P53 → TP53, IL8 → CXCL8) in both dire
 
 - RET, STAT1, PD-L1 (CD274), HDAC1/2 and TP63: targets with their partner genes, and the nine signatures from the analysis config.
 - Keratinocyte state: basal, differentiated and proliferating.
+- AK and cSCC (published signatures), gene lists exactly as published: tumour-specific keratinocytes (Ji et al. 2020,
+  *Cell*: MMP10, PTHLH, LAMC2, SLITRK6); the cSCC invasion signature (Mitsui et al. 2014, top up-regulated genes in
+  invasive nests); genes higher in cSCC than AK and higher in AK than cSCC (Lambert et al. 2014, *Br J Cancer*); and
+  genes up in AK and cSCC vs normal skin (Nindl et al. 2006, *Mol Cancer*). Most were derived from datasets that are
+  also in the atlas, so the other datasets are the independent check. These are research signatures, not clinical tests.
+- Cell-type programs (Wei, Pokhrel et al. 2026, bioRxiv preprint): fuzzy c-means trajectory programs in dendritic cells,
+  macrophages, T cells, fibroblasts, endothelial cells and keratinocytes. They describe expression within one cell type,
+  so the single-cell "only" panels are the relevant check; the pooled bulk score mixes all cells.
 - Immune and stromal cells: T cells, CD8 and CD4 T cells, cytotoxic cells, exhausted CD8 T cells, NK and CD56dim NK
   cells, B cells, plasma cells, macrophages, monocytes / myeloid cells, dendritic, plasmacytoid dendritic and Langerhans
   cells, neutrophils, mast cells, fibroblasts, endothelial cells and melanocytes. The immune sets are the validated
