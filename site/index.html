@@ -343,14 +343,14 @@ python -m skintrials chat                                      # needs ANTHROPIC
 <section class="band ref" id="how"><div class="wrap">
   <h2>How it works</h2>
   <div class="flow">
-    <div><h3>1 · Collect</h3><p>ClinicalTrials.gov v2 (every page, incremental by last update), PubMed (topic search plus papers citing each NCT id), GEO series and every sample's metadata.</p></div>
+    <div><h3>1 · Collect</h3><p>ClinicalTrials.gov v2 (every page, incremental by last update), EU CTIS (trials not on ClinicalTrials.gov), WHO ICTRP exports, PubMed (topic search plus papers citing each NCT id), GEO series and every sample's metadata.</p></div>
     <div><h3>2 · Store</h3><p>One SQLite file. A record is re-processed only when its content changes, so daily runs take minutes.</p></div>
     <div><h3>3 · Label</h3><p>Trials get stage, intervention class and setting tags; intervention names are normalised into agents (brands and codes merged). GEO samples get a stage and patient id.</p></div>
     <div><h3>4 · Use</h3><p>This page, pairing scores, gene and signature plots by stage, CSV exports, and chat with Claude through an MCP server.</p></div>
   </div>
   <div class="two">
     <div><h3>Agents</h3><p>"Cemiplimab (REGN2810) 350 mg IV", "Libtayo" and "REGN2810" all count as cemiplimab; doses and formulations are stripped, combinations are split, and placebo, vehicle and sham arms are kept apart. Procedures, devices and light sources are counted separately. Synonyms live in <code>skintrials/agents.py</code>.</p></div>
-    <div><h3>Expression</h3><p>Microarrays come from the GEO series matrix with probes mapped to genes; values are log2-transformed only when they aren't already (the GEO2R rule). Bulk RNA-seq comes from NCBI's uniform re-processing (TPM). Gene lookups follow NCBI aliases. Single-cell, copy-number and methylation series are skipped with a reason.</p></div>
+    <div><h3>Expression</h3><p>Microarrays come from the GEO series matrix with probes mapped to genes; values are log2-transformed only when they aren't already (the GEO2R rule). Bulk RNA-seq comes from NCBI's uniform re-processing (TPM). Without NCBI counts, the authors' table is read; GeoMx tables are split into epidermis (PanCK+) and dermis (PanCK−). Single-cell series are pseudo-bulked (all cells of a sample summed, log2 CPM). Gene lookups follow NCBI aliases. Copy-number and methylation series are skipped with a reason.</p></div>
   </div>
 </div></section>
 
@@ -384,7 +384,7 @@ python -m skintrials chat                                      # needs ANTHROPIC
   <div class="two">
     <ul>
       <li><b>Pairing.</b> Per dataset, the stages each patient contributed; patients with two or more stages count as paired. A SuperSeries that contains another series is flagged so its samples aren't counted twice.</li>
-      <li><b>Statistics.</b> Per dataset: n, median and IQR per stage and a Kruskal–Wallis test. Same-patient comparisons: median paired difference, plus a Wilcoxon signed-rank p once at least 5 patients are paired. Exploratory; not corrected for multiple testing.</li>
+      <li><b>Statistics.</b> Per dataset: n, median and IQR per stage and a Kruskal–Wallis test. Same-patient comparisons: median paired difference, plus a Wilcoxon signed-rank p once at least 5 patients are paired (not corrected). Across datasets: Hedges' g per dataset pooled with a DerSimonian–Laird random-effects model (95% CI, I²), and Benjamini–Hochberg q-values across all genes, or all signatures, for each comparison. Samples are treated as independent in g.</li>
       <li><b>Stage labels.</b> Trial stages come from tags; GEO sample stages from submitters' metadata, mapped as: SP sun-protected; SD sun-exposed or perilesional; AK; SCCis Bowen's / in situ; cSCC invasive; ADV advanced or metastatic. Check a dataset's GEO page before analysing it.</li>
     </ul>
     <ul>
