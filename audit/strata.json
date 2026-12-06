@@ -10,17 +10,17 @@
   "off topic": 279
  },
  "samples": {
-  "unknown": 541,
-  "model_system": 1419,
-  "actinic_keratosis": 283,
-  "cscc_in_situ": 34,
-  "cscc_invasive": 881,
-  "normal_unspecified": 286,
-  "perilesional": 114,
-  "cscc_metastatic": 19,
-  "sun_protected": 319,
-  "other_condition": 567,
+  "unknown": 468,
+  "model_system": 1361,
+  "actinic_keratosis": 252,
+  "cscc_in_situ": 25,
+  "cscc_invasive": 599,
+  "normal_unspecified": 219,
+  "perilesional": 98,
+  "sun_protected": 228,
   "sun_exposed": 208,
+  "other_condition": 455,
+  "cscc_metastatic": 10,
   "keratoacanthoma": 10
  },
  "drawn": {
