@@ -602,8 +602,10 @@ def test_supplementary_sideways_table(monkeypatch, tmp_path):
     monkeypatch.setattr(expression, "_download", dl)
     samples = [{"gsm": f"GSM{i}", "title": a, "source": "Skin", "characteristics": {},
                 "state": "actinic_keratosis" if i < 2 else "sun_protected"} for i, a in enumerate(aois)]
-    p = expression.load_supplementary_panel("GSE2", samples)
-    assert sorted(p.samples) == ["GSM0", "GSM1", "GSM2", "GSM3"]
+    ps = expression.load_supplementary_panels("GSE2", samples)
+    assert [x.key for x in ps] == ["GSE2-epidermis", "GSE2-dermis"]      # PanCK+ and PanCK- kept apart
+    assert sorted(ps[0].samples) == ["GSM1", "GSM3"] and sorted(ps[1].samples) == ["GSM0", "GSM2"]
+    p = ps[0]
     # same table with the title split over several metadata columns (ScanLabel, ROILabel, SegmentLabel)
     meta = [("88", 1, "PanCK-"), ("88", 1, "PanCK+"), ("88", 3, "PanCK-"), ("88", 3, "PanCK+")]
     lines2 = ["ScanLabel,ROILabel,SegmentLabel,RawReads," + ",".join(genes)]
@@ -612,11 +614,12 @@ def test_supplementary_sideways_table(monkeypatch, tmp_path):
     table2 = "\n".join(lines2) + "\n"
     monkeypatch.setattr(expression, "_download", lambda url, params=None: annot.encode() if params else
                         (listing.encode() if url.endswith("/suppl/") else table2.encode()))
-    p2 = expression.load_supplementary_panel("GSE2", samples)
-    assert dict(zip(p2.samples, p2.row("KRT17")))["GSM3"] - dict(zip(p2.samples, p2.row("KRT17")))["GSM2"] == 3
+    p2 = expression.load_supplementary_panels("GSE2", samples)
+    assert len(p2) == 2 and dict(zip(p2[0].samples, p2[0].row("KRT17")))["GSM3"] == 5 + 3 + 2
     assert "RAWREADS" not in set(p.genes) and p.row("KRT17") is not None
     k = dict(zip(p.samples, p.row("KRT17")))
-    assert k["GSM1"] - k["GSM0"] == 3      # PanCK+ and PanCK- kept apart (5+1+2 vs 5+0)
+    assert k["GSM3"] - k["GSM1"] == 2      # epidermis panel: 5+3+2 vs 5+1+2
+    assert "PanCK+" in p.platform
 
 
 def test_supplementary_rows_labelled_from_table(monkeypatch, tmp_path):
@@ -683,3 +686,17 @@ def test_agent_cleanup():
     assert a.normalise("Microarray analysis", "OTHER")[1] == ["assessment / sampling (non-therapeutic)"]
     ag, _, _ = a.trial_agents([{"name": "PDT", "type": "PROCEDURE"}], "Daylight PDT with Ameluz for actinic keratosis")
     assert ag == ["aminolevulinic acid (ALA)"]
+
+
+def test_split_compartments_labelled_rows():
+    import numpy as np
+    P = expression.Panel("GSE9", "GSE9", "authors' table (rows labelled from the table)", "rnaseq", "log2",
+                         np.array(["A", "B"]), np.array([f"GSE9_row{i}" for i in range(4)]),
+                         np.arange(8, dtype=np.float32).reshape(2, 4),
+                         {f"GSE9_row{i}": ["actinic_keratosis" if i < 2 else "sun_protected", None] for i in range(4)})
+    comp = {f"GSE9_row{i}": expression._compartment(t) for i, t in
+            enumerate(["slide 1 | PanCK+", "slide 1 | PanCK-", "slide 2 | PanCK+", "slide 2 | PanCK−"])}
+    out = expression.split_compartments(P, comp)
+    assert [p.key for p in out] == ["GSE9-epidermis", "GSE9-dermis"]
+    assert set(out[0].labels) == {"GSE9_row0", "GSE9_row2"} and out[0].values.shape == (2, 2)
+    assert expression.split_compartments(P, {k: "dermis" for k in comp}) == [P]

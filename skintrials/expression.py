@@ -32,7 +32,7 @@ SINGLE_CELL = re.compile(r"single[- ]cell|scRNA|snRNA|10x genomics|chromium|drop
 DNA_MOLECULE = re.compile(r"genomic dna|\bdna\b", re.I)
 
 
-EXPR_VERSION = 7   # bump when loaders improve: datasets skipped by an older version are retried
+EXPR_VERSION = 8   # bump when loaders improve: datasets skipped by an older version are retried
 
 
 class Skip(Exception):
@@ -465,8 +465,41 @@ def _table_labels(gse: str, df, meta_cols) -> dict[int, str]:
     return out if len(set(out.values())) >= 2 else {}
 
 
+_EPI = re.compile(r"pan-?ck\s*(\+|pos)|epitheli|epiderm", re.I)
+_DERM = re.compile(r"pan-?ck\s*([-\u2212\u2013]|neg)|strom|\bdermis\b|\bdermal\b", re.I)
+
+
+def _compartment(text: str) -> str | None:
+    """GeoMx-style segment: PanCK+ (epithelium/epidermis) or PanCK- (stroma/dermis)."""
+    e, d = bool(_EPI.search(text)), bool(_DERM.search(text))
+    return "epidermis" if e and not d else "dermis" if d and not e else None
+
+
+def split_compartments(panel: Panel, comp: dict) -> list[Panel]:
+    """One panel per compartment when a spatial table mixes PanCK+ and PanCK- segments: averaging epidermis
+    with dermis would mostly measure how much epithelium each region has."""
+    kinds = {c for c in comp.values() if c}
+    if kinds != {"epidermis", "dermis"}:
+        return [panel]
+    out = []
+    for c, label in (("epidermis", "PanCK+ epithelium"), ("dermis", "PanCK- stroma")):
+        idx = [i for i, sid in enumerate(panel.samples) if comp.get(str(sid)) == c]
+        if len(idx) < 2:
+            continue
+        labels = {k: v for k, v in (panel.labels or {}).items() if comp.get(k) == c} or None
+        out.append(Panel(f"{panel.gse}-{c}", panel.gse, f"{panel.platform}, {label}", panel.kind, panel.scale,
+                         panel.genes, panel.samples[idx], panel.values[:, idx], labels))
+    return out or [panel]
+
+
 def load_supplementary_panel(gse: str, samples: list[dict]) -> Panel:
-    """Gene x sample table from the authors' supplementary files (counts -> log2 CPM; TPM/FPKM -> log2(x+1))."""
+    """First panel of load_supplementary_panels (kept for callers that expect one table)."""
+    return load_supplementary_panels(gse, samples)[0]
+
+
+def load_supplementary_panels(gse: str, samples: list[dict]) -> list[Panel]:
+    """Gene x sample table from the authors' supplementary files (counts -> log2 CPM; TPM/FPKM -> log2(x+1)).
+    Spatial tables with PanCK+ and PanCK- segments come back as two panels (epidermis, dermis)."""
     import pandas as pd
     want = [s for s in samples if s.get("state") not in ("model_system", "other_condition", "unknown")] or samples
     files = _suppl_files(gse)
@@ -474,6 +507,7 @@ def load_supplementary_panel(gse: str, samples: list[dict]) -> Panel:
         raise Skip("no usable supplementary table (only raw archives or single-cell files)")
     reasons = []
     for name in files[:4]:
+        sample_comp = {}
         try:
             df = _read_table(_download(f"{GEO_FTP}/series/{_stub(gse)}/{gse}/suppl/{name}"), name)
         except Exception as e:
@@ -488,6 +522,7 @@ def load_supplementary_panel(gse: str, samples: list[dict]) -> Panel:
             meta_cols = [c for c in df.columns if c not in gene_cols]
             if len(gene_cols) > 1000 and meta_cols:
                 rows_txt = [" ".join(str(df.iloc[i][c]) for c in meta_cols) for i in range(len(df))]
+                row_comp = {i: _compartment(t_) for i, t_ in enumerate(rows_txt)}
                 rmap = _match_rows(rows_txt, want)
                 if len(rmap) >= max(2, len(want) // 2):
                     idx = sorted(rmap)
@@ -499,6 +534,7 @@ def load_supplementary_panel(gse: str, samples: list[dict]) -> Panel:
                     txt = ["_gene"]
                     want = [dict(s_, _row=f"row{i}") for i, s_ in ((i, next(x for x in want if x["gsm"] == rmap[i]))
                                                                     for i in idx)]
+                    sample_comp = {rmap[i]: row_comp[i] for i in idx}
                 elif _table_labels(gse, df, meta_cols):
                     # rows can't be tied to GSM ids, but each row says its own region: label rows directly
                     lab = _table_labels(gse, df, meta_cols)
@@ -519,9 +555,10 @@ def load_supplementary_panel(gse: str, samples: list[dict]) -> Panel:
                             best[g] = i
                     genes = np.array(sorted(best))
                     ids = [f"{gse}_row{i}" for i in idx]
-                    return Panel(gse, gse, "authors' table (rows labelled from the table)", "rnaseq", scale, genes,
-                                 np.array(ids), vals[[best[g] for g in genes]].astype(np.float32),
-                                 {f"{gse}_row{i}": [lab[i], None] for i in idx})
+                    panel = Panel(gse, gse, "authors' table (rows labelled from the table)", "rnaseq", scale, genes,
+                                  np.array(ids), vals[[best[g] for g in genes]].astype(np.float32),
+                                  {f"{gse}_row{i}": [lab[i], None] for i in idx})
+                    return split_compartments(panel, {f"{gse}_row{i}": row_comp[i] for i in idx})
                 else:
                     cols = ", ".join(str(c) for c in meta_cols[:15])
                     first = " | ".join(f"{c}={df.iloc[0][c]}" for c in meta_cols[:15])[:400]
@@ -561,8 +598,9 @@ def load_supplementary_panel(gse: str, samples: list[dict]) -> Panel:
             if g not in best or means[i] > means[best[g]]:
                 best[g] = i
         genes = np.array(sorted(best))
-        return Panel(gse, gse, "authors' table", "rnaseq", scale, genes,
-                     np.array([colmap[str(c)] for c in cols]), vals[[best[g] for g in genes]].astype(np.float32))
+        panel = Panel(gse, gse, "authors' table", "rnaseq", scale, genes,
+                      np.array([colmap[str(c)] for c in cols]), vals[[best[g] for g in genes]].astype(np.float32))
+        return split_compartments(panel, sample_comp) if sample_comp else [panel]
     raise Skip("supplementary tables unusable: " + "; ".join(reasons[:3]))
 
 
@@ -570,12 +608,12 @@ def load_supplementary_panel(gse: str, samples: list[dict]) -> Panel:
 def _save(p: Panel):
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(CACHE_DIR / f"{p.key}.npz", genes=p.genes, samples=p.samples, values=p.values,
-                        meta=json.dumps({"key": p.key, "gse": p.gse, "platform": p.platform,
+                        meta=json.dumps({"key": p.key, "gse": p.gse, "platform": p.platform, "v": EXPR_VERSION,
                                          "kind": p.kind, "scale": p.scale, "labels": p.labels}))
 
 
 def _load_cached(gse: str) -> list[Panel] | None:
-    files = sorted(CACHE_DIR.glob(f"{gse}.npz")) + sorted(CACHE_DIR.glob(f"{gse}-GPL*.npz"))
+    files = sorted(CACHE_DIR.glob(f"{gse}.npz")) + sorted(CACHE_DIR.glob(f"{gse}-*.npz"))
     skip = CACHE_DIR / f"{gse}.skip"
     if skip.exists():
         ver, _, reason = skip.read_text().partition("\t")
@@ -588,6 +626,10 @@ def _load_cached(gse: str) -> list[Panel] | None:
     for f in files:
         z = np.load(f, allow_pickle=False)
         m = json.loads(str(z["meta"]))
+        if m["platform"].startswith("authors' table") and m.get("v", 0) < 8:
+            for g in files:     # authors' tables cached before compartments were split: read them again
+                g.unlink(missing_ok=True)
+            return None
         out.append(Panel(m["key"], m["gse"], m["platform"], m["kind"], m["scale"], z["genes"],
                          z["samples"], z["values"], m.get("labels")))
     return out
@@ -617,7 +659,7 @@ def panels_for(gse: str, data_type: str, fetch: bool = True, samples: list[dict]
                 if samples is None:
                     raise
                 try:
-                    panels = [load_supplementary_panel(gse, samples)]
+                    panels = load_supplementary_panels(gse, samples)
                 except (Skip, FileNotFoundError) as second:
                     raise Skip(f"{first}; {second}") from None
         else:
