@@ -19,4 +19,4 @@ jobs:
             expr_cache
           key: skintrials-check-${{ github.run_id }}
           restore-keys: skintrials-
-      - run: python scripts/check_panel.py ${{ inputs.gse }} ${{ inputs.genes }}
+      - run: PYTHONPATH=. python scripts/check_panel.py ${{ inputs.gse }} ${{ inputs.genes }}
