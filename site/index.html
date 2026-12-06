@@ -722,7 +722,11 @@ function forest(svg,m,isSet){
 const trialRows=rows=>[["registry","trial_id","title","status","phase","study_type","start_year","first_posted","last_update","sponsor","sponsor_class","enrolment","stages","agents","combinations_in_one_arm","placebo_controlled","other_interventions","intervention_types","immunosuppressed","countries","has_results","linked_papers","on_topic","url"],
   ...rows.map(t=>[REG[t.src||"ctgov"],t.id,t.t,t.s,t.ph,t.ty,t.y,t.fp||"",t.lu||"",t.sp,t.sc,t.n??"",t.st.join("; "),(t.ag||[]).join("; "),(t.cb||[]).map(c=>c.join(" + ")).join("; "),t.pl?"yes":"no",(t.oi||[]).join("; "),(t.it||[]).join("; "),t.imm?"yes":"no",(t.c||[]).join("; "),t.res?"yes":"no",t.np,t.rel===false?"no":"yes",tURL(t)])];
 function csvCell(v){v=v==null?"":String(v);return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v}
-function downloadCSV(name,rows){const blob=new Blob([rows.map(r=>r.map(csvCell).join(",")).join("\n")+"\n"],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+// inside the Claude artifact viewer files go through its downloads capability; elsewhere (GitHub Pages) a normal link
+let DL=null;if(window.claude&&typeof window.claude.use==="function")window.claude.use("downloads").then(x=>{DL=x}).catch(()=>{});
+function downloadCSV(name,rows){const text=rows.map(r=>r.map(csvCell).join(",")).join("\n")+"\n";
+  if(DL){DL.save({filename:name,data:text}).catch(()=>{});return}
+  const blob=new Blob([text],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function kde(v,lo,hi,n=48){const sd=Math.sqrt(v.reduce((a,b)=>a+(b-v.reduce((x,y)=>x+y,0)/v.length)**2,0)/Math.max(1,v.length-1))||(hi-lo)/10||1;const bw=Math.max(1.06*sd*Math.pow(v.length,-.2),(hi-lo)/40);
   const pts=[];for(let i=0;i<n;i++){const x=lo+(hi-lo)*i/(n-1);let d=0;v.forEach(u=>d+=Math.exp(-.5*((x-u)/bw)**2));pts.push([x,d/(v.length*bw)])}return pts}
 function violin(svg,p){
