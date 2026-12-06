@@ -41,7 +41,7 @@ button,select,input{font:inherit;color:inherit}
 </style>
 <div class="bar">
   <a class="brand" href="#top"><img src="assets/mark.png" alt="" width="40" height="40">skintrials</a>
-  <nav><a href="#landscape">Trial landscape</a><a href="#explore">Explore</a><a href="#genes-anchor">Genes</a><a href="#start">Quick start</a><a href="#how">How it works</a><a href="#chat">Chat</a><a href="#methods">Methods</a><a href="https://github.com/githubrudramani/skintrials">GitHub</a></nav>
+  <nav><a href="#landscape">Trial landscape</a><a href="#explore">Explore</a><a href="#start">Quick start</a><a href="#how">How it works</a><a href="#chat">Chat</a><a href="#methods">Methods</a><a href="https://github.com/githubrudramani/skintrials">GitHub</a></nav>
 </div>
 
 <style>
@@ -143,7 +143,8 @@ h1{font-size:clamp(34px,4.4vw,52px)}
   <div class="kpis" id="lkpi"></div>
   <div class="grid">
     <div class="card"><h3>Most-tested agents</h3><p class="sub" id="agsub">Trials per agent, split by phase. Placebo and vehicle arms are left out.</p>
-      <div class="legend" id="phleg"></div><div class="rows" id="agrows"></div></div>
+      <div class="legend" id="phleg"></div><div class="rows" id="agrows"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="tog" id="agmore" hidden>Show 25 more</button><button class="tog" id="agless" hidden>Back to top 25</button></div></div>
     <div style="display:grid;gap:16px;align-content:start">
       <div class="card"><h3>Trials started per year</h3><p class="sub">Still active vs ended, by start date</p><div class="legend" id="yrleg"></div><div class="fig2"><svg id="years" role="img" aria-label="Trials started per year"></svg></div></div>
       <div class="card"><h3>Phase</h3><p class="sub">Phase 1/2 counts with 2, 2/3 with 3</p><div class="rows" id="phrows"></div></div>
@@ -229,8 +230,9 @@ td small{display:block;color:var(--ink2);margin-top:2px}
 
   <div id="p-gene" role="tabpanel" hidden>
     <span id="genes-anchor"></span>
-    <div class="ctl"><label for="ggroup" style="font-weight:600">Gene group</label><select id="ggroup"></select></div>
+    <div class="ctl"><label for="ggroup" style="font-weight:600">Gene group or gene</label><select id="ggroup" style="min-width:min(100%,360px)"></select></div>
     <div id="gnote" class="gnote"></div>
+    <div id="groupview">
     <h3 class="gh">Signature scores</h3>
     <p class="meta" style="margin-top:0">One plot per signature, all datasets pooled after z-scoring within each. A sample's score is the mean z-score of the signature's genes. Open a signature to see each dataset.</p>
     <div id="gsets" class="gsets"></div>
@@ -239,6 +241,7 @@ td small{display:block;color:var(--ink2);margin-top:2px}
     <h3 class="gh">Genes</h3>
     <div class="scroll"><table class="stack gtab"><thead><tr><th>Gene</th><th>Name</th><th>What it does</th><th>In</th><th></th></tr></thead><tbody id="gbody"></tbody></table></div>
     <p class="meta">Names and descriptions from NCBI Gene (first sentence of the RefSeq summary). Genes and signatures come from <code>gene_sets.csv</code> in the repository; edit it to change them.</p>
+    </div>
     <div id="gdetail"></div>
   </div>
 </div></section>
@@ -399,7 +402,7 @@ const fmt=n=>Number(n||0).toLocaleString();
 const chip=s=>`<span class="chip t${TIER[s]}">${esc(s)}</span>`;
 const nice=s=>esc(String(s||"").replace(/_/g," ").toLowerCase());
 const cap=s=>{s=String(s||"");return s.charAt(0).toUpperCase()+s.slice(1)};
-let D=null,stageFilter="",statusF="all",agentF="",shown=50,req=new Set(),aShown=30,aSort={k:"n",d:-1};
+let D=null,stageFilter="",statusF="all",agentF="",shown=50,req=new Set(),aShown=30,aSort={k:"n",d:-1},agShown=25;
 const tip=$("tip");
 const showTip=(e,html)=>{tip.innerHTML=html;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+14,innerWidth-290)+"px";tip.style.top=(e.clientY+14)+"px"};
 const hideTip=()=>tip.style.opacity=0;
@@ -430,12 +433,12 @@ document.querySelectorAll("#qtabs button").forEach(b=>b.onclick=()=>setQ(b.datas
 document.querySelectorAll(".copy").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent.replace(/\s+#.*$/gm,""));b.textContent="Copied"}catch(e){b.textContent="Select and copy"}setTimeout(()=>b.textContent="Copy",1500)});
 
 const tabs=document.querySelectorAll("#etabs button");
-const showTab=p=>{tabs.forEach(b=>{const on=b.dataset.p===p;b.setAttribute("aria-selected",on);$("p-"+b.dataset.p).hidden=!on});if(p==="gene")drawGroup()};
+const showTab=p=>{tabs.forEach(b=>{const on=b.dataset.p===p;b.setAttribute("aria-selected",on);$("p-"+b.dataset.p).hidden=!on});if(p==="gene")drawSelection()};
 tabs.forEach(b=>b.onclick=()=>showTab(b.dataset.p));
 
 /* ---------- ribbon: skin section ---------- */
 const ribbon=$("ribbon");
-function setStage(k){stageFilter=k;$("tstage").value=k;req=new Set(k?[k]:[]);syncReq();shown=50;aShown=30;renderAll();}
+function setStage(k){stageFilter=k;$("tstage").value=k;req=new Set(k?[k]:[]);syncReq();shown=50;aShown=30;agShown=25;renderAll();}
 function drawRibbon(){
   if(!D)return;const W=ribbon.clientWidth,H=ribbon.clientHeight,n=STAGES.length,pad=4,cw=(W-pad*2)/n,narrow=W<620;
   const cardH=narrow?88:100,surf=cardH+26,maxTh=Math.max(40,H-surf-40);
@@ -503,6 +506,8 @@ function renderCombos(T){
     top.map(a=>`<span class="r" title="${esc(cap(a))}">${esc(cap(a))}</span>`+top.map(b=>{if(a===b)return `<span class="c d" aria-hidden="true"></span>`;const v=get(a,b);return `<span class="c" title="${esc(cap(a))} + ${esc(cap(b))}: ${v} trials" style="background:${shade(v)};color:${v/mx>.55?"var(--bg)":"var(--ink)"}">${v||""}</span>`}).join("")).join("");
   return nT;
 }
+$("agmore").onclick=()=>{agShown+=25;renderLandscape()};
+$("agless").onclick=()=>{agShown=25;renderLandscape();$("agrows").scrollIntoView({block:"nearest"})};
 function goAgent(a){agentF=a;shown=50;renderTrials();showTab("trials");$("explore").scrollIntoView({behavior:"smooth"})}
 function renderLandscape(){
   const T=lTrials(),AG=agentStats(T).sort((a,b)=>b.n-a.n);
@@ -510,11 +515,13 @@ function renderLandscape(){
   const nComb=renderCombos(T);
   $("lkpi").innerHTML=[["trials",T.length],["active now",T.filter(t=>ACTIVE.has(t.s)).length],["with posted results",T.filter(t=>t.res).length],["phase 3 or 4",T.filter(t=>[2,3].includes(phb(t.ph))).length],["distinct agents",AG.length],["test a combination",nComb],["median enrolment",med]].map(([l,v])=>`<div><b>${fmt(v)}</b><span>${l}</span></div>`).join("");
   $("phleg").innerHTML=PHB.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("");
-  const top=AG.slice(0,22),mx=top[0]?.n||1;
+  const top=AG.slice(0,agShown),mx=top[0]?.n||1;
+  $("agmore").hidden=AG.length<=agShown;$("agless").hidden=agShown<=25;
+  $("agmore").textContent=`Show ${Math.min(25,AG.length-agShown)} more`;
   $("agrows").innerHTML=top.map(o=>`<div class="row click" data-k="${esc(o.a)}"><span class="nm">${esc(cap(o.a))}</span><span class="tr">${o.ph.map((v,i)=>v?`<i style="width:${v/mx*100}%;background:${PHB[i][1]}"></i>`:"").join("")}</span><span class="v">${o.n}</span></div>`).join("")||`<p class="meta">No agents for these filters.</p>`;
   $("agrows").querySelectorAll(".row").forEach(r=>{const o=AG.find(x=>x.a===r.dataset.k);r.onclick=()=>goAgent(o.a);
     r.onpointermove=e=>showTip(e,`<b>${esc(cap(o.a))}</b><br>${o.n} trials · ${o.act} active · ${o.res} with results<br>${PHB.map((p,i)=>o.ph[i]?`${p[0]}: ${o.ph[i]}`:"").filter(Boolean).join(" · ")}<br>${o.y0<9999?`${o.y0}–${o.y1}`:""}`);r.onpointerleave=hideTip});
-  $("agsub").textContent=`Top ${top.length} of ${AG.length} agents in ${fmt(T.length)} trials, split by phase. Placebo and vehicle arms are left out. Click a bar to list its trials.`;
+  $("agsub").textContent=`${top.length<AG.length?"Top "+top.length:"All "+top.length} of ${AG.length} agents in ${fmt(T.length)} trials, split by phase. Placebo and vehicle arms are left out. Click a bar to list its trials.`;
   barRows($("phrows"),PHB.map((p,i)=>[p[0],T.filter(t=>phb(t.ph)===i).length]),{color:"var(--t1)",top:5});
   $("phrows").querySelectorAll(".row").forEach((r,i)=>r.querySelector(".tr i").style.background=PHB[i][1]);
   barRows($("icrows"),count(T,t=>t.ic.filter(x=>x!=="none_observational")),{label:x=>cap(String(x).replace(/_/g," ").replace("pd1 pdl1","PD-1 / PD-L1").replace("egfr","EGFR")),top:9});
@@ -554,7 +561,7 @@ function renderAgentTable(AG){
 $("amore").onclick=()=>{aShown+=30;renderAgentTable(agentStats(lTrials()))};
 $("aq").addEventListener("input",()=>{aShown=30;renderAgentTable(agentStats(lTrials()))});
 document.querySelectorAll("#atab th[data-k]").forEach(th=>th.onclick=()=>{const k=th.dataset.k;aSort={k,d:aSort.k===k?-aSort.d:(k==="a"?1:-1)};renderAgentTable(agentStats(lTrials()))});
-document.querySelectorAll("#lfilt [data-s]").forEach(b=>b.onclick=()=>{statusF=b.dataset.s;document.querySelectorAll("#lfilt [data-s]").forEach(x=>x.setAttribute("aria-pressed",x===b));aShown=30;renderLandscape()});
+document.querySelectorAll("#lfilt [data-s]").forEach(b=>b.onclick=()=>{statusF=b.dataset.s;document.querySelectorAll("#lfilt [data-s]").forEach(x=>x.setAttribute("aria-pressed",x===b));aShown=30;agShown=25;renderLandscape()});
 function buildStageToggles(){$("lstage").innerHTML=[["","All"],...STAGES.map(s=>[s,s])].map(([k,l])=>`<button class="tog" data-st="${k}" aria-pressed="${stageFilter===k}" title="${esc(NAME[k]||"All stages")}">${l}</button>`).join(" ");
   $("lstage").querySelectorAll("button").forEach(b=>b.onclick=()=>setStage(b.dataset.st))}
 
@@ -594,14 +601,24 @@ const qnt=(s,f)=>{const pos=(s.length-1)*f,lo=Math.floor(pos),hi=Math.ceil(pos);
 const ginfo=g=>(D.gene_info||{})[g]||{};
 function buildGroups(d){
   GROUPS=(d.groups&&d.groups.length?d.groups:[{name:"Genes",note:"",items:d.genes.map(g=>({t:"gene",id:g,label:g,ok:true}))}]).map(g=>({...g,sets:g.items.filter(i=>i.t==="set"),genes:g.items.filter(i=>i.t==="gene")}));
-  $("ggroup").innerHTML=GROUPS.map((g,i)=>`<option value="${i}">${esc(g.name)} · ${g.sets.length} signature${g.sets.length===1?"":"s"}, ${g.genes.length} genes</option>`).join("");
+  const allg=new Map();GROUPS.forEach(g=>g.genes.forEach(it=>{if(!allg.has(it.id)||it.ok)allg.set(it.id,it.ok)}));
+  const genesAZ=[...allg].sort((a,b)=>a[0].localeCompare(b[0]));
+  $("ggroup").innerHTML=`<optgroup label="Gene groups">`+GROUPS.map((g,i)=>`<option value="g:${i}">${esc(g.name)} · ${g.sets.length} signature${g.sets.length===1?"":"s"}, ${g.genes.length} genes</option>`).join("")+`</optgroup>`+
+    `<optgroup label="All genes (A–Z), ${genesAZ.length}">`+genesAZ.map(([id,ok])=>{const n=ginfo(id).name;return `<option value="x:${esc(id)}"${ok?"":" disabled"}>${esc(id)}${n?" · "+esc(cap(n)):""}${ok?"":" (not measured)"}</option>`}).join("")+`</optgroup>`;
 }
-$("ggroup").addEventListener("input",()=>{$("gdetail").innerHTML="";drawGroup()});
+const groupsOf=id=>GROUPS.filter(g=>g.genes.some(it=>it.id===id)).map(g=>g.name);
+function drawSelection(){
+  const v=$("ggroup").value||"g:0";$("gdetail").innerHTML="";
+  if(v.startsWith("x:")){const id=v.slice(2);$("groupview").hidden=true;
+    $("gnote").innerHTML=`In ${esc(groupsOf(id).join(" · "))}`;showDetail({t:"gene",id},true);return}
+  $("groupview").hidden=false;drawGroup();
+}
+$("ggroup").addEventListener("input",drawSelection);
 function pooledPanel(G){const recs=[];G.panels.forEach(p=>{const v=p.recs.map(r=>r[1]),m=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/Math.max(1,v.length-1))||1;
   p.recs.forEach(r=>recs.push([r[0],(r[1]-m)/sd,r[2]?p.key+":"+r[2]:null,r[3]]))});return {key:"All datasets",pooled:true,platform:`${G.panels.length} datasets`,scale:"z-score within dataset",recs,paired:[]}}
 function observe(svg,p){const o=new ResizeObserver(()=>violin(svg,p));o.observe(svg);gros.push(o)}
 async function drawGroup(){
-  const g=GROUPS[+$("ggroup").value||0];if(!g){$("gsets").innerHTML=`<p class="meta">No gene groups have been exported yet.</p>`;return}
+  const g=GROUPS[+String($("ggroup").value||"g:0").replace("g:","")||0];if(!g){$("gsets").innerHTML=`<p class="meta">No gene groups have been exported yet.</p>`;return}
   gros.forEach(o=>o.disconnect());gros.length=0;
   $("gnote").innerHTML=g.note?`<span class="warn">${esc(g.note)}</span>`:"";
   // 1) one pooled plot per signature
@@ -619,12 +636,12 @@ async function drawGroup(){
     return `<tr><td data-l="Gene"><b>${inf.id?`<a href="https://www.ncbi.nlm.nih.gov/gene/${esc(inf.id)}">${esc(it.id)}</a>`:esc(it.id)}</b></td><td data-l="Name">${esc(cap(inf.name||""))}</td><td data-l="What it does">${esc(inf.desc||"")}</td><td data-l="In">${sets.length?`<small style="margin:0">${esc(sets.join(" · "))}</small>`:`<small style="margin:0">gene list</small>`}</td><td><button class="btn" data-g="${esc(it.id)}"${it.ok?"":" disabled title='Not measured in any dataset'"}>${it.ok?"Plot":"Not measured"}</button></td></tr>`}).join("");
   $("gbody").querySelectorAll(".btn:not([disabled])").forEach(b=>b.onclick=()=>showDetail({t:"gene",id:b.dataset.g}));
 }
-async function showDetail(sel){
+async function showDetail(sel,standalone=false){
   const box=$("gdetail");let id,title,sub="";
   if(sel.t==="set"){id=sel.item.id;title=`${sel.item.label} · signature score`;sub=`${sel.item.n} genes: ${(sel.item.genes||[]).join(", ")}`}
   else{id=sel.id;const inf=ginfo(id);title=`${id}${inf.name?" · "+cap(inf.name):""}`;sub=inf.desc||""}
-  box.innerHTML=`<div class="detail"><div class="dh"><div><h3>${esc(title)}</h3>${sub?`<p class="meta" style="max-width:90ch">${esc(sub)}</p>`:""}</div><button class="btn" id="gclose">Close</button></div><div id="gdp"><p class="meta">Loading…</p></div></div>`;
-  $("gclose").onclick=()=>{box.innerHTML=""};box.scrollIntoView({behavior:"smooth",block:"start"});
+  box.innerHTML=`<div class="detail"><div class="dh"><div><h3>${esc(title)}</h3>${sub?`<p class="meta" style="max-width:90ch">${esc(sub)}</p>`:""}</div>${standalone?"":`<button class="btn" id="gclose">Close</button>`}</div><div id="gdp"><p class="meta">Loading…</p></div></div>`;
+  if(!standalone){$("gclose").onclick=()=>{box.innerHTML=""};box.scrollIntoView({behavior:"smooth",block:"start"})}
   let G;try{G=await loadJSON(id)}catch(e){$("gdp").innerHTML=`<p class="meta">Couldn't load ${esc(id)}.</p>`;return}
   const panels=(G.panels.length>=2?[pooledPanel(G)]:[]).concat(G.panels),base=gros.length;
   $("gdp").innerHTML=`<div class="grid2">`+panels.map((p,i)=>`<article class="gp${p.pooled?" pooled":""}"><header><h3>${p.pooled?"All datasets":`<a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${esc(String(p.key).split("-")[0])}">${esc(p.key)}</a>`}</h3><span class="tag">${esc(p.platform)}</span>${p.used?`<span class="tag" title="${esc(p.used.join(", "))}">${esc(p.used.length)} genes in score</span>`:""}${p.kw!=null?`<span class="tag${p.kw<0.05?" sig":""}">Kruskal–Wallis ${fmtP(p.kw)}</span>`:""}${p.pp?`<span class="tag">${esc(p.pp)} paired patients</span>`:""}</header><div class="fig3"><svg id="gd${i}" role="img" aria-label="${esc(title)} in ${esc(p.key)}"></svg></div>${p.paired&&p.paired.length?`<div class="cmp">${p.paired.map(x=>`<span class="${x.wilcoxon_p!=null&&x.wilcoxon_p<0.05?"s":""}">${esc(x.comparison)}: ${x.median_difference>0?"+":""}${esc(x.median_difference)} (n=${esc(x.n_patients)}${x.wilcoxon_p!=null?", "+fmtP(x.wilcoxon_p):""})</span>`).join("")}</div>`:""}</article>`).join("")+`</div>`+
@@ -638,7 +655,7 @@ function violin(svg,p){
   const states=ORDER.filter(s=>p.recs.some(r=>r[0]===s)),vals=p.recs.map(r=>r[1]);
   let lo=Math.min(...vals),hi=Math.max(...vals);const pd=(hi-lo)*.1||.5;lo-=pd;hi+=pd;
   const xw=(W-m.l-m.r)/states.length,X=i=>m.l+xw*(i+.5),Y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo));
-  let s="";const nt=5;for(let k=0;k<=nt;k++){const v=lo+(hi-lo)*k/nt,y=Y(v);s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${m.l-8}" y="${y+4}" text-anchor="end">${v.toFixed(1)}</text>`}
+  let s="";const nt=5,dp=(hi-lo)<0.5?3:(hi-lo)<3?2:1;for(let k=0;k<=nt;k++){const v=lo+(hi-lo)*k/nt,y=Y(v);s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${m.l-8}" y="${y+4}" text-anchor="end">${v.toFixed(dp)}</text>`}
   s+=`<text transform="translate(12 ${(H-m.b)/2+m.t}) rotate(-90)" text-anchor="middle">${esc(p.scale)}</text>`;
   const dense=p.recs.length>120,R0=dense?2.6:4.2,LO=dense?.12:.28;
   const med=[];let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;const pos=[];
