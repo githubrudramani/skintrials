@@ -323,6 +323,9 @@ Immune and stromal cells,CD8 T cells,signature,CD8B,CD8B,
 Immune and stromal cells,CD4 T cells,signature,CD4,CD4,Provisional: Danaher et al. found no CD4 markers specific enough; CD4 is also on macrophages and IL7R on other lymphocytes
 Immune and stromal cells,CD4 T cells,signature,CD40LG,CD40LG,
 Immune and stromal cells,CD4 T cells,signature,IL7R,IL7R,
+Immune and stromal cells,Regulatory T cells (Tregs),signature,FOXP3,FOXP3,Provisional: FOXP3 is the defining Treg marker (Danaher et al. 2017); IL2RA and CTLA4 are high in Tregs but also on activated T cells
+Immune and stromal cells,Regulatory T cells (Tregs),signature,IL2RA,IL2RA,
+Immune and stromal cells,Regulatory T cells (Tregs),signature,CTLA4,CTLA4,
 Immune and stromal cells,Cytotoxic cells (CD8 T and NK),signature,PRF1,PRF1,"Danaher et al. 2017 (J Immunother Cancer 5:18), markers validated by co-expression in TCGA"
 Immune and stromal cells,Cytotoxic cells (CD8 T and NK),signature,GZMA,GZMA,
 Immune and stromal cells,Cytotoxic cells (CD8 T and NK),signature,GZMB,GZMB,
@@ -337,6 +340,10 @@ Immune and stromal cells,Exhausted CD8 T cells,signature,LAG3,LAG3,"Danaher et a
 Immune and stromal cells,Exhausted CD8 T cells,signature,CD244,CD244,
 Immune and stromal cells,Exhausted CD8 T cells,signature,EOMES,EOMES,
 Immune and stromal cells,Exhausted CD8 T cells,signature,PTGER4,PTGER4,
+Immune and stromal cells,Exhausted CD8 T cells,signature,PDCD1,PDCD1,"PDCD1, HAVCR2, TIGIT and TOX: canonical exhaustion markers added to the validated Danaher set"
+Immune and stromal cells,Exhausted CD8 T cells,signature,HAVCR2,HAVCR2,
+Immune and stromal cells,Exhausted CD8 T cells,signature,TIGIT,TIGIT,
+Immune and stromal cells,Exhausted CD8 T cells,signature,TOX,TOX,
 Immune and stromal cells,NK cells,signature,XCL1,XCL1,"Danaher et al. 2017 (J Immunother Cancer 5:18), markers validated by co-expression in TCGA"
 Immune and stromal cells,NK cells,signature,XCL2,XCL2,
 Immune and stromal cells,NK cells,signature,NCR1,NCR1,
@@ -388,14 +395,24 @@ Immune and stromal cells,Fibroblasts,signature,COL1A2,COL1A2,
 Immune and stromal cells,Fibroblasts,signature,DCN,DCN,
 Immune and stromal cells,Fibroblasts,signature,LUM,LUM,
 Immune and stromal cells,Fibroblasts,signature,PDGFRA,PDGFRA,
+Immune and stromal cells,Mural cells / myofibroblast-like CAFs,signature,ACTA2,ACTA2,"Provisional: pericyte / smooth-muscle markers (RGS5, ACTA2) that also mark myofibroblast-like RGS5+ CAFs in skin cancer; bulk data cannot separate the two"
+Immune and stromal cells,Mural cells / myofibroblast-like CAFs,signature,RGS5,RGS5,
+Immune and stromal cells,Mural cells / myofibroblast-like CAFs,signature,PDGFRB,PDGFRB,
 Immune and stromal cells,Endothelial cells,signature,PECAM1,PECAM1,"Provisional: well-known markers, not from a validated panel"
 Immune and stromal cells,Endothelial cells,signature,VWF,VWF,
 Immune and stromal cells,Endothelial cells,signature,CDH5,CDH5,
 Immune and stromal cells,Endothelial cells,signature,CLDN5,CLDN5,
+Immune and stromal cells,Lymphatic endothelial cells,signature,LYVE1,LYVE1,Provisional: lymphatic endothelium; PDPN is left out because invasive cSCC cells express it
+Immune and stromal cells,Lymphatic endothelial cells,signature,PROX1,PROX1,
+Immune and stromal cells,Lymphatic endothelial cells,signature,FLT4,FLT4,
 Immune and stromal cells,Melanocytes,signature,PMEL,PMEL,"Provisional: well-known markers, not from a validated panel"
 Immune and stromal cells,Melanocytes,signature,MLANA,MLANA,
 Immune and stromal cells,Melanocytes,signature,TYR,TYR,
 Immune and stromal cells,Melanocytes,signature,DCT,DCT,
+Immune and stromal cells,Keratinocytes,signature,KRT5,KRT5,"Provisional: basal (KRT5, KRT14) and suprabasal (KRT1, KRT10) keratins; EPCAM is left out because normal skin, AK and most cSCC are EpCAM-negative"
+Immune and stromal cells,Keratinocytes,signature,KRT14,KRT14,
+Immune and stromal cells,Keratinocytes,signature,KRT1,KRT1,
+Immune and stromal cells,Keratinocytes,signature,KRT10,KRT10,
 Immune and stromal cells,Key cell-type markers,genes,PTPRC,PTPRC,"PTPRC = CD45, all immune cells"
 Immune and stromal cells,Key cell-type markers,genes,CD3E,CD3E,
 Immune and stromal cells,Key cell-type markers,genes,CD4,CD4,
@@ -460,18 +477,13 @@ AK and cSCC (published signatures),AK and cSCC vs normal skin,signature,GRN,GRN,
 AK and cSCC (published signatures),AK and cSCC vs normal skin,signature,TNC,TNC,
 AK and cSCC (published signatures),AK and cSCC vs normal skin,signature,MMP1,MMP1,
 AK and cSCC (published signatures),AK and cSCC vs normal skin,signature,CDH1,CDH1,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",,note,,,"Gene programs from fuzzy c-means trajectories in single-cell data (matched SP, SD and AK biopsies plus cSCC); preprint, not yet peer reviewed. Each program describes expression within one cell type, so the meaningful check here is the single-cell datasets split by cell type ('only' panels in a signature's per-dataset view: myeloid for dendritic cells and macrophages, T/NK for T cells, fibroblasts, endothelial, keratinocytes). The pooled score mixes all cells of a bulk sample. Keratinocyte program 2 is shown with the genes received so far."
+"Cell-type programs (Wei, Pokhrel et al. 2026)",,note,,,"Gene programs from fuzzy c-means trajectories in single-cell data (matched SP, SD and AK biopsies plus cSCC); preprint, not yet peer reviewed. Only the 6 of 14 programs whose direction was reproduced within the matching cell type of independent single-cell datasets (GSE193304, GSE200334) are shown. Each program describes expression within one cell type: use the single-cell 'only' panels in a signature's per-dataset view."
 "Cell-type programs (Wei, Pokhrel et al. 2026)","Dendritic cells 1: low SP/SD, rising AK to cSCC",signature,CD274,CD274,"Wei R, Pokhrel R, et al. 2026, bioRxiv 10.64898/2026.06.01.729458 (preprint), Table 2 fuzzy c-means programs"
 "Cell-type programs (Wei, Pokhrel et al. 2026)","Dendritic cells 1: low SP/SD, rising AK to cSCC",signature,IRF1,IRF1,
 "Cell-type programs (Wei, Pokhrel et al. 2026)","Dendritic cells 1: low SP/SD, rising AK to cSCC",signature,ISG15,ISG15,
 "Cell-type programs (Wei, Pokhrel et al. 2026)","Dendritic cells 1: low SP/SD, rising AK to cSCC",signature,CXCL9,CXCL9,
 "Cell-type programs (Wei, Pokhrel et al. 2026)","Dendritic cells 1: low SP/SD, rising AK to cSCC",signature,IDO1,IDO1,
 "Cell-type programs (Wei, Pokhrel et al. 2026)","Dendritic cells 1: low SP/SD, rising AK to cSCC",signature,HAVCR2,HAVCR2,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Dendritic cells 2: rising to cSCC,signature,LY96,LY96,"Wei R, Pokhrel R, et al. 2026, bioRxiv 10.64898/2026.06.01.729458 (preprint), Table 2 fuzzy c-means programs"
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Dendritic cells 2: rising to cSCC,signature,LAMP3,LAMP3,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Dendritic cells 2: rising to cSCC,signature,CLEC9A,CLEC9A,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Dendritic cells 2: rising to cSCC,signature,CCL19,CCL19,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Dendritic cells 2: rising to cSCC,signature,HAVCR2,HAVCR2,
 "Cell-type programs (Wei, Pokhrel et al. 2026)",Dendritic cells 3: falling to cSCC,signature,IL1B,IL1B,"Wei R, Pokhrel R, et al. 2026, bioRxiv 10.64898/2026.06.01.729458 (preprint), Table 2 fuzzy c-means programs"
 "Cell-type programs (Wei, Pokhrel et al. 2026)",Dendritic cells 3: falling to cSCC,signature,TNF,TNF,
 "Cell-type programs (Wei, Pokhrel et al. 2026)",Dendritic cells 3: falling to cSCC,signature,CLEC10A,CLEC10A,
@@ -483,38 +495,11 @@ AK and cSCC (published signatures),AK and cSCC vs normal skin,signature,CDH1,CDH
 "Cell-type programs (Wei, Pokhrel et al. 2026)",T cells 1: falling to cSCC,signature,TRAF6,TRAF6,"Wei R, Pokhrel R, et al. 2026, bioRxiv 10.64898/2026.06.01.729458 (preprint), Table 2 fuzzy c-means programs"
 "Cell-type programs (Wei, Pokhrel et al. 2026)",T cells 1: falling to cSCC,signature,TNF,TNF,
 "Cell-type programs (Wei, Pokhrel et al. 2026)",T cells 1: falling to cSCC,signature,CD40LG,CD40LG,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",T cells 2: late rise in cSCC,signature,PDCD1,PDCD1,"Wei R, Pokhrel R, et al. 2026, bioRxiv 10.64898/2026.06.01.729458 (preprint), Table 2 fuzzy c-means programs"
-"Cell-type programs (Wei, Pokhrel et al. 2026)",T cells 2: late rise in cSCC,signature,CCL5,CCL5,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",T cells 2: late rise in cSCC,signature,GNLY,GNLY,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",T cells 2: late rise in cSCC,signature,GZMB,GZMB,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",T cells 3: gradual rise SP to cSCC,signature,FOXP3,FOXP3,"Wei R, Pokhrel R, et al. 2026, bioRxiv 10.64898/2026.06.01.729458 (preprint), Table 2 fuzzy c-means programs"
-"Cell-type programs (Wei, Pokhrel et al. 2026)",T cells 3: gradual rise SP to cSCC,signature,CTLA4,CTLA4,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",T cells 3: gradual rise SP to cSCC,signature,TIGIT,TIGIT,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",T cells 3: gradual rise SP to cSCC,signature,ENTPD1,ENTPD1,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",T cells 3: gradual rise SP to cSCC,signature,CXCL13,CXCL13,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Fibroblasts 1: rising SP to cSCC,signature,HMGB1,HMGB1,"Wei R, Pokhrel R, et al. 2026, bioRxiv 10.64898/2026.06.01.729458 (preprint), Table 2 fuzzy c-means programs"
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Fibroblasts 1: rising SP to cSCC,signature,IL6,IL6,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Fibroblasts 1: rising SP to cSCC,signature,STAT1,STAT1,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Fibroblasts 1: rising SP to cSCC,signature,CXCL9,CXCL9,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Fibroblasts 1: rising SP to cSCC,signature,CXCL10,CXCL10,
 "Cell-type programs (Wei, Pokhrel et al. 2026)",Fibroblasts 2: late rise in cSCC,signature,LY96,LY96,"Wei R, Pokhrel R, et al. 2026, bioRxiv 10.64898/2026.06.01.729458 (preprint), Table 2 fuzzy c-means programs"
 "Cell-type programs (Wei, Pokhrel et al. 2026)",Fibroblasts 2: late rise in cSCC,signature,IDO1,IDO1,
 "Cell-type programs (Wei, Pokhrel et al. 2026)",Fibroblasts 2: late rise in cSCC,signature,MX1,MX1,
 "Cell-type programs (Wei, Pokhrel et al. 2026)",Fibroblasts 2: late rise in cSCC,signature,TAP1,TAP1,
 "Cell-type programs (Wei, Pokhrel et al. 2026)",Fibroblasts 2: late rise in cSCC,signature,CXCL13,CXCL13,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Fibroblasts 3: falling to cSCC,signature,TICAM2,TICAM2,"Wei R, Pokhrel R, et al. 2026, bioRxiv 10.64898/2026.06.01.729458 (preprint), Table 2 fuzzy c-means programs"
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Fibroblasts 3: falling to cSCC,signature,IRAK4,IRAK4,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Fibroblasts 3: falling to cSCC,signature,TRAF6,TRAF6,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Endothelial cells 1: falling to cSCC,signature,CD274,CD274,"Wei R, Pokhrel R, et al. 2026, bioRxiv 10.64898/2026.06.01.729458 (preprint), Table 2 fuzzy c-means programs"
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Endothelial cells 1: falling to cSCC,signature,PDCD1LG2,PDCD1LG2,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Endothelial cells 1: falling to cSCC,signature,IL6,IL6,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Endothelial cells 1: falling to cSCC,signature,STAT1,STAT1,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Endothelial cells 1: falling to cSCC,signature,IRF1,IRF1,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Endothelial cells 1: falling to cSCC,signature,CIITA,CIITA,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Endothelial cells 2: rising to cSCC,signature,ENTPD1,ENTPD1,"Wei R, Pokhrel R, et al. 2026, bioRxiv 10.64898/2026.06.01.729458 (preprint), Table 2 fuzzy c-means programs"
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Endothelial cells 2: rising to cSCC,signature,TBK1,TBK1,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Endothelial cells 2: rising to cSCC,signature,IFI30,IFI30,
-"Cell-type programs (Wei, Pokhrel et al. 2026)",Endothelial cells 2: rising to cSCC,signature,CCL8,CCL8,
 "Cell-type programs (Wei, Pokhrel et al. 2026)",Keratinocytes 1: rising SD to cSCC,signature,HLA-DRA,HLA-DRA,"Wei R, Pokhrel R, et al. 2026, bioRxiv 10.64898/2026.06.01.729458 (preprint), Table 2 fuzzy c-means programs"
 "Cell-type programs (Wei, Pokhrel et al. 2026)",Keratinocytes 1: rising SD to cSCC,signature,HLA-DRB1,HLA-DRB1,
 "Cell-type programs (Wei, Pokhrel et al. 2026)",Keratinocytes 1: rising SD to cSCC,signature,HLA-DPA1,HLA-DPA1,
@@ -524,6 +509,3 @@ AK and cSCC (published signatures),AK and cSCC vs normal skin,signature,CDH1,CDH
 "Cell-type programs (Wei, Pokhrel et al. 2026)",Keratinocytes 1: rising SD to cSCC,signature,S100A8,S100A8,
 "Cell-type programs (Wei, Pokhrel et al. 2026)",Keratinocytes 1: rising SD to cSCC,signature,S100A9,S100A9,
 "Cell-type programs (Wei, Pokhrel et al. 2026)",Keratinocytes 1: rising SD to cSCC,signature,CASP4,CASP4,
-"Cell-type programs (Wei, Pokhrel et al. 2026)","Keratinocytes 2: lowest at AK, partial recovery in cSCC",signature,IFNGR1,IFNGR1,"Wei R, Pokhrel R, et al. 2026, bioRxiv 10.64898/2026.06.01.729458 (preprint), Table 2 fuzzy c-means programs"
-"Cell-type programs (Wei, Pokhrel et al. 2026)","Keratinocytes 2: lowest at AK, partial recovery in cSCC",signature,STAT3,STAT3,
-"Cell-type programs (Wei, Pokhrel et al. 2026)","Keratinocytes 2: lowest at AK, partial recovery in cSCC",signature,IRF1,IRF1,

@@ -278,12 +278,16 @@ Gene lookup also follows NCBI aliases (P53 → TP53, IL8 → CXCL8) in both dire
   invasive nests); genes higher in cSCC than AK and higher in AK than cSCC (Lambert et al. 2014, *Br J Cancer*); and
   genes up in AK and cSCC vs normal skin (Nindl et al. 2006, *Mol Cancer*). Most were derived from datasets that are
   also in the atlas, so the other datasets are the independent check. These are research signatures, not clinical tests.
-- Cell-type programs (Wei, Pokhrel et al. 2026, bioRxiv preprint): fuzzy c-means trajectory programs in dendritic cells,
-  macrophages, T cells, fibroblasts, endothelial cells and keratinocytes. They describe expression within one cell type,
+- Cell-type programs (Wei, Pokhrel et al. 2026, bioRxiv preprint): the 6 of 14 fuzzy c-means trajectory programs whose
+  direction was reproduced within the matching cell type of independent single-cell datasets (dendritic cells 1 and 3,
+  macrophages 2, T cells 1, fibroblasts 2, keratinocytes 1). They describe expression within one cell type,
   so the single-cell "only" panels are the relevant check; the pooled bulk score mixes all cells.
-- Immune and stromal cells: T cells, CD8 and CD4 T cells, cytotoxic cells, exhausted CD8 T cells, NK and CD56dim NK
-  cells, B cells, plasma cells, macrophages, monocytes / myeloid cells, dendritic, plasmacytoid dendritic and Langerhans
-  cells, neutrophils, mast cells, fibroblasts, endothelial cells and melanocytes. The immune sets are the validated
+- Immune and stromal cells: T cells, CD8 and CD4 T cells, regulatory T cells, cytotoxic cells, exhausted CD8 T cells
+  (Danaher markers plus PDCD1, HAVCR2, TIGIT, TOX), NK and CD56dim NK cells, B cells, plasma cells, macrophages,
+  monocytes / myeloid cells, dendritic, plasmacytoid dendritic and Langerhans cells, neutrophils, mast cells, fibroblasts,
+  mural cells / myofibroblast-like CAFs, blood and lymphatic endothelial cells, melanocytes and keratinocytes. EPCAM is
+  not used for keratinocytes (normal skin, AK and most cSCC are EpCAM-negative), and PDPN not for lymphatics (invasive
+  cSCC cells express it). The immune sets are the validated
   markers of Danaher et al. 2017 (*J Immunother Cancer* 5:18); the others (and CD4 T cells, for which Danaher et al.
   found no specific markers) are marked provisional. A cell-type score estimates how much of that cell type a bulk
   sample contains; in spatial PanCK+ (epithelium-only) panels most immune and stromal markers are low by design.
