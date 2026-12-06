@@ -630,3 +630,32 @@ def test_supplementary_rows_labelled_from_table(monkeypatch, tmp_path):
                         "GSE3_row2": ["sun_protected", None], "GSE3_row3": ["sun_protected", None]}
     k = p.row("KRT17")
     assert k[0] == 8 and k[2] == 5
+
+
+# ---------------------------------------------------------------- improvements round
+def test_keyword_tags_ignore_exclusion_criteria():
+    t = tagger.keyword_tags("Title: Tirbanibulin for actinic keratosis\nConditions: Actinic Keratosis\n"
+                            "Interventions: DRUG: Tirbanibulin\nSummary: Field treatment.\n"
+                            "Eligibility: Inclusion Criteria: adults with AK. Exclusion Criteria: history of cutaneous "
+                            "squamous cell carcinoma; organ transplant recipients; prior imiquimod")
+    assert t.tissue_states == ["actinic_keratosis"] and t.drugs == ["tirbanibulin"]
+    assert t.immunosuppressed_population is False
+    t2 = tagger.keyword_tags("Title: Nicotinamide for skin cancer prevention\nConditions: Keratinocyte Carcinoma\n"
+                             "Eligibility: Inclusion Criteria: kidney transplant recipients. Exclusion Criteria: none")
+    assert t2.immunosuppressed_population is True
+
+
+def test_trial_label_overrides(env, tmp_path, monkeypatch):
+    fake, conn = env
+    pipeline.update_trials(conn)
+    pipeline.tag_pending(conn, use_llm=False)
+    f = tmp_path / "trial_labels.csv"
+    f.write_text("id,tissue_states,note\nNCT90000005,actinic_keratosis;sun_damaged_field,cSCC only mentioned as follow-up\n")
+    monkeypatch.setattr(config, "TRIAL_LABELS_FILE", f)
+    assert tagger.apply_trial_overrides(conn) == 1
+    r = conn.execute("SELECT tissue_states, tagger FROM tags WHERE entity_id='NCT90000005'").fetchone()
+    assert json.loads(r[0]) == ["actinic_keratosis", "sun_damaged_field"] and r[1].endswith("+manual")
+    assert pipeline.tag_pending(conn, use_llm=False) == 0          # overrides don't trigger re-tagging
+    f.write_text("id,tissue_states,note\nNCT90000005,elbow,\n")
+    with pytest.raises(ValueError):
+        tagger.apply_trial_overrides(conn)

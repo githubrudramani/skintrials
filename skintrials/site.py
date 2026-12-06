@@ -4,6 +4,7 @@
 """
 import csv
 import json
+import re
 from datetime import date
 from pathlib import Path
 
@@ -17,10 +18,16 @@ GEO_STAGE = {"sun_protected": "SP", "sun_exposed": "SD", "perilesional": "SD", "
              "cscc_in_situ": "SCCis", "cscc_invasive": "cSCC", "cscc_metastatic": "ADV"}
 
 
+# Trials with no SP/SD/AK/cSCC stage are still on topic when they are about keratinocyte / non-melanoma skin
+# cancer in general; anything else (basket trials of any tumour, other skin diseases) is shown only on request.
+_ON_TOPIC = re.compile(r"non[- ]?melanoma skin|\bnmsc\b|keratinocyte (carcinoma|cancer)|squamous|actinic|solar kerat|"
+                       r"bowen|photo ?(damage|ag(e)?ing)|sun[- ]damage|field cancer", re.I)
+
+
 def _trials(conn):
     out = []
     for r in conn.execute("""SELECT t.nct_id, t.title, t.status, t.phases, t.start_date, t.sponsor,
-            t.sponsor_class, t.countries, t.interventions, t.study_type, t.raw,
+            t.sponsor_class, t.countries, t.interventions, t.study_type, t.raw, t.conditions,
             t.enrollment, t.has_results, g.tissue_states, g.intervention_classes, g.drugs, g.setting,
             g.immunosuppressed_population, g.one_line_summary,
             (SELECT count(*) FROM trial_papers tp WHERE tp.nct_id=t.nct_id) AS np
@@ -39,6 +46,8 @@ def _trials(conn):
         })
         ag, oi, it = agents.trial_agents(db.loads(r["interventions"]))
         raw = db.loads(r["raw"], {}) if r["raw"] else {}
+        st = out[-1]["st"]
+        out[-1]["rel"] = bool(st) or bool(_ON_TOPIC.search(" ".join([r["title"] or "", " ".join(db.loads(r["conditions"]))])))
         out[-1].update(ag=[a for a in ag if not a.startswith("placebo")], pl=any(a.startswith("placebo") for a in ag),
                        oi=oi, it=it, cb=agents.arm_combinations(raw) if isinstance(raw, dict) else [])
     return out

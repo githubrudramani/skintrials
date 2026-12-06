@@ -37,11 +37,60 @@ def _hits(text: str, words) -> bool:
     return bool(_compiled(tuple(words)).search(text))
 
 
+KEYWORD_VERSION = "kw3"   # bump when the keyword rules change: keyword-tagged records are re-tagged
+
+
+def _sections(text: str) -> dict:
+    """Split the tagging text ("Title: ...\nSummary: ...") into its labelled parts."""
+    out, key = {}, "other"
+    for line in text.split("\n"):
+        m = re.match(r"^(Title|Official title|Conditions|Keywords|Phase|Interventions|Summary|Eligibility|Journal|Abstract):\s?(.*)", line)
+        if m:
+            key = m.group(1).lower()
+            out[key] = m.group(2)
+        else:
+            out[key] = out.get(key, "") + "\n" + line
+    return out
+
+
+_SKIN = re.compile(r"\b(skin|cutaneous|dermal|keratinocyte|sun|actinic)\b")
+_SCC = re.compile(r"squamous[ -]cell carcinoma|\bscc\b")
+
+
+def _fix_stages(tissues: list, core: str, about: str) -> list:
+    """Context rules on top of plain keywords:
+    - 'squamous cell carcinoma' counts as cutaneous only when the title/conditions also say skin/cutaneous;
+    - 'metastatic' / 'locally advanced' count as advanced cSCC only for studies that are about cSCC,
+      not for basket trials of any solid tumour."""
+    out = list(tissues)
+    if "cscc_invasive" not in out and _SCC.search(core) and _SKIN.search(core):
+        out.append("cscc_invasive")
+    if "cscc_advanced" in out and "cscc_invasive" not in out:
+        if not (_hits(about, config.TISSUE_KEYWORDS["cscc_invasive"]) or (_SCC.search(about) and _SKIN.search(about))):
+            out.remove("cscc_advanced")
+    order = list(config.TISSUE_KEYWORDS)
+    return sorted(set(out), key=lambda k: order.index(k) if k in order else 99)
+
+
 def keyword_tags(text: str) -> Tags:
-    t = text.lower()
-    tissues = [k for k, words in config.TISSUE_KEYWORDS.items() if _hits(t, words)]
-    classes = [k for k, words in config.INTERVENTION_CLASSES.items() if _hits(t, words)]
-    drugs = sorted({d for d in config.DRUG_NAMES if _hits(t, [d])})
+    """Keyword tags. Stages, drugs and setting come from what the study is about (title, conditions,
+    keywords, interventions, summary), never from eligibility criteria, which list exclusions such as
+    'history of cSCC'. Immunosuppressed populations are read from the inclusion criteria only."""
+    sec = _sections(text)
+    core = " ".join(sec.get(k, "") for k in ("title", "official title", "conditions", "keywords")).lower()
+    about = " ".join([core, sec.get("interventions", ""), sec.get("summary", ""), sec.get("abstract", "")]).lower()
+    elig = sec.get("eligibility", "")
+    inclusion = re.split(r"exclusion criteria", elig, flags=re.I)[0].lower()
+    t = about
+    tissues = [k for k, words in config.TISSUE_KEYWORDS.items() if _hits(core, words)]
+    if not tissues:   # nothing in the title/conditions: fall back to the summary or abstract
+        tissues = [k for k, words in config.TISSUE_KEYWORDS.items() if _hits(about, words)]
+    tissues = _fix_stages(tissues, core, about)
+    classes = [k for k, words in config.INTERVENTION_CLASSES.items()
+               if _hits(" ".join([core, sec.get("interventions", "")]).lower(), words)]
+    if not classes:
+        classes = [k for k, words in config.INTERVENTION_CLASSES.items() if _hits(about, words)]
+    drugs = sorted({d for d in config.DRUG_NAMES if _hits(" ".join([core, sec.get("interventions", "")]).lower(), [d])})
 
     if "cscc_advanced" in tissues and "cscc_invasive" not in tissues:
         tissues.append("cscc_invasive")
@@ -70,10 +119,10 @@ def keyword_tags(text: str) -> Tags:
         intervention_classes=classes or ["none_observational"],
         drugs=drugs,
         setting=setting,
-        immunosuppressed_population=_hits(t, config.IMMUNOSUPPRESSED_KEYWORDS),
+        immunosuppressed_population=_hits(" ".join([core, sec.get("summary", ""), inclusion]).lower(), config.IMMUNOSUPPRESSED_KEYWORDS),
         compares_sun_protected_vs_damaged="sun_protected" in tissues and (
             "sun_damaged_field" in tissues or "actinic_keratosis" in tissues),
-        one_line_summary=text.split("\n", 1)[0].removeprefix("Title: ")[:200],
+        one_line_summary=(sec.get("title") or text.split("\n", 1)[0])[:200],
     )
 
 
@@ -137,3 +186,27 @@ def tag(text: str, use_llm: bool | None = None) -> tuple[Tags, str]:
         except Exception as e:  # network, quota, validation: keep the pipeline moving
             print(f"  LLM tagging failed ({type(e).__name__}: {e}); using keywords")
     return keyword_tags(text), "keywords"
+
+
+def apply_trial_overrides(conn, path=None) -> int:
+    """trial_labels.csv: hand corrections of trial stage tags (id, tissue_states, note). Re-applied every run."""
+    import csv
+    import json
+    from pathlib import Path
+    from .schema import TissueState
+    path = Path(path or config.TRIAL_LABELS_FILE)
+    if not path.exists():
+        return 0
+    allowed = set(TissueState.__args__)
+    n = 0
+    with open(path, newline="") as f:
+        for r in csv.DictReader(f):
+            states = [x.strip() for x in r["tissue_states"].split(";") if x.strip()]
+            bad = [x for x in states if x not in allowed]
+            if bad:
+                raise ValueError(f"trial_labels.csv: unknown stage {bad} for {r['id']}; allowed {sorted(allowed)}")
+            n += conn.execute("UPDATE tags SET tissue_states=?, tagger=tagger || CASE WHEN tagger LIKE '%+manual' "
+                              "THEN '' ELSE '+manual' END WHERE entity_type='trial' AND entity_id=?",
+                              (json.dumps(states), r["id"].strip())).rowcount
+    conn.commit()
+    return n

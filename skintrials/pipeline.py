@@ -102,14 +102,16 @@ def tag_pending(conn, use_llm: bool | None = None, workers: int = 4, limit: int 
         rows = conn.execute(f"""
             SELECT t.* FROM {table} t
             LEFT JOIN tags g ON g.entity_type=? AND g.entity_id=t.{key}
-            WHERE g.entity_id IS NULL OR g.source_hash != t.content_hash
-               OR (? AND g.tagger = 'keywords')
-        """, (etype, int(bool(use_llm if use_llm is not None else tagger.llm_available())))).fetchall()
+            WHERE g.entity_id IS NULL OR substr(g.source_hash, 1, 16) != t.content_hash
+               OR (g.tagger LIKE 'keywords%' AND g.source_hash != t.content_hash || '|' || ?)
+               OR (? AND g.tagger LIKE 'keywords%')
+        """, (etype, tagger.KEYWORD_VERSION, int(bool(use_llm if use_llm is not None else tagger.llm_available())))).fetchall()
         jobs += [(etype, r[key], r["content_hash"], text_fn(dict(r))) for r in rows]
     if limit:
         jobs = jobs[:limit]
     if not jobs:
         print("Tagging: nothing to do")
+        tagger.apply_trial_overrides(conn)
         return 0
     mode = "LLM" if (use_llm if use_llm is not None else tagger.llm_available()) else "keywords"
     print(f"Tagging {len(jobs)} records with {mode}")
@@ -126,12 +128,16 @@ def tag_pending(conn, use_llm: bool | None = None, workers: int = 4, limit: int 
                 **tags.model_dump(),
                 "immunosuppressed_population": int(tags.immunosuppressed_population),
                 "compares_sun_protected_vs_damaged": int(tags.compares_sun_protected_vs_damaged),
-                "tagger": name, "source_hash": h, "tagged_at": db.now(),
+                "tagger": name, "source_hash": f"{h}|{tagger.KEYWORD_VERSION}" if name == "keywords" else h,
+                "tagged_at": db.now(),
             }, ["entity_type", "entity_id"])
             if n % 25 == 0:
                 conn.commit()
                 print(f"  {n}/{len(jobs)}")
     conn.commit()
+    fixed = tagger.apply_trial_overrides(conn)
+    if fixed:
+        print(f"  applied {fixed} hand corrections from trial_labels.csv")
     return len(jobs)
 
 

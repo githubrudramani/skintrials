@@ -139,6 +139,8 @@ h1{font-size:clamp(34px,4.4vw,52px)}
     <span class="lab">Stage</span><span id="lstage"></span>
     <span class="lab" style="margin-left:10px">Status</span>
     <button class="tog" data-s="all" aria-pressed="true">All</button><button class="tog" data-s="active" aria-pressed="false">Active</button><button class="tog" data-s="closed" aria-pressed="false">Ended</button>
+    <span class="lab" style="margin-left:10px">Scope</span>
+    <button class="tog" data-scope="on" aria-pressed="true" title="Trials tagged with an SP/SD/AK/cSCC stage, or about keratinocyte / non-melanoma skin cancer">On topic</button><button class="tog" data-scope="all" aria-pressed="false" title="Also basket trials of any tumour and other skin diseases that the registry search returned">Everything matched</button>
   </div>
   <div class="kpis" id="lkpi"></div>
   <div class="grid">
@@ -403,7 +405,7 @@ const fmt=n=>Number(n||0).toLocaleString();
 const chip=s=>`<span class="chip t${TIER[s]}">${esc(s)}</span>`;
 const nice=s=>esc(String(s||"").replace(/_/g," ").toLowerCase());
 const cap=s=>{s=String(s||"");return s.charAt(0).toUpperCase()+s.slice(1)};
-let D=null,stageFilter="",statusF="all",agentF="",shown=50,req=new Set(),aShown=30,aSort={k:"n",d:-1},agShown=25;
+let D=null,scopeAll=false,stageFilter="",statusF="all",agentF="",shown=50,req=new Set(),aShown=30,aSort={k:"n",d:-1},agShown=25;
 const tip=$("tip");
 const showTip=(e,html)=>{tip.innerHTML=html;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+14,innerWidth-290)+"px";tip.style.top=(e.clientY+14)+"px"};
 const hideTip=()=>tip.style.opacity=0;
@@ -687,9 +689,12 @@ function violin(svg,p){
 }
 
 /* ---------- boot ---------- */
+function applyScope(){D.trials=scopeAll?D.allTrials:D.allTrials.filter(t=>t.rel!==false);
+  document.querySelectorAll("[data-scope]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.scope==="all")===scopeAll)))}
+document.querySelectorAll("[data-scope]").forEach(b=>b.onclick=()=>{scopeAll=b.dataset.scope==="all";applyScope();shown=50;aShown=30;agShown=25;renderAll()});
 function renderAll(){drawRibbon();buildStageToggles();renderLandscape();renderTrials();renderDs()}
 function boot(d){
-  D=d;D.trials.forEach(t=>{t.ag=t.ag||[];t.oi=t.oi||[];t.c=t.c||[]});const c=d.counts;
+  D=d;D.trials.forEach(t=>{t.ag=t.ag||[];t.oi=t.oi||[];t.c=t.c||[]});D.allTrials=D.trials;applyScope();const c=d.counts;
   $("figs").innerHTML=[["trials",c.trials],["papers",c.papers],["GEO datasets",c.datasets],["with paired patients",c.paired_datasets]].map(([l,v])=>`<div><b>${fmt(v)}</b><span>${l}</span></div>`).join("");
   if(d.sample){$("banner").hidden=false;$("banner").textContent="Showing sample data from the offline test fixtures (made-up NCT and GSE ids, simulated expression). Real data replaces it after the GitHub workflow's first run."}
   $("synced").textContent=d.sample?"Sample data.":`Updated ${d.generated} · trials synced ${d.last_sync.ctgov_last_sync||"–"} · GEO synced ${d.last_sync.geo_last_sync||"–"}`;
