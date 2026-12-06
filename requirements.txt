@@ -1,11 +1,13 @@
-requests>=2.31
-pydantic>=2.6
-anthropic>=0.40
-mcp>=1.2
-numpy>=1.26
-scipy>=1.11
-matplotlib>=3.8
-pandas>=2.0
-openpyxl>=3.1
-h5py>=3.9   # 10x HDF5 files (single-cell pseudo-bulk)
-pytest>=8   # tests only
+# Exact versions the daily GitHub run uses, so results don't change when a library updates.
+# To try newer versions, change them here and check that the tests still pass.
+requests==2.34.2
+pydantic==2.14.4
+anthropic==2.17.0
+mcp==2.3.0
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2
+pandas==3.1.2
+openpyxl==3.1.5
+h5py==3.16.0   # 10x HDF5 files (single-cell pseudo-bulk)
+pytest==9.2.0   # tests only

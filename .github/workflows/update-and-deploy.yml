@@ -29,6 +29,8 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Tests (the data update and deploy only run if these pass)
+        run: python -m pytest -q
 
       # The SQLite database and downloaded expression matrices are kept in the Actions cache
       # (too big for git). If the cache is ever evicted, the next run simply rebuilds them.
