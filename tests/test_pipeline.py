@@ -936,3 +936,12 @@ def test_audit_draw(geo_env, monkeypatch):
     draw.write(tmp / "a" / "samples_audit.csv", draw.SAMPLE_COLS, s, random.Random(1))
     rows = list(csv.DictReader(open(tmp / "a" / "samples_audit.csv")))
     assert rows[0]["row"] == "1" and rows[0]["link"].startswith("https://www.ncbi.nlm.nih.gov/geo/")
+
+
+def test_sun_exposure_rules():
+    """'Sun-exposed' must not hit the 'unexposed' rule, and the words count in any case (found by the audit)."""
+    st = lambda t: geo.rule_state({"characteristics": {"tissue": t}, "source": "", "title": ""})  # noqa: E731
+    assert st("Sun-exposed normal skin") == "sun_exposed"
+    assert st("Sun exposed") == st("Sun Damaged skin") == st("Photoaged forearm") == "sun_exposed"
+    assert st("Non-sun-exposed normal skin") == st("UV-unexposed buttock") == st("sun-unexposed") == "sun_protected"
+    assert st("second sample") == "unknown"

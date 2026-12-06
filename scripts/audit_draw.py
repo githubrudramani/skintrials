@@ -10,8 +10,8 @@ reviewed rows into accuracy estimates for the whole database.
 Strata
   trials : one stratum per stage, by the most advanced stage a trial is tagged with (SP, SD, AK, SCCis, cSCC,
            ADV), plus "no stage but on topic" and "off topic" (hidden on the site); every trial is in one stratum
-  samples: one stratum per tissue state the rules assigned; manual labels are left out (already curated);
-           at most 3 samples per series per stratum so one big series cannot dominate
+  samples: one stratum per tissue state the pipeline assigned; manual labels are left out (already curated);
+           within a stratum, series take turns (round robin) so one big series cannot dominate
 """
 import argparse
 import csv
@@ -93,13 +93,18 @@ def draw_samples(conn, n, rng):
     for name in order:
         pool = strata[name][:]
         rng.shuffle(pool)
-        take, per_series = [], defaultdict(int)
+        # round robin over series: one sample from each series in turn, so a big series cannot dominate
+        # a stratum but a stratum that only a few series contribute to still fills its quota
+        by_series = defaultdict(list)
         for r in pool:
-            if len(take) >= quota[name]:
-                break
-            if per_series[r["gse"]] < 3:
-                per_series[r["gse"]] += 1
-                take.append(r)
+            by_series[r["gse"]].append(r)
+        queues = list(by_series.values())
+        rng.shuffle(queues)
+        take = []
+        while len(take) < quota[name] and any(queues):
+            for q in queues:
+                if q and len(take) < quota[name]:
+                    take.append(q.pop())
         w = len(pool) / len(take) if take else 0
         for r in take:
             ch = db.loads(r["characteristics"], {}) or {}

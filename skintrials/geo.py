@@ -161,10 +161,11 @@ _RULES: list[tuple[str, re.Pattern]] = [
     ("cscc_invasive", re.compile(r"squamous cell carcinoma|(?<![A-Za-z])c?u?SCCs?(?![A-Za-z])|"
                                  r"\bcarcinoma\b|\btumou?r\b|keratinocyte cancer", re.I)),
     ("sun_protected", re.compile(r"sun[- ]?protected|photo-?protected|non[- ]?sun[- ]?exposed|"
-                                 r"un-?exposed|buttock|\bbutt\b|gluteal|inner (?:upper )?arm|upper inner arm|"
+                                 r"(?<![A-Za-z])un-?exposed|buttock|\bbutt\b|gluteal|inner (?:upper )?arm|upper inner arm|"
                                  r"(?<![A-Za-z])SP(?![A-Za-z])", re.I)),
-    ("sun_exposed", re.compile(r"sun[- ]?exposed|photo-?exposed|sun[- ]?damaged|photo-?damage|"
-                               r"photo-?aged|photo-?age?ing|chronic(?:ally)? (?:uv|sun)|solar elastosis|"
+    # words in any case; the SE / SD abbreviations only in capitals
+    ("sun_exposed", re.compile(r"(?i:sun[- ]?exposed|photo-?exposed|sun[- ]?damaged|photo-?damage|"
+                               r"photo-?aged|photo-?age?ing|chronic(?:ally)? (?:uv|sun)|solar elastosis)|"
                                r"(?<![A-Za-z])S[ED](?![A-Za-z])")),
     ("normal_unspecified", re.compile(r"normal|healthy|control", re.I)),
 ]
@@ -293,7 +294,7 @@ def label_with_llm(series: dict, samples: list[dict], client=None, model: str | 
 
 
 # --------------------------------------------------------------------------- manual overrides
-LABEL_VERSION = 5   # bump when the rules change: stored series are relabelled locally on the next run
+LABEL_VERSION = 6   # bump when the rules change: stored series are relabelled locally on the next run
 
 
 def load_overrides(path=None) -> dict:

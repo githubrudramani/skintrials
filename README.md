@@ -510,7 +510,7 @@ Stage tags, agents, populations and sample labels come from rules, so their accu
    It writes `audit/trials_audit.csv`, `audit/samples_audit.csv` and `audit/strata.json`.
    - Trials are stratified by their most advanced stage tag, plus "on topic, no stage" and "off topic".
    - GEO samples are stratified by the tissue state the rules gave them; manually labelled samples are left out,
-     and no series contributes more than 3 samples to a stratum.
+     and within a stratum the series take turns, so one large series cannot dominate it.
    - Rows are shuffled so reviewers do not see the strata in blocks.
 2. **Review** each row: in every `ok_*` column put **Y** (right) or **N** (wrong, and type the right value in the
    matching `true_*` column); leave it blank if you cannot tell. Two independent reviewers are better than one;
