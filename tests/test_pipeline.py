@@ -354,6 +354,18 @@ def test_export_site(geo_env):
     assert {p["key"] for p in g["panels"]} == {"GSE90001", "GSE90002", "GSE90004"}
     assert all(len(r) == 4 for p in g["panels"] for r in p["recs"])
     assert not list((tmp / "site" / "genes").glob("*.png"))
+    m = {x["comparison"]: x for x in g["meta"]}
+    assert "AK vs SP" in m and m["AK vs SP"]["k"] >= 1 and m["AK vs SP"]["g"] > 0   # KRT17 up in AK
+    assert all("q" in x for x in g["meta"]) and abs(sum(s["w"] for s in m["AK vs SP"]["studies"]) - 1) < 0.01
+    assert d["meta"]["genes"]["KRT17"]["AK vs SP"][3] is not None
+
+
+def test_meta_statistics():
+    from skintrials import genes as G
+    r = G.random_effects([(1, .2), (.5, .1), (2, .3)])
+    assert abs(r["g"] - 1.0745) < 1e-3 and abs(r["lo"] - 0.2546) < 1e-3 and abs(r["i2"] - 64.8) < 0.1  # = statsmodels DL
+    assert G.bh_adjust([0.01, None, 0.04, 0.03, 0.5]) == [0.04, None, 0.0533, 0.0533, 0.5]
+    assert G.hedges_g([1, 1], [2, 2]) is None   # no spread -> no effect size
 
 
 # ---------------------------------------------------------------- gene sets

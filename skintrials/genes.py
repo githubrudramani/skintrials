@@ -28,6 +28,94 @@ PAIRS = [("sun_protected", "sun_exposed"), ("sun_exposed", "actinic_keratosis"),
          ("cscc_invasive", "cscc_metastatic")]
 
 
+NONLESIONAL = {"sun_protected", "sun_exposed", "perilesional", "normal_unspecified"}
+# (label, higher stage, reference) for the cross-dataset meta-analysis
+COMPARISONS = [("SD vs SP", {"sun_exposed"}, {"sun_protected"}),
+               ("AK vs SP", {"actinic_keratosis"}, {"sun_protected"}),
+               ("AK vs SD", {"actinic_keratosis"}, {"sun_exposed"}),
+               ("AK vs non-lesional", {"actinic_keratosis"}, NONLESIONAL),
+               ("cSCC vs AK", {"cscc_invasive"}, {"actinic_keratosis"}),
+               ("cSCC vs non-lesional", {"cscc_invasive"}, NONLESIONAL),
+               ("Met vs cSCC", {"cscc_metastatic"}, {"cscc_invasive"})]
+
+
+def hedges_g(a, b):
+    """Standardised mean difference of b over a (Hedges' small-sample correction) and its variance."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    n1, n2 = len(a), len(b)
+    if n1 < 2 or n2 < 2:
+        return None
+    sp = np.sqrt(((n1 - 1) * a.var(ddof=1) + (n2 - 1) * b.var(ddof=1)) / (n1 + n2 - 2))
+    if not sp > 1e-12:
+        return None
+    j = 1 - 3 / (4 * (n1 + n2) - 9)
+    g = j * (b.mean() - a.mean()) / sp
+    return float(g), float((n1 + n2) / (n1 * n2) + g * g / (2 * (n1 + n2))), n1, n2
+
+
+def random_effects(effects):
+    """DerSimonian-Laird pooling of [(g, var), ...] -> pooled g, 95% CI, two-sided p, I² (%), tau²."""
+    from scipy import stats
+    g = np.array([e[0] for e in effects])
+    v = np.array([e[1] for e in effects])
+    w = 1 / v
+    fixed = (w * g).sum() / w.sum()
+    q = float((w * (g - fixed) ** 2).sum())
+    df = len(g) - 1
+    c = w.sum() - (w ** 2).sum() / w.sum()
+    tau2 = max(0.0, (q - df) / c) if df > 0 and c > 0 else 0.0
+    ws = 1 / (v + tau2)
+    mu = float((ws * g).sum() / ws.sum())
+    se = float(np.sqrt(1 / ws.sum()))
+    p = float(2 * stats.norm.sf(abs(mu / se)))
+    i2 = max(0.0, (q - df) / q * 100) if q > 0 and df > 0 else 0.0
+    return {"g": mu, "lo": mu - 1.96 * se, "hi": mu + 1.96 * se, "p": p, "i2": i2, "tau2": tau2,
+            "weights": list(ws / ws.sum())}
+
+
+def meta_analysis(panels) -> list[dict]:
+    """Per comparison: Hedges' g in every dataset that has both groups (>= 2 samples each), pooled with a
+    random-effects model. Samples are treated as independent (patient pairing is not used here)."""
+    out = []
+    for label, hi_states, ref_states in COMPARISONS:
+        studies = []
+        for p in panels:
+            a = [x["value"] for x in p["records"] if x["state"] in ref_states]
+            b = [x["value"] for x in p["records"] if x["state"] in hi_states]
+            r = hedges_g(a, b)
+            if r:
+                g, v, n1, n2 = r
+                se = np.sqrt(v)
+                studies.append({"key": p["key"], "g": round(g, 3), "lo": round(g - 1.96 * se, 3),
+                                "hi": round(g + 1.96 * se, 3), "n_ref": n1, "n": n2, "_v": v})
+        if not studies:
+            continue
+        pooled = random_effects([(s["g"], s["_v"]) for s in studies])
+        for s, w in zip(studies, pooled["weights"]):
+            s["w"] = round(float(w), 3)
+            del s["_v"]
+        out.append({"comparison": label, "k": len(studies), "g": round(pooled["g"], 3),
+                    "lo": round(pooled["lo"], 3), "hi": round(pooled["hi"], 3),
+                    "p": float(f"{pooled['p']:.3g}"), "i2": round(pooled["i2"], 1), "studies": studies})
+    return out
+
+
+def bh_adjust(pvalues: list) -> list:
+    """Benjamini-Hochberg q-values (None stays None)."""
+    idx = [i for i, p in enumerate(pvalues) if p is not None]
+    m = len(idx)
+    q = [None] * len(pvalues)
+    if not m:
+        return q
+    order = sorted(idx, key=lambda i: pvalues[i])
+    prev = 1.0
+    for rank in range(m, 0, -1):
+        i = order[rank - 1]
+        prev = min(prev, pvalues[i] * m / rank)
+        q[i] = float(f"{min(prev, 1.0):.3g}")
+    return q
+
+
 # --------------------------------------------------------------------------- data
 def _iter_panels(conn, gses, fetch, skipped):
     """Yield (series row, panel, sample labels) for every plottable dataset panel."""
@@ -286,7 +374,7 @@ def _report(label, title, stem, panels, skipped, out_dir, max_panels, extra_cols
                 w.writerow([p["key"], p["platform"], x["gsm"], x["patient"], x["state"],
                             round(x["value"], 4), p["scale"], round(x["z"], 4)])
     return {
-        "found": True, "datasets_used": len(panels),
+        "found": True, "datasets_used": len(panels), "meta": meta_analysis(panels),
         "pooled": pooled and {"by_stage_z": pooled["stats"]["by_stage"], "kruskal_p": pooled["stats"]["kruskal_p"],
                               "paired_z": pooled["stats"]["paired"]},
         "datasets": [{"dataset": p["key"], "title": p["title"], "platform": p["platform"], "scale": p["scale"],
@@ -295,7 +383,9 @@ def _report(label, title, stem, panels, skipped, out_dir, max_panels, extra_cols
                       "url": f"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc={p['gse']}"} for p in panels],
         "skipped": skipped, "plot": str(png.resolve()), "csv": str(csv_path.resolve()),
         "notes": "Values are on each dataset's own scale; pooled panel uses within-dataset z-scores. "
-                 "Paired = same patient, Wilcoxon signed-rank (needs >= 5 patients for a p-value).",
+                 "Paired = same patient, Wilcoxon signed-rank (needs >= 5 patients for a p-value). "
+                 "meta = Hedges' g per dataset pooled with a DerSimonian-Laird random-effects model "
+                 "(positive g = higher in the first-named stage).",
     }
 
 

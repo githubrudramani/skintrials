@@ -99,9 +99,21 @@ def _write_result(res, path: Path, sample: bool):
                **({"used": d["genes_used"], "missing": d["genes_missing"]} if "genes_used" in d else {})}
               for d in res["datasets"]]
     path.write_text(json.dumps({"gene": res.get("gene") or res.get("set"), "panels": panels,
-                                "skipped": res["skipped"], "sample": sample}, separators=(",", ":")))
+                                "meta": res.get("meta", []), "skipped": res["skipped"], "sample": sample},
+                               separators=(",", ":")))
     Path(res["plot"]).unlink(missing_ok=True)   # the page draws its own plots
     Path(res["csv"]).unlink(missing_ok=True)
+
+
+def _add_fdr(results: dict) -> dict:
+    """Benjamini-Hochberg across all genes (or all signatures) within each comparison. Adds q to each
+    result's meta entries and returns a compact table {id: {comparison: [g, lo, hi, q, k, I²]}}."""
+    for comp in [c[0] for c in genes.COMPARISONS]:
+        entries = [m for res in results.values() for m in res.get("meta", []) if m["comparison"] == comp]
+        for m, q in zip(entries, genes.bh_adjust([m["p"] for m in entries])):
+            m["q"] = q
+    return {k: {m["comparison"]: [m["g"], m["lo"], m["hi"], m.get("q"), m["k"], m["i2"]] for m in res.get("meta", [])}
+            for k, res in results.items()}
 
 
 def export_site(conn, out_dir: str | Path = "site/data", gene_list: list[str] | None = None,
@@ -119,14 +131,15 @@ def export_site(conn, out_dir: str | Path = "site/data", gene_list: list[str] | 
         groups = [{"name": "Genes", "note": "", "sets": [
             {"name": "Genes", "kind": "genes", "genes": [g.strip().upper() for g in (gene_list or config.SITE_GENES)]}]}]
 
-    measured = {}
+    measured, gene_res = {}, {}
     for g in dict.fromkeys(x for grp in groups for st in grp["sets"] for x in st["genes"]):
         res = genes.gene_expression(conn, g, fetch=fetch, out_dir=gene_dir)
         measured[g] = bool(res.get("found"))
         if measured[g]:
-            _write_result(res, gene_dir / f"{g}.json", sample)
+            gene_res[g] = res
+    gene_meta = _add_fdr(gene_res)
 
-    out_groups = []
+    out_groups, set_res = [], {}
     for grp in groups:
         items = []
         for st in grp["sets"]:
@@ -134,13 +147,19 @@ def export_site(conn, out_dir: str | Path = "site/data", gene_list: list[str] | 
                 continue
             res = genes.set_expression(conn, st["name"], st["genes"], fetch=fetch, out_dir=gene_dir)
             if res.get("found"):
-                _write_result(res, gene_dir / f"{res['file_stem']}.json", sample)
+                set_res[res["file_stem"]] = res
             items.append({"t": "set", "id": res.get("file_stem"), "label": st["name"], "n": len(st["genes"]),
                           "ok": bool(res.get("found")), "genes": list(dict.fromkeys(st["genes"])),
                           "absent": [g for g in st["genes"] if not measured.get(g)]})
         for g in dict.fromkeys(x for st in grp["sets"] for x in st["genes"]):
             items.append({"t": "gene", "id": g, "label": g, "ok": measured.get(g, False)})
         out_groups.append({"name": grp["name"], "note": grp.get("note", ""), "items": items})
+
+    set_meta = _add_fdr(set_res)
+    for g, res in gene_res.items():
+        _write_result(res, gene_dir / f"{g}.json", sample)
+    for stem, res in set_res.items():
+        _write_result(res, gene_dir / f"{stem}.json", sample)
 
     all_genes = list(measured)
     try:
@@ -158,6 +177,7 @@ def export_site(conn, out_dir: str | Path = "site/data", gene_list: list[str] | 
         "stage_counts": _stage_counts(trials, datasets, conn),
         "trials": trials, "datasets": datasets,
         "genes": [g for g, ok in measured.items() if ok], "groups": out_groups,
+        "meta": {"comparisons": [c[0] for c in genes.COMPARISONS], "genes": gene_meta, "sets": set_meta},
     }
     name = "sample.json" if sample else "site.json"
     (out_dir / name).write_text(json.dumps(payload, separators=(",", ":")))
