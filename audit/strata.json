@@ -2,25 +2,26 @@
  "seed": 20261206,
  "trials": {
   "SD": 142,
-  "AK": 317,
+  "AK": 319,
   "SCCis": 12,
-  "cSCC": 215,
+  "cSCC": 216,
   "ADV": 127,
-  "on topic, no stage": 52,
-  "off topic": 280
+  "on topic, no stage": 50,
+  "off topic": 279
  },
  "samples": {
-  "unknown": 736,
-  "model_system": 1283,
-  "actinic_keratosis": 284,
+  "unknown": 541,
+  "model_system": 1419,
+  "actinic_keratosis": 283,
   "cscc_in_situ": 34,
-  "cscc_invasive": 1123,
-  "normal_unspecified": 307,
-  "cscc_metastatic": 31,
-  "perilesional": 108,
+  "cscc_invasive": 881,
+  "normal_unspecified": 286,
+  "perilesional": 114,
+  "cscc_metastatic": 19,
   "sun_protected": 319,
-  "other_condition": 553,
-  "sun_exposed": 208
+  "other_condition": 567,
+  "sun_exposed": 208,
+  "keratoacanthoma": 10
  },
  "drawn": {
   "trials": 100,
