@@ -84,8 +84,29 @@ def random_effects(effects):
     t = stats.t.ppf(0.975, df)
     p = float(2 * stats.t.sf(abs(mu / se), df))
     i2 = max(0.0, (q - df) / q * 100) if q > 0 else 0.0
-    return {"g": mu, "lo": mu - t * se, "hi": mu + t * se, "p": p, "i2": i2, "tau2": tau2,
-            "weights": list(ws / ws.sum()), "method": "random effects (DL tau², HKSJ CI)"}
+    out = {"g": mu, "lo": mu - t * se, "hi": mu + t * se, "p": p, "i2": i2, "tau2": tau2,
+           "weights": list(ws / ws.sum()), "method": "random effects (DL tau², HKSJ CI)"}
+    if k >= 3:   # 95% prediction interval: where the effect in a new, comparable dataset would likely fall
+        half = stats.t.ppf(0.975, k - 2) * np.sqrt(tau2 + se_dl ** 2)
+        out["pi"] = (mu - half, mu + half)
+    return out
+
+
+def leave_one_out(effects, keys) -> dict | None:
+    """Pool again without each dataset in turn: the range of the pooled g, how often leaving one dataset
+    out changes whether the 95% CI excludes 0, and the dataset whose removal moves g most."""
+    if len(effects) < 3:
+        return None
+    full = random_effects(effects)
+    sig = full["lo"] > 0 or full["hi"] < 0
+    gs, flips, most, shift = [], 0, None, -1.0
+    for i in range(len(effects)):
+        r = random_effects(effects[:i] + effects[i + 1:])
+        gs.append(r["g"])
+        flips += (r["lo"] > 0 or r["hi"] < 0) != sig
+        if abs(r["g"] - full["g"]) > shift:
+            shift, most = abs(r["g"] - full["g"]), keys[i]
+    return {"min": round(min(gs), 3), "max": round(max(gs), 3), "flips": flips, "most": most}
 
 
 def effect_size(records, hi_states, ref_states):
@@ -142,10 +163,16 @@ def meta_analysis(panels) -> list[dict]:
         if not studies:
             continue
         pooled = random_effects([(s["g"], s["_v"]) for s in studies])
+        extra = {}
+        if "pi" in pooled:
+            extra["pi"] = [round(pooled["pi"][0], 3), round(pooled["pi"][1], 3)]
+        loo = leave_one_out([(s["g"], s["_v"]) for s in studies], [s["key"] for s in studies])
+        if loo:
+            extra["loo"] = loo
         for s, w in zip(studies, pooled["weights"]):
             s["w"] = round(float(w), 3)
             del s["_v"]
-        out.append({"comparison": label, "k": len(studies), "g": round(pooled["g"], 3),
+        out.append({"comparison": label, "k": len(studies), "g": round(pooled["g"], 3), **extra,
                     "lo": round(pooled["lo"], 3), "hi": round(pooled["hi"], 3),
                     "p": float(f"{pooled['p']:.3g}"), "i2": round(pooled["i2"], 1), "method": pooled["method"],
                     "studies": studies})

@@ -367,6 +367,10 @@ def test_meta_statistics():
     r = G.random_effects([(1, .2), (.5, .1), (2, .3)])
     assert abs(r["g"] - 1.0745) < 1e-3 and abs(r["i2"] - 64.8) < 0.1           # DL estimate = statsmodels
     assert abs(r["lo"] - (-0.7734)) < 1e-3 and abs(r["p"] - 0.1295) < 1e-3     # HKSJ: t(2) x DL se x sqrt(q_hk)
+    assert "pi" in r and r["pi"][0] < r["lo"] and r["pi"][1] > r["hi"]       # prediction interval is wider
+    loo = G.leave_one_out([(1, .2), (.5, .1), (2, .3)], ["A", "B", "C"])
+    assert loo["most"] == "C" and loo["min"] < 1.0745 < loo["max"]
+    assert G.leave_one_out([(1, .2), (.5, .1)], ["A", "B"]) is None
     one = G.random_effects([(0.8, 0.04)])
     assert one["method"] == "single dataset" and abs(one["lo"] - (0.8 - 1.96 * 0.2)) < 1e-9
     recs = [{"state": "sun_protected", "patient": f"P{i}", "gsm": f"a{i}", "value": v} for i, v in enumerate([1, 2, 3, 4, 5])]
