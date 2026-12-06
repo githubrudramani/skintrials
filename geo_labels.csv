@@ -14,3 +14,54 @@ GSE66412,any,.,model_system,,cSCC cell lines (UT-SCC) vs cultured keratinocytes:
 GSE221000,characteristics,region: AK,actinic_keratosis,^(\d+)-,"GeoMx spatial, experiments 1 and 2 combined (GSE220998 + GSE221000): AK edge/centre vs sun-protected AOIs, PanCK+ and PanCK-"
 GSE221000,characteristics,region: Sun Protected,sun_protected,^(\d+)-,
 GSE220998,any,.,unknown,,"Same batch-corrected table as GSE221000 (both experiments): plotted once, under GSE221000"
+GSE57768,title,^non-metastatic 12$,unknown,,"Recorded as a metastatic tumour from a non-metastatic patient: contradictory, left out"
+GSE57768,characteristics,tissue: metastatic tumor,cscc_metastatic,,microRNA. Titles name the patient group (metastatic / non-metastatic); the tissue field gives the sample
+GSE57768,characteristics,tissue: primary tumor,cscc_invasive,,
+GSE57768,characteristics,tissue: normal skin,normal_unspecified,,
+GSE207540,any,.,unknown,,"microRNA of cSCC epithelium 'in metastatic progression': every sample has the same description, so primaries and metastases cannot be told apart"
+GSE319968,characteristics,cell type: Macrophages,unknown,,"GeoMx macrophage AOIs: not epithelium, left out so stages compare like with like"
+GSE319968,characteristics,cell type: PanCK\.Vimentin,unknown,,"PanCK+/vimentin+ invasive-front AOIs: mixed compartment, left out"
+GSE319968,characteristics,group: Healthy,normal_unspecified,Patient (\d+),PanCK AOIs by region
+GSE319968,characteristics,group: Peritumoral,perilesional,Patient (\d+),
+GSE319968,characteristics,group: In situ,cscc_in_situ,Patient (\d+),
+GSE319968,characteristics,group: Tumor,cscc_invasive,Patient (\d+),
+GSE278935,characteristics,tissue portion: \w+_(CD45|SMA),unknown,,CD45 (immune) and SMA (stromal) AOIs: left out so stages compare epithelium with epithelium
+GSE278935,characteristics,tissue portion: premalignant_PanCK,actinic_keratosis,Patient_(\d+),"Premalignant (AK) portion next to early cSCC, epithelial AOI"
+GSE278935,characteristics,tissue portion: invasive_PanCK,cscc_invasive,Patient_(\d+),
+GSE286566,title,atypical keratosis,unknown,,Tape-strip microRNA. 'Atypical keratosis' is not a defined stage
+GSE284467,characteristics,group: Primary Control,normal_unspecified,,Normal skin controls for the sequenced primary tumours (not paired by ID)
+GSE273227,characteristics,disease: (HS|Cyst),other_condition,,Hidradenitis tunnels and epidermal cysts: not on the SP to cSCC axis
+GSE273227,characteristics,\(roi\): SCC Stroma,unknown,,Stromal ROI: left out so SCC epithelium is compared with epidermis
+GSE253980,characteristics,metastasis: (yes|no),cscc_invasive,Patient (\d+),Case-control: primary tumours of patients who did / did not metastasise; all are primary cSCC
+GSE262947,characteristics,paracancerous,perilesional,,"HPV-associated cSCC, scRNA of stromal and immune cells"
+GSE262947,title,^hpv,other_condition,,HPV lesion (bowenoid papulosis / warts)
+GSE207335,any,Healthy epidermis,normal_unspecified,,Healthy epidermis (multiome); the tumours are in sister series
+GSE88805,any,.,other_condition,,Cancer spliceome SuperSeries: 'CSCC' here is cervical SCC; no skin samples
+GSE158505,characteristics,tissue origin: Skin,cscc_invasive,,Tumour DNA (Fat1 study)
+GSE158505,any,.,other_condition,,"Lung, oesophagus and head and neck tumours"
+GSE158503,characteristics,tissue origin: Skin,cscc_invasive,,Tumour DNA (Fat1 study)
+GSE158503,any,.,other_condition,,"Lung, oesophagus and head and neck tumours"
+GSE150727,characteristics,tumor location: Metastatic,cscc_metastatic,,Targeted DNA sequencing of metastatic cSCC
+GSE150727,characteristics,tumor location: Localized,cscc_invasive,,
+GSE101192,source,cell line|keratinocytes,model_system,,Cell lines and cultured primary keratinocytes
+GSE101192,characteristics,grade: normal,normal_unspecified,,FFPE biopsies along cSCC evolution (microRNA): normal skin
+GSE101192,characteristics,grade: SE\b,sun_exposed,,SE = sun-exposed skin
+GSE101192,characteristics,grade: KIN,actinic_keratosis,,KIN I-III = keratinocyte intraepidermal neoplasia (AK grades)
+GSE101192,characteristics,grade: SCC\b,cscc_invasive,,
+GSE101192,characteristics,grade: n/a,unknown,,
+GSE85861,any,.,sun_protected,,"Healthy volunteers, sun-protected upper inner arm (checked: all samples)"
+GSE74758,characteristics,non-lesional skin \(control\),normal_unspecified,,Control skin from other people (HCS IDs differ from the tumours)
+GSE74859,characteristics,non-lesional skin \(control\),normal_unspecified,,Control skin from other people (HCS IDs differ from the tumours)
+GSE63107,source,treatmentday,unknown,,During ingenol mebutate treatment: not a disease stage
+GSE63107,source,uninvolved skin-pretreatment,perilesional,^(\d+)-,"Uninvolved skin of AK patients, before treatment"
+GSE63107,source,actinic keratosis skin-pretreatment,actinic_keratosis,^(\d+)-,
+GSE42677,characteristics,condition: normal epidermis,normal_unspecified,,Checked: the rule labels match the series design
+GSE34536,characteristics,adjacent healthy tissue,perilesional,^(\d+)_,microRNA. Adjacent healthy skin from the same patient
+GSE34536,characteristics,cutaneous squamous cell carcinoma,cscc_invasive,^(\d+)_,
+GSE2503,source,^no,normal_unspecified,,"cDNA arrays: no = normal skin, ak, scc"
+GSE2503,source,^ak,actinic_keratosis,,
+GSE2503,source,^scc,cscc_invasive,,
+GSE31,source,^Human epidermis,normal_unspecified,,SAGE libraries
+GSE31,source,^Unaffected epidermis,perilesional,,
+GSE31,source,^Affected epidermis,actinic_keratosis,,
+GSE31,source,Cultured,model_system,,

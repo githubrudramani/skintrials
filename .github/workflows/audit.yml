@@ -7,6 +7,7 @@ on:
       trials: {description: "Trials to draw", required: true, default: "100"}
       samples: {description: "GEO samples to draw", required: true, default: "200"}
       seed: {description: "Random seed (same seed and database = same sample)", required: true, default: "20261206"}
+      draw: {description: "Draw a new sample (false = only list series that need a label check)", type: boolean, default: true}
 permissions:
   contents: write
 jobs:
@@ -24,7 +25,8 @@ jobs:
             expr_cache
           key: skintrials-audit-${{ github.run_id }}
           restore-keys: skintrials-
-      - run: PYTHONPATH=. python scripts/audit_draw.py --trials ${{ inputs.trials }} --samples ${{ inputs.samples }} --seed ${{ inputs.seed }}
+      - if: ${{ inputs.draw }}
+        run: PYTHONPATH=. python scripts/audit_draw.py --trials ${{ inputs.trials }} --samples ${{ inputs.samples }} --seed ${{ inputs.seed }}
       - name: List series whose labels need a hand check
         run: PYTHONPATH=. python scripts/label_review.py
       - name: Commit the sample
