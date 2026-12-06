@@ -32,7 +32,7 @@ SINGLE_CELL = re.compile(r"single[- ]cell|scRNA|snRNA|10x genomics|chromium|drop
 DNA_MOLECULE = re.compile(r"genomic dna|\bdna\b", re.I)
 
 
-EXPR_VERSION = 10   # bump when loaders improve: datasets skipped by an older version are retried
+EXPR_VERSION = 11   # bump when loaders improve: datasets skipped by an older version are retried
 
 
 class Skip(Exception):
@@ -611,10 +611,18 @@ def load_supplementary_panels(gse: str, samples: list[dict]) -> list[Panel]:
                            f"columns like {ex_h} vs titles like {ex_t})"); continue
         cols = [c for c in num if str(c) in colmap]
         syms = _gene_symbols(df[idcol].tolist())
+        if sum(x is not None for x in syms) < SUPPL_MIN_GENES:     # try the other text columns and the index
+            for alt in [c for c in txt if c != idcol] + [None]:
+                vals_alt = df.index.tolist() if alt is None else df[alt].tolist()
+                cand = _gene_symbols([re.sub(r"^(gene|transcript)[-:]", "", str(v), flags=re.I) for v in vals_alt])
+                if sum(x is not None for x in cand) > sum(x is not None for x in syms):
+                    syms, idcol = cand, alt
         vals = df[cols].to_numpy(dtype=float)
         ok = np.array([s is not None for s in syms])
         if ok.sum() < SUPPL_MIN_GENES:
-            reasons.append(f"{name}: only {ok.sum()} rows mapped to genes"); continue
+            ex_ids = ", ".join(str(v) for v in (df[idcol] if idcol is not None else df.index).tolist()[:3])
+            reasons.append(f"{name}: only {ok.sum()} rows mapped to genes (id column {idcol!r}, values like {ex_ids}; "
+                           f"text columns {list(txt)[:5]})"); continue
         vals, syms = vals[ok], [s for s in syms if s]
         finite = vals[np.isfinite(vals)]
         sums = np.nansum(vals, axis=0)
