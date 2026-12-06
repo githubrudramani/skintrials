@@ -106,6 +106,31 @@ def _dataset_on_topic(states, title, summary) -> bool:
     return bool(_SKIN_DS.search(title) or _SKIN_DS.search(summary))
 
 
+def _cell_mix(conn, gse: str) -> dict | None:
+    """Share of each cell type by stage for a pseudo-bulked single-cell series (from <gse>.cells.json)."""
+    from . import expression
+    path = expression.CACHE_DIR / f"{gse}.cells.json"
+    if not path.exists():
+        return None
+    cells = json.loads(path.read_text())
+    states = {r["gsm"]: r["tissue_state"] for r in conn.execute(
+        "SELECT gsm, tissue_state FROM geo_series_samples WHERE gse=?", (gse,))}
+    from .genes import ORDER, SHORT
+    tot: dict = {}
+    for gsm, c in cells.items():
+        st = states.get(gsm)
+        if st not in ORDER:
+            continue
+        acc = tot.setdefault(SHORT[st], {})
+        for t, n in c.items():
+            acc[t] = acc.get(t, 0) + n
+    out = {}
+    for st in [SHORT[s] for s in ORDER if SHORT[s] in tot]:
+        n = sum(tot[st].values()) or 1
+        out[st] = {t: round(v / n, 3) for t, v in tot[st].items()} | {"_n": n}
+    return out or None
+
+
 def _datasets(conn):
     out = []
     for r in conn.execute("SELECT * FROM geo_series ORDER BY n_paired_patients DESC, max_states_per_patient DESC"):
@@ -119,6 +144,9 @@ def _datasets(conn):
             "pd": (r["pub_date"] or "").replace("/", "-")[:10],
             "rel": _dataset_on_topic(db.loads(r["states_present"]), r["title"], r["summary"]),
         })
+        mix = _cell_mix(conn, r["gse"])
+        if mix:
+            out[-1]["cells"] = mix
     return out
 
 
@@ -148,6 +176,7 @@ def _write_result(res, path: Path, sample: bool):
                 [row["stage"], float(row["value"]), row["patient_id"] or None, row["gsm"]])
     panels = [{"key": d["dataset"], "platform": d["platform"], "scale": d["scale"], "kw": d["kruskal_p"],
                "pp": d["n_paired_patients"], "paired": d["paired"], "recs": recs.get(d["dataset"], []),
+               **({"ct": True} if d.get("cell_type_panel") else {}),
                **({"used": d["genes_used"], "missing": d["genes_missing"]} if "genes_used" in d else {})}
               for d in res["datasets"]]
     path.write_text(json.dumps({"gene": res.get("gene") or res.get("set"), "panels": panels,

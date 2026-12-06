@@ -640,7 +640,7 @@ STAGES.forEach(k=>{const b=document.createElement("button");b.className="tog";b.
 
 /* ---------- genes and signatures ---------- */
 const geneCache={},gros=[];let GROUPS=[];
-const loadJSON=async id=>{if(!geneCache[id]){const r=await fetch(`data/${D.sample?"sample-genes":"genes"}/${encodeURIComponent(id)}.json`);if(!r.ok)throw new Error(r.status);geneCache[id]=await r.json()}return geneCache[id]};
+const loadJSON=async id=>{if(!geneCache[id]){const r=await fetch(`data/${D.sample?"sample-genes":"genes"}/${encodeURIComponent(id)}.json`);if(!r.ok)throw new Error(r.status);const G=await r.json();G.cts=G.panels.filter(p=>p.ct);G.panels=G.panels.filter(p=>!p.ct);geneCache[id]=G}return geneCache[id]};
 const fmtP=p=>p==null?"–":p<0.001?"p<0.001":"p="+(+p).toPrecision(2);
 const qnt=(s,f)=>{const pos=(s.length-1)*f,lo=Math.floor(pos),hi=Math.ceil(pos);return s[lo]+(s[hi]-s[lo])*(pos-lo)};
 const ginfo=g=>(D.gene_info||{})[g]||{};
@@ -698,20 +698,20 @@ async function showDetail(sel,standalone=false){
   box.innerHTML=`<div class="detail"><div class="dh"><div><h3>${esc(title)}</h3>${sub?`<p class="meta" style="max-width:90ch">${esc(sub)}</p>`:""}</div>${standalone?"":`<button class="btn" id="gclose">Close</button>`}</div><div id="gdp"><p class="meta">Loading…</p></div></div>`;
   if(!standalone){$("gclose").onclick=()=>{box.innerHTML=""};box.scrollIntoView({behavior:"smooth",block:"start"})}
   let G;try{G=await loadJSON(id)}catch(e){$("gdp").innerHTML=`<p class="meta">Couldn't load ${esc(id)}.</p>`;return}
-  const panels=(G.panels.length>=2?[pooledPanel(G)]:[]).concat(G.panels),base=gros.length;
+  const panels=(G.panels.length>=2?[pooledPanel(G)]:[]).concat(G.panels,G.cts||[]),base=gros.length;
   const meta=(G.meta||[]).filter(m=>m.k>=1);
   $("gdp").innerHTML=(meta.length?`<article class="gp forest"><header><h3>Consistency across datasets</h3><span class="tag">Hedges' g, random effects</span></header>
     <div class="filters" id="fcomp" style="margin:4px 0 6px">${meta.map((m,i)=>`<button class="tog" data-i="${i}" aria-pressed="${i===fdef(meta)}">${esc(m.comparison)} <small style="margin:0">(${m.k})</small></button>`).join(" ")}</div>
     <div class="figF"><svg id="fsvg" role="img" aria-label="Forest plot"></svg></div><p class="meta" id="fsum"></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="fdl">Download effect sizes (CSV)</button><button class="btn" id="pdl">Download sample values (CSV)</button></div></article>`:"")+`<div class="grid2">`+panels.map((p,i)=>`<article class="gp${p.pooled?" pooled":""}"><header><h3>${p.pooled?"All datasets":`<a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${esc(String(p.key).split("-")[0])}">${esc(p.key)}</a>`}</h3><span class="tag">${esc(p.platform)}</span>${p.used?`<span class="tag" title="${esc(p.used.join(", "))}">${esc(p.used.length)} genes in score</span>`:""}${p.kw!=null?`<span class="tag${p.kw<0.05?" sig":""}">Kruskal–Wallis ${fmtP(p.kw)}</span>`:""}${p.pp?`<span class="tag">${esc(p.pp)} paired patients</span>`:""}</header><div class="fig3"><svg id="gd${i}" role="img" aria-label="${esc(title)} in ${esc(p.key)}"></svg></div>${p.paired&&p.paired.length?`<div class="cmp">${p.paired.map(x=>`<span class="${x.wilcoxon_p!=null&&x.wilcoxon_p<0.05?"s":""}">${esc(x.comparison)}: ${x.median_difference>0?"+":""}${esc(x.median_difference)} (n=${esc(x.n_patients)}${x.wilcoxon_p!=null?", "+fmtP(x.wilcoxon_p):""})</span>`).join("")}</div>`:""}</article>`).join("")+`</div>`+
-    (G.panels.some(p=>/pseudo-bulk/.test(p.platform))?`<p class="meta">Single-cell datasets are shown as pseudo-bulk: all cells of a sample summed, then log2 CPM. A difference between stages there can come from a change in which cells are present as well as from a change inside cells.</p>`:"")+
+    (G.panels.some(p=>/pseudo-bulk/.test(p.platform))?`<p class="meta">Single-cell datasets are shown as pseudo-bulk: all cells of a sample summed, then log2 CPM. A difference between stages there can come from a change in which cells are present as well as from a change inside cells. The panels marked "only" repeat the comparison within one cell type (cells typed by marker genes), which separates the two; they are not pooled with the other datasets.</p>${cellMix(G)}`:"")+
     ((G.skipped||[]).length?`<p class="meta">${G.skipped.length} datasets skipped (no data for this ${sel.t==="set"?"signature":"gene"}, too few stages, or no usable expression file).</p>`:"");
   panels.forEach((p,i)=>observe($("gd"+i),p));
   if(meta.length){let cur=fdef(meta);const draw=()=>forest($("fsvg"),meta[cur],sel.t==="set");
     $("fcomp").querySelectorAll("button").forEach(b=>b.onclick=()=>{cur=+b.dataset.i;$("fcomp").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));draw()});
     const o=new ResizeObserver(draw);o.observe($("fsvg"));gros.push(o);
     $("fdl").onclick=()=>downloadCSV(`${id}_effect_sizes.csv`,[["comparison","dataset","design","reference_stages","hedges_g","ci_low","ci_high","n_first_stage","n_reference","weight","pooled_g","pooled_ci_low","pooled_ci_high","p","q_bh","i2_percent","method"],...meta.flatMap(m=>m.studies.map(st=>[m.comparison,st.key,st.design||"",(st.ref||[]).join("; "),st.g,st.lo,st.hi,st.n,st.n_ref,st.w,m.g,m.lo,m.hi,m.p,m.q??"",m.i2,m.method||""]))]);
-    $("pdl").onclick=()=>downloadCSV(`${id}_by_stage.csv`,[["dataset","platform","scale","gsm","patient_id","stage","value"],...G.panels.flatMap(p=>p.recs.map(r=>[p.key,p.platform,p.scale,r[3],r[2]||"",r[0],r[1]]))]);}
+    $("pdl").onclick=()=>downloadCSV(`${id}_by_stage.csv`,[["dataset","platform","scale","gsm","patient_id","stage","value"],...G.panels.concat(G.cts||[]).flatMap(p=>p.recs.map(r=>[p.key,p.platform,p.scale,r[3],r[2]||"",r[0],r[1]]))]);}
 }
 const fdef=meta=>{const pref=["AK vs SP","cSCC vs non-lesional","AK vs non-lesional","SD vs SP"];for(const c of pref){const i=meta.findIndex(m=>m.comparison===c&&m.k>=2);if(i>=0)return i}return 0};
 function forest(svg,m,isSet){
@@ -735,6 +735,12 @@ function forest(svg,m,isSet){
 }
 const trialRows=rows=>[["registry","trial_id","title","status","phase","study_type","start_year","first_posted","last_update","sponsor","sponsor_class","enrolment","stages","agents","combinations_in_one_arm","placebo_controlled","other_interventions","intervention_types","immunosuppressed","countries","has_results","linked_papers","on_topic","immunosuppressed_groups","high_risk_features","keratoacanthoma","url"],
   ...rows.map(t=>[REG[t.src||"ctgov"],t.id,t.t,t.s,t.ph,t.ty,t.y,t.fp||"",t.lu||"",t.sp,t.sc,t.n??"",t.st.join("; "),(t.ag||[]).join("; "),(t.cb||[]).map(c=>c.join(" + ")).join("; "),t.pl?"yes":"no",(t.oi||[]).join("; "),(t.it||[]).join("; "),t.imm?"yes":"no",(t.c||[]).join("; "),t.res?"yes":"no",t.np,t.rel===false?"no":"yes",(t.imt||[]).join("; "),(t.hr||[]).join("; "),t.ka?"yes":"no",tURL(t)])];
+// cell composition (share of typed cells) by stage, for the single-cell datasets shown
+function cellMix(G){const ids=[...new Set(G.panels.filter(p=>/pseudo-bulk/.test(p.platform)).map(p=>String(p.key).split("-")[0]))];
+  return ids.map(id=>{const d=(D.allDatasets||D.datasets).find(x=>x.id===id);if(!d||!d.cells)return "";
+    const rows=Object.entries(d.cells).map(([st,mix])=>`<tr><td>${esc(st)}</td>${CT.map(t=>`<td class="num">${mix[t]!=null?Math.round(mix[t]*100)+"%":"–"}</td>`).join("")}<td class="num">${fmt(mix._n||0)}</td></tr>`).join("");
+    return `<div class="scroll"><table class="stack" style="font-size:13px"><caption style="text-align:left;color:var(--ink2);padding:4px 0">${esc(id)}: cell mix by stage (share of all cells)</caption><thead><tr><th>Stage</th>${CT.map(t=>`<th class="num">${esc(t)}</th>`).join("")}<th class="num">Cells</th></tr></thead><tbody>${rows}</tbody></table></div>`}).join("")}
+const CT=["keratinocytes","fibroblasts","T / NK cells","myeloid","endothelial","unassigned"];
 function csvCell(v){v=v==null?"":String(v);return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v}
 // inside the Claude artifact viewer files go through its downloads capability; elsewhere (GitHub Pages) a normal link
 let DL=null;if(window.claude&&typeof window.claude.use==="function")window.claude.use("downloads").then(x=>{DL=x}).catch(()=>{});

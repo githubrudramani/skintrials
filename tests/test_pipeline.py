@@ -832,3 +832,45 @@ def test_trial_features_and_ka():
                                    "Exclusion Criteria: organ transplant recipients"))["imm"] == []
     assert F.classify("Intralesional methotrexate for keratoacanthoma")["ka"]
     assert geo.rule_state({"title": "Keratoacanthoma, patient 3", "source": "", "characteristics": {}}) == "keratoacanthoma"
+
+
+def test_singlecell_cell_types(monkeypatch, tmp_path):
+    import gzip as gz
+    import numpy as np
+    from skintrials import singlecell as sc
+    monkeypatch.setattr(expression, "CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setattr(expression, "SUPPL_MIN_GENES", 2)
+    monkeypatch.setattr(sc, "MIN_CELLS", 2)
+    monkeypatch.setattr(sc, "MIN_UMI", 10)
+    genes = ["KRT5", "KRT14", "CD3D", "CD3E", "TP53"]
+    annot = "GeneID\tSymbol\tSynonyms\tEnsemblGeneID\n" + "".join(f"{i}\t{g}\t\t\n" for i, g in enumerate(genes, 1))
+    monkeypatch.setattr(expression, "_download", lambda url, params=None: annot.encode())
+
+    def sample(d, gsm, tp53):
+        # 3 keratinocytes (KRT5/KRT14 high) and 3 T cells (CD3D/CD3E high); TP53 differs by sample in T cells only
+        rows = []
+        for c in range(1, 4):
+            rows += [(1, c, 50), (2, c, 50), (5, c, 10)]
+        for c in range(4, 7):
+            rows += [(3, c, 40), (4, c, 40), (5, c, tp53)]
+        mtx = "%%MatrixMarket matrix coordinate integer general\n" + f"5 6 {len(rows)}\n" + \
+              "".join(f"{r} {c} {v}\n" for r, c, v in rows)
+        (d / f"{gsm}_matrix.mtx.gz").write_bytes(gz.compress(mtx.encode()))
+        (d / f"{gsm}_features.tsv.gz").write_bytes(gz.compress("".join(f"E{g}\t{g}\tGene Expression\n" for g in genes).encode()))
+        return sorted(d.glob(f"{gsm}_*"))
+    src = tmp_path / "src"
+    src.mkdir()
+    files = {"GSM1": sample(src, "GSM1", 5), "GSM2": sample(src, "GSM2", 60)}
+    monkeypatch.setattr(sc, "_per_sample_files", lambda gsm, d, budget: files[gsm])
+    monkeypatch.setattr(sc, "_from_raw_tar", lambda *a: {})
+    ps = sc.load_pseudobulk_panels("GSE8", [{"gsm": "GSM1", "state": "sun_protected"}, {"gsm": "GSM2", "state": "actinic_keratosis"}])
+    keys = [p.key for p in ps]
+    assert keys == ["GSE8", "GSE8-keratinocytes", "GSE8-tnk"] and ps[1].kind == "celltype"
+    cells = json.loads((tmp_path / "cache" / "GSE8.cells.json").read_text())
+    assert cells["GSM1"]["keratinocytes"] == 3 and cells["GSM1"]["T / NK cells"] == 3
+    t = ps[2]
+    tp = dict(zip(t.samples, 2 ** t.row("TP53") - 1))
+    assert tp["GSM2"] > tp["GSM1"] * 5                       # the T-cell panel sees the T-cell change
+    k = ps[1]
+    kp = dict(zip(k.samples, 2 ** k.row("TP53") - 1))
+    assert abs(kp["GSM2"] - kp["GSM1"]) < 1                  # keratinocytes unchanged

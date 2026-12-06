@@ -32,7 +32,7 @@ SINGLE_CELL = re.compile(r"single[- ]cell|scRNA|snRNA|10x genomics|chromium|drop
 DNA_MOLECULE = re.compile(r"genomic dna|\bdna\b", re.I)
 
 
-EXPR_VERSION = 12   # bump when loaders improve: datasets skipped by an older version are retried
+EXPR_VERSION = 13   # bump when loaders improve: datasets skipped by an older version are retried
 
 
 class Skip(Exception):
@@ -44,7 +44,7 @@ class Panel:
     key: str            # e.g. "GSE12345" or "GSE12345-GPL570"
     gse: str
     platform: str
-    kind: str           # "array" | "rnaseq"
+    kind: str           # "array" | "rnaseq" | "singlecell" | "celltype" (one cell type of a single-cell set)
     scale: str          # y-axis label
     genes: np.ndarray   # upper-case symbols
     samples: np.ndarray # GSM ids
@@ -674,7 +674,8 @@ def _load_cached(gse: str) -> list[Panel] | None:
     for f in files:
         z = np.load(f, allow_pickle=False)
         m = json.loads(str(z["meta"]))
-        if m["platform"].startswith("authors' table") and m.get("v", 0) < 12:
+        if (m["platform"].startswith("authors' table") and m.get("v", 0) < 12) or \
+                (m["kind"] == "singlecell" and m.get("v", 0) < 13):   # single-cell: re-read to split cell types
             for g in files:     # authors' tables cached before compartments were split: read them again
                 g.unlink(missing_ok=True)
             return None
@@ -700,10 +701,10 @@ def panels_for(gse: str, data_type: str, fetch: bool = True, samples: list[dict]
     try:
         dt = (data_type or "").lower()
         if single_cell:
-            from .singlecell import load_pseudobulk_panel
+            from .singlecell import load_pseudobulk_panels
             if samples is None:
                 raise Skip("single-cell dataset: sample list needed for pseudo-bulking")
-            panels = [load_pseudobulk_panel(gse, samples)]
+            panels = load_pseudobulk_panels(gse, samples)
         elif "by array" in dt:
             panels = load_array_panels(gse)
         elif "sequencing" in dt:

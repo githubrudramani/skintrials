@@ -407,14 +407,17 @@ def _report(label, title, stem, panels, skipped, out_dir, max_panels, extra_cols
     for p in panels:
         _z(p["records"])
         p["stats"] = panel_stats(p["records"])
-    panels.sort(key=lambda p: (-p["stats"]["n_paired_patients"], -len(p["records"])))
+    # cell-type panels of single-cell sets re-use the same samples as their whole-sample panel:
+    # shown on their own, never pooled or counted again in the meta-analysis
+    panels.sort(key=lambda p: (p.get("kind") == "celltype", -p["stats"]["n_paired_patients"], -len(p["records"])))
+    main = [p for p in panels if p.get("kind") != "celltype"]
     pooled = None
-    if len(panels) >= 2:
+    if len(main) >= 2:
         recs = [dict(x, value=x["z"], patient=f"{p['key']}:{x['patient']}" if x["patient"] else None)
-                for p in panels for x in p["records"]]
+                for p in main for x in p["records"]]
         for x in recs:
             x["z"] = x["value"]
-        pooled = {"records": recs, "n_datasets": len(panels), "stats": panel_stats(recs)}
+        pooled = {"records": recs, "n_datasets": len(main), "stats": panel_stats(recs)}
     out_dir = Path(out_dir)
     png, csv_path = out_dir / f"{stem}_by_stage.png", out_dir / f"{stem}_by_stage.csv"
     plot(title, panels, pooled, png, max_panels)
@@ -427,10 +430,11 @@ def _report(label, title, stem, panels, skipped, out_dir, max_panels, extra_cols
                 w.writerow([p["key"], p["platform"], x["gsm"], x["patient"], x["state"],
                             round(x["value"], 4), p["scale"], round(x["z"], 4)])
     return {
-        "found": True, "datasets_used": len(panels), "meta": meta_analysis(panels),
+        "found": True, "datasets_used": len(main), "meta": meta_analysis(main),
         "pooled": pooled and {"by_stage_z": pooled["stats"]["by_stage"], "kruskal_p": pooled["stats"]["kruskal_p"],
                               "paired_z": pooled["stats"]["paired"]},
         "datasets": [{"dataset": p["key"], "title": p["title"], "platform": p["platform"], "scale": p["scale"],
+                      "cell_type_panel": p.get("kind") == "celltype",
                       **({"genes_used": p["genes_used"], "genes_missing": p["genes_missing"]} if extra_cols else {}),
                       **p["stats"],
                       "url": f"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc={p['gse']}"} for p in panels],
