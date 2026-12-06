@@ -57,40 +57,87 @@ def hedges_g(a, b):
 
 
 def random_effects(effects):
-    """DerSimonian-Laird pooling of [(g, var), ...] -> pooled g, 95% CI, two-sided p, I² (%), tau²."""
+    """Random-effects pooling of [(g, var), ...]. tau² by DerSimonian-Laird; the 95% CI and p use the
+    Hartung-Knapp-Sidik-Jonkman adjustment (t distribution, k-1 df, never narrower than DL), which keeps
+    its error rate with few datasets. With one dataset the result is that dataset's own estimate."""
     from scipy import stats
-    g = np.array([e[0] for e in effects])
-    v = np.array([e[1] for e in effects])
+    g = np.array([e[0] for e in effects], float)
+    v = np.array([e[1] for e in effects], float)
+    k = len(g)
+    if k == 1:
+        se = float(np.sqrt(v[0]))
+        return {"g": float(g[0]), "lo": float(g[0] - 1.96 * se), "hi": float(g[0] + 1.96 * se),
+                "p": float(2 * stats.norm.sf(abs(g[0] / se))), "i2": 0.0, "tau2": 0.0, "weights": [1.0],
+                "method": "single dataset"}
     w = 1 / v
     fixed = (w * g).sum() / w.sum()
     q = float((w * (g - fixed) ** 2).sum())
-    df = len(g) - 1
+    df = k - 1
     c = w.sum() - (w ** 2).sum() / w.sum()
-    tau2 = max(0.0, (q - df) / c) if df > 0 and c > 0 else 0.0
+    tau2 = max(0.0, (q - df) / c) if c > 0 else 0.0
     ws = 1 / (v + tau2)
     mu = float((ws * g).sum() / ws.sum())
-    se = float(np.sqrt(1 / ws.sum()))
-    p = float(2 * stats.norm.sf(abs(mu / se)))
-    i2 = max(0.0, (q - df) / q * 100) if q > 0 and df > 0 else 0.0
-    return {"g": mu, "lo": mu - 1.96 * se, "hi": mu + 1.96 * se, "p": p, "i2": i2, "tau2": tau2,
-            "weights": list(ws / ws.sum())}
+    se_dl = float(np.sqrt(1 / ws.sum()))
+    q_hk = float((ws * (g - mu) ** 2).sum() / df)
+    se = se_dl * np.sqrt(max(1.0, q_hk))
+    t = stats.t.ppf(0.975, df)
+    p = float(2 * stats.t.sf(abs(mu / se), df))
+    i2 = max(0.0, (q - df) / q * 100) if q > 0 else 0.0
+    return {"g": mu, "lo": mu - t * se, "hi": mu + t * se, "p": p, "i2": i2, "tau2": tau2,
+            "weights": list(ws / ws.sum()), "method": "random effects (DL tau², HKSJ CI)"}
+
+
+def effect_size(records, hi_states, ref_states):
+    """Hedges' g for one dataset, with patients as the unit:
+    - several samples of one patient in one group are averaged (no pseudo-replication);
+    - when >= 3 patients have both groups and they make up at least half of each group, the paired
+      (matched-groups) form is used on those patients: g from the mean difference over the average SD,
+      variance (1/n + g²/2n)·2(1-r), r = correlation of the pairs (Borenstein et al. 2009, ch. 4);
+    - otherwise the two-group form on patient means.
+    -> dict(g, v, n, n_ref, design) or None."""
+    def units(states):
+        per = defaultdict(list)
+        for x in records:
+            if x["state"] in states:
+                per[x["patient"] or "gsm:" + x["gsm"]].append(x["value"])
+        return {u: float(np.mean(vs)) for u, vs in per.items()}
+    a, b = units(ref_states), units(hi_states)
+    both = sorted(set(a) & set(b) - {u for u in a if u.startswith("gsm:")})
+    if len(both) >= 3 and len(both) >= len(a) / 2 and len(both) >= len(b) / 2:
+        xa, xb = np.array([a[u] for u in both]), np.array([b[u] for u in both])
+        n = len(both)
+        s_av = np.sqrt((xa.var(ddof=1) + xb.var(ddof=1)) / 2)
+        if s_av > 1e-12 and xa.std() > 1e-12 and xb.std() > 1e-12:
+            r = float(np.clip(np.corrcoef(xa, xb)[0, 1], -0.99, 0.99))
+            d = (xb.mean() - xa.mean()) / s_av
+            j = 1 - 3 / (4 * (n - 1) - 1)
+            g = j * d
+            v = j * j * (1 / n + d * d / (2 * n)) * 2 * (1 - r)
+            return {"g": float(g), "v": float(v), "n": n, "n_ref": n, "design": f"paired, {n} patients"}
+    # patients sampled in both groups would not be independent: use them in one group only (the smaller)
+    for u in set(a) & set(b):
+        (a if len(a) <= len(b) else b).pop(u)
+    r = hedges_g(list(a.values()), list(b.values()))
+    if not r:
+        return None
+    g, v, n1, n2 = r
+    return {"g": g, "v": v, "n": n2, "n_ref": n1, "design": "two groups"}
 
 
 def meta_analysis(panels) -> list[dict]:
-    """Per comparison: Hedges' g in every dataset that has both groups (>= 2 samples each), pooled with a
-    random-effects model. Samples are treated as independent (patient pairing is not used here)."""
+    """Per comparison: Hedges' g in every dataset that has both groups (>= 2 patients each; see
+    effect_size), pooled with random_effects."""
     out = []
     for label, hi_states, ref_states in COMPARISONS:
         studies = []
         for p in panels:
-            a = [x["value"] for x in p["records"] if x["state"] in ref_states]
-            b = [x["value"] for x in p["records"] if x["state"] in hi_states]
-            r = hedges_g(a, b)
+            r = effect_size(p["records"], hi_states, ref_states)
             if r:
-                g, v, n1, n2 = r
-                se = np.sqrt(v)
-                studies.append({"key": p["key"], "g": round(g, 3), "lo": round(g - 1.96 * se, 3),
-                                "hi": round(g + 1.96 * se, 3), "n_ref": n1, "n": n2, "_v": v})
+                se = np.sqrt(r["v"])
+                ref_present = sorted({x["state"] for x in p["records"] if x["state"] in ref_states})
+                studies.append({"key": p["key"], "g": round(r["g"], 3), "lo": round(r["g"] - 1.96 * se, 3),
+                                "hi": round(r["g"] + 1.96 * se, 3), "n_ref": r["n_ref"], "n": r["n"],
+                                "design": r["design"], "ref": [SHORT.get(x, x) for x in ref_present], "_v": r["v"]})
         if not studies:
             continue
         pooled = random_effects([(s["g"], s["_v"]) for s in studies])
@@ -99,7 +146,8 @@ def meta_analysis(panels) -> list[dict]:
             del s["_v"]
         out.append({"comparison": label, "k": len(studies), "g": round(pooled["g"], 3),
                     "lo": round(pooled["lo"], 3), "hi": round(pooled["hi"], 3),
-                    "p": float(f"{pooled['p']:.3g}"), "i2": round(pooled["i2"], 1), "studies": studies})
+                    "p": float(f"{pooled['p']:.3g}"), "i2": round(pooled["i2"], 1), "method": pooled["method"],
+                    "studies": studies})
     return out
 
 
@@ -388,7 +436,8 @@ def _report(label, title, stem, panels, skipped, out_dir, max_panels, extra_cols
         "skipped": skipped, "plot": str(png.resolve()), "csv": str(csv_path.resolve()),
         "notes": "Values are on each dataset's own scale; pooled panel uses within-dataset z-scores. "
                  "Paired = same patient, Wilcoxon signed-rank (needs >= 5 patients for a p-value). "
-                 "meta = Hedges' g per dataset pooled with a DerSimonian-Laird random-effects model "
+                 "meta = Hedges' g per dataset with patients as the unit (paired when the same patients are "
+                 "in both groups), pooled by random effects with Hartung-Knapp-Sidik-Jonkman CIs "
                  "(positive g = higher in the first-named stage).",
     }
 
