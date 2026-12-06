@@ -1,0 +1,886 @@
+gse,gsm,state,patient,labeller,title,source,characteristics
+GSE319968,GSM9530497,model_system,1,rules,DSP-1001660008760-D-A02.dcc Patient 1 Macrophages Healthy,Macrophages,group: Healthy; cell type: Macrophages
+GSE319968,GSM9530498,normal_unspecified,1,rules,DSP-1001660008760-D-A03.dcc Patient 1 PanCK Healthy,PanCK,group: Healthy; cell type: PanCK
+GSE319968,GSM9530499,cscc_in_situ,1,rules,DSP-1001660008760-D-A05.dcc Patient 1 PanCK In situ,PanCK,group: In situ; cell type: PanCK
+GSE319968,GSM9530500,model_system,1,rules,DSP-1001660008760-D-A06.dcc Patient 1 Macrophages Invasive front,Macrophages,group: Invasive front; cell type: Macrophages
+GSE319968,GSM9530501,unknown,1,rules,DSP-1001660008760-D-A07.dcc Patient 1 PanCK Invasive front,PanCK.Vimentin,group: Invasive front; cell type: PanCK.Vimentin
+GSE319968,GSM9530502,model_system,1,rules,DSP-1001660008760-D-A09.dcc Patient 1 Macrophages Peritumoral,Macrophages,group: Peritumoral; cell type: Macrophages
+GSE319968,GSM9530503,perilesional,1,rules,DSP-1001660008760-D-A10.dcc Patient 1 PanCK Peritumoral,PanCK,group: Peritumoral; cell type: PanCK
+GSE319968,GSM9530504,model_system,1,rules,DSP-1001660008760-D-A11.dcc Patient 1 Macrophages Tumor,Macrophages,group: Tumor; cell type: Macrophages
+GSE319968,GSM9530505,cscc_invasive,1,rules,DSP-1001660008760-D-A12.dcc Patient 1 PanCK Tumor,PanCK,group: Tumor; cell type: PanCK
+GSE319968,GSM9530506,model_system,1,rules,DSP-1001660008760-D-B01.dcc Patient 1 Macrophages Healthy,Macrophages,group: Healthy; cell type: Macrophages
+GSE319968,GSM9530507,normal_unspecified,1,rules,DSP-1001660008760-D-B02.dcc Patient 1 PanCK Healthy,PanCK,group: Healthy; cell type: PanCK
+GSE319968,GSM9530508,cscc_in_situ,1,rules,DSP-1001660008760-D-B04.dcc Patient 1 PanCK In situ,PanCK,group: In situ; cell type: PanCK
+GSE319968,GSM9530509,model_system,1,rules,DSP-1001660008760-D-B05.dcc Patient 1 Macrophages Invasive front,Macrophages,group: Invasive front; cell type: Macrophages
+GSE319968,GSM9530510,unknown,1,rules,DSP-1001660008760-D-B06.dcc Patient 1 PanCK Invasive front,PanCK.Vimentin,group: Invasive front; cell type: PanCK.Vimentin
+GSE319968,GSM9530511,model_system,1,rules,DSP-1001660008760-D-B08.dcc Patient 1 Macrophages Peritumoral,Macrophages,group: Peritumoral; cell type: Macrophages
+GSE319968,GSM9530512,perilesional,1,rules,DSP-1001660008760-D-B09.dcc Patient 1 PanCK Peritumoral,PanCK,group: Peritumoral; cell type: PanCK
+GSE319968,GSM9530513,model_system,1,rules,DSP-1001660008760-D-B10.dcc Patient 1 Macrophages Tumor,Macrophages,group: Tumor; cell type: Macrophages
+GSE319968,GSM9530514,cscc_invasive,1,rules,DSP-1001660008760-D-B11.dcc Patient 1 PanCK Tumor,PanCK,group: Tumor; cell type: PanCK
+GSE319968,GSM9530515,normal_unspecified,1,rules,DSP-1001660008760-D-C01.dcc Patient 1 PanCK Healthy,PanCK,group: Healthy; cell type: PanCK
+GSE319968,GSM9530516,cscc_in_situ,1,rules,DSP-1001660008760-D-C03.dcc Patient 1 PanCK In situ,PanCK,group: In situ; cell type: PanCK
+GSE319968,GSM9530517,model_system,1,rules,DSP-1001660008760-D-C04.dcc Patient 1 Macrophages Invasive front,Macrophages,group: Invasive front; cell type: Macrophages
+GSE319968,GSM9530518,unknown,1,rules,DSP-1001660008760-D-C05.dcc Patient 1 PanCK Invasive front,PanCK.Vimentin,group: Invasive front; cell type: PanCK.Vimentin
+GSE319968,GSM9530519,model_system,1,rules,DSP-1001660008760-D-C07.dcc Patient 1 Macrophages Peritumoral,Macrophages,group: Peritumoral; cell type: Macrophages
+GSE319968,GSM9530520,perilesional,1,rules,DSP-1001660008760-D-C08.dcc Patient 1 PanCK Peritumoral,PanCK,group: Peritumoral; cell type: PanCK
+GSE319968,GSM9530521,model_system,1,rules,DSP-1001660008760-D-C09.dcc Patient 1 Macrophages Tumor,Macrophages,group: Tumor; cell type: Macrophages
+GSE319968,GSM9530522,cscc_invasive,1,rules,DSP-1001660008760-D-C10.dcc Patient 1 PanCK Tumor,PanCK,group: Tumor; cell type: PanCK
+GSE319968,GSM9530523,model_system,1,rules,DSP-1001660008760-D-C11.dcc Patient 1 Macrophages Invasive front,Macrophages,group: Invasive front; cell type: Macrophages
+GSE319968,GSM9530524,unknown,1,rules,DSP-1001660008760-D-C12.dcc Patient 1 PanCK Invasive front,PanCK.Vimentin,group: Invasive front; cell type: PanCK.Vimentin
+GSE319968,GSM9530525,model_system,1,rules,DSP-1001660008760-D-D02.dcc Patient 1 Macrophages Tumor,Macrophages,group: Tumor; cell type: Macrophages
+GSE319968,GSM9530526,cscc_invasive,1,rules,DSP-1001660008760-D-D03.dcc Patient 1 PanCK Tumor,PanCK,group: Tumor; cell type: PanCK
+GSE319968,GSM9530527,model_system,1,rules,DSP-1001660008760-D-D04.dcc Patient 1 Macrophages Invasive front,Macrophages,group: Invasive front; cell type: Macrophages
+GSE319968,GSM9530528,unknown,1,rules,DSP-1001660008760-D-D05.dcc Patient 1 PanCK Invasive front,PanCK.Vimentin,group: Invasive front; cell type: PanCK.Vimentin
+GSE319968,GSM9530529,model_system,1,rules,DSP-1001660008760-D-D07.dcc Patient 1 Macrophages Tumor,Macrophages,group: Tumor; cell type: Macrophages
+GSE319968,GSM9530530,cscc_invasive,1,rules,DSP-1001660008760-D-D08.dcc Patient 1 PanCK Tumor,PanCK,group: Tumor; cell type: PanCK
+GSE319968,GSM9530531,model_system,2,rules,DSP-1001660008763-C-A02.dcc Patient 2 Macrophages Healthy,Macrophages,group: Healthy; cell type: Macrophages
+GSE319968,GSM9530532,normal_unspecified,2,rules,DSP-1001660008763-C-A03.dcc Patient 2 PanCK Healthy,PanCK,group: Healthy; cell type: PanCK
+GSE319968,GSM9530533,cscc_in_situ,2,rules,DSP-1001660008763-C-A05.dcc Patient 2 PanCK In situ,PanCK,group: In situ; cell type: PanCK
+GSE319968,GSM9530534,model_system,2,rules,DSP-1001660008763-C-A09.dcc Patient 2 Macrophages Peritumoral,Macrophages,group: Peritumoral; cell type: Macrophages
+GSE319968,GSM9530535,perilesional,2,rules,DSP-1001660008763-C-A10.dcc Patient 2 PanCK Peritumoral,PanCK,group: Peritumoral; cell type: PanCK
+GSE319968,GSM9530536,model_system,2,rules,DSP-1001660008763-C-A11.dcc Patient 2 Macrophages Tumor,Macrophages,group: Tumor; cell type: Macrophages
+GSE319968,GSM9530537,cscc_invasive,2,rules,DSP-1001660008763-C-A12.dcc Patient 2 PanCK Tumor,PanCK,group: Tumor; cell type: PanCK
+GSE319968,GSM9530538,model_system,2,rules,DSP-1001660008763-C-B01.dcc Patient 2 Macrophages Healthy,Macrophages,group: Healthy; cell type: Macrophages
+GSE319968,GSM9530539,normal_unspecified,2,rules,DSP-1001660008763-C-B02.dcc Patient 2 PanCK Healthy,PanCK,group: Healthy; cell type: PanCK
+GSE319968,GSM9530540,model_system,2,rules,DSP-1001660008763-C-B03.dcc Patient 2 Macrophages In situ,Macrophages,group: In situ; cell type: Macrophages
+GSE319968,GSM9530541,cscc_in_situ,2,rules,DSP-1001660008763-C-B04.dcc Patient 2 PanCK In situ,PanCK,group: In situ; cell type: PanCK
+GSE319968,GSM9530542,model_system,2,rules,DSP-1001660008763-C-B05.dcc Patient 2 Macrophages Invasive front,Macrophages,group: Invasive front; cell type: Macrophages
+GSE319968,GSM9530543,unknown,2,rules,DSP-1001660008763-C-B06.dcc Patient 2 PanCK Invasive front,PanCK.Vimentin,group: Invasive front; cell type: PanCK.Vimentin
+GSE319968,GSM9530544,model_system,2,rules,DSP-1001660008763-C-B08.dcc Patient 2 Macrophages Peritumoral,Macrophages,group: Peritumoral; cell type: Macrophages
+GSE319968,GSM9530545,perilesional,2,rules,DSP-1001660008763-C-B09.dcc Patient 2 PanCK Peritumoral,PanCK,group: Peritumoral; cell type: PanCK
+GSE319968,GSM9530546,model_system,2,rules,DSP-1001660008763-C-B10.dcc Patient 2 Macrophages Tumor,Macrophages,group: Tumor; cell type: Macrophages
+GSE319968,GSM9530547,cscc_invasive,2,rules,DSP-1001660008763-C-B11.dcc Patient 2 PanCK Tumor,PanCK,group: Tumor; cell type: PanCK
+GSE319968,GSM9530548,model_system,2,rules,DSP-1001660008763-C-B12.dcc Patient 2 Macrophages Healthy,Macrophages,group: Healthy; cell type: Macrophages
+GSE319968,GSM9530549,normal_unspecified,2,rules,DSP-1001660008763-C-C01.dcc Patient 2 PanCK Healthy,PanCK,group: Healthy; cell type: PanCK
+GSE319968,GSM9530550,model_system,2,rules,DSP-1001660008763-C-C02.dcc Patient 2 Macrophages In situ,Macrophages,group: In situ; cell type: Macrophages
+GSE319968,GSM9530551,cscc_in_situ,2,rules,DSP-1001660008763-C-C03.dcc Patient 2 PanCK In situ,PanCK,group: In situ; cell type: PanCK
+GSE319968,GSM9530552,model_system,2,rules,DSP-1001660008763-C-C04.dcc Patient 2 Macrophages Invasive front,Macrophages,group: Invasive front; cell type: Macrophages
+GSE319968,GSM9530553,unknown,2,rules,DSP-1001660008763-C-C05.dcc Patient 2 PanCK Invasive front,PanCK.Vimentin,group: Invasive front; cell type: PanCK.Vimentin
+GSE319968,GSM9530554,model_system,2,rules,DSP-1001660008763-C-C07.dcc Patient 2 Macrophages Peritumoral,Macrophages,group: Peritumoral; cell type: Macrophages
+GSE319968,GSM9530555,perilesional,2,rules,DSP-1001660008763-C-C08.dcc Patient 2 PanCK Peritumoral,PanCK,group: Peritumoral; cell type: PanCK
+GSE319968,GSM9530556,cscc_invasive,2,rules,DSP-1001660008763-C-C10.dcc Patient 2 PanCK Tumor,PanCK,group: Tumor; cell type: PanCK
+GSE319968,GSM9530557,model_system,2,rules,DSP-1001660008763-C-C11.dcc Patient 2 Macrophages Invasive front,Macrophages,group: Invasive front; cell type: Macrophages
+GSE319968,GSM9530558,unknown,2,rules,DSP-1001660008763-C-C12.dcc Patient 2 PanCK Invasive front,PanCK.Vimentin,group: Invasive front; cell type: PanCK.Vimentin
+GSE319968,GSM9530559,model_system,2,rules,DSP-1001660008763-C-D02.dcc Patient 2 Macrophages Tumor,Macrophages,group: Tumor; cell type: Macrophages
+GSE319968,GSM9530560,cscc_invasive,2,rules,DSP-1001660008763-C-D03.dcc Patient 2 PanCK Tumor,PanCK,group: Tumor; cell type: PanCK
+GSE319968,GSM9530561,model_system,2,rules,DSP-1001660008763-C-D04.dcc Patient 2 Macrophages Invasive front,Macrophages,group: Invasive front; cell type: Macrophages
+GSE319968,GSM9530562,unknown,2,rules,DSP-1001660008763-C-D05.dcc Patient 2 PanCK Invasive front,PanCK.Vimentin,group: Invasive front; cell type: PanCK.Vimentin
+GSE319968,GSM9530563,model_system,2,rules,DSP-1001660008763-C-D07.dcc Patient 2 Macrophages Tumor,Macrophages,group: Tumor; cell type: Macrophages
+GSE319968,GSM9530564,cscc_invasive,2,rules,DSP-1001660008763-C-D08.dcc Patient 2 PanCK Tumor,PanCK,group: Tumor; cell type: PanCK
+GSE319968,GSM9530565,model_system,3,rules,DSP-1001660008763-C-D09.dcc Patient 3 Macrophages Healthy,Macrophages,group: Healthy; cell type: Macrophages
+GSE319968,GSM9530566,normal_unspecified,3,rules,DSP-1001660008763-C-D10.dcc Patient 3 PanCK Healthy,PanCK,group: Healthy; cell type: PanCK
+GSE319968,GSM9530567,model_system,3,rules,DSP-1001660008763-C-D11.dcc Patient 3 Macrophages In situ,Macrophages,group: In situ; cell type: Macrophages
+GSE319968,GSM9530568,cscc_in_situ,3,rules,DSP-1001660008763-C-D12.dcc Patient 3 PanCK In situ,PanCK,group: In situ; cell type: PanCK
+GSE319968,GSM9530569,model_system,3,rules,DSP-1001660008763-C-E01.dcc Patient 3 Macrophages Invasive front,Macrophages,group: Invasive front; cell type: Macrophages
+GSE319968,GSM9530570,unknown,3,rules,DSP-1001660008763-C-E02.dcc Patient 3 PanCK Invasive front,PanCK.Vimentin,group: Invasive front; cell type: PanCK.Vimentin
+GSE319968,GSM9530571,model_system,3,rules,DSP-1001660008763-C-E04.dcc Patient 3 Macrophages Peritumoral,Macrophages,group: Peritumoral; cell type: Macrophages
+GSE319968,GSM9530572,perilesional,3,rules,DSP-1001660008763-C-E05.dcc Patient 3 PanCK Peritumoral,PanCK,group: Peritumoral; cell type: PanCK
+GSE319968,GSM9530573,model_system,3,rules,DSP-1001660008763-C-E06.dcc Patient 3 Macrophages Tumor,Macrophages,group: Tumor; cell type: Macrophages
+GSE319968,GSM9530574,cscc_invasive,3,rules,DSP-1001660008763-C-E07.dcc Patient 3 PanCK Tumor,PanCK,group: Tumor; cell type: PanCK
+GSE319968,GSM9530575,model_system,3,rules,DSP-1001660008763-C-E08.dcc Patient 3 Macrophages Healthy,Macrophages,group: Healthy; cell type: Macrophages
+GSE319968,GSM9530576,normal_unspecified,3,rules,DSP-1001660008763-C-E09.dcc Patient 3 PanCK Healthy,PanCK,group: Healthy; cell type: PanCK
+GSE319968,GSM9530577,cscc_in_situ,3,rules,DSP-1001660008763-C-E11.dcc Patient 3 PanCK In situ,PanCK,group: In situ; cell type: PanCK
+GSE319968,GSM9530578,model_system,3,rules,DSP-1001660008763-C-E12.dcc Patient 3 Macrophages Invasive front,Macrophages,group: Invasive front; cell type: Macrophages
+GSE319968,GSM9530579,unknown,3,rules,DSP-1001660008763-C-F01.dcc Patient 3 PanCK Invasive front,PanCK.Vimentin,group: Invasive front; cell type: PanCK.Vimentin
+GSE319968,GSM9530580,model_system,3,rules,DSP-1001660008763-C-F03.dcc Patient 3 Macrophages Peritumoral,Macrophages,group: Peritumoral; cell type: Macrophages
+GSE319968,GSM9530581,perilesional,3,rules,DSP-1001660008763-C-F04.dcc Patient 3 PanCK Peritumoral,PanCK,group: Peritumoral; cell type: PanCK
+GSE319968,GSM9530582,model_system,3,rules,DSP-1001660008763-C-F05.dcc Patient 3 Macrophages Tumor,Macrophages,group: Tumor; cell type: Macrophages
+GSE319968,GSM9530583,cscc_invasive,3,rules,DSP-1001660008763-C-F06.dcc Patient 3 PanCK Tumor,PanCK,group: Tumor; cell type: PanCK
+GSE319968,GSM9530584,model_system,3,rules,DSP-1001660008763-C-F07.dcc Patient 3 Macrophages Healthy,Macrophages,group: Healthy; cell type: Macrophages
+GSE319968,GSM9530585,normal_unspecified,3,rules,DSP-1001660008763-C-F08.dcc Patient 3 PanCK Healthy,PanCK,group: Healthy; cell type: PanCK
+GSE319968,GSM9530586,model_system,3,rules,DSP-1001660008763-C-F09.dcc Patient 3 Macrophages In situ,Macrophages,group: In situ; cell type: Macrophages
+GSE319968,GSM9530587,cscc_in_situ,3,rules,DSP-1001660008763-C-F10.dcc Patient 3 PanCK In situ,PanCK,group: In situ; cell type: PanCK
+GSE319968,GSM9530588,model_system,3,rules,DSP-1001660008763-C-F11.dcc Patient 3 Macrophages Invasive front,Macrophages,group: Invasive front; cell type: Macrophages
+GSE319968,GSM9530589,unknown,3,rules,DSP-1001660008763-C-F12.dcc Patient 3 PanCK Invasive front,PanCK.Vimentin,group: Invasive front; cell type: PanCK.Vimentin
+GSE319968,GSM9530590,model_system,3,rules,DSP-1001660008763-C-G02.dcc Patient 3 Macrophages Peritumoral,Macrophages,group: Peritumoral; cell type: Macrophages
+GSE319968,GSM9530591,perilesional,3,rules,DSP-1001660008763-C-G03.dcc Patient 3 PanCK Peritumoral,PanCK,group: Peritumoral; cell type: PanCK
+GSE319968,GSM9530592,model_system,3,rules,DSP-1001660008763-C-G04.dcc Patient 3 Macrophages Tumor,Macrophages,group: Tumor; cell type: Macrophages
+GSE319968,GSM9530593,cscc_invasive,3,rules,DSP-1001660008763-C-G05.dcc Patient 3 PanCK Tumor,PanCK,group: Tumor; cell type: PanCK
+GSE319968,GSM9530594,model_system,3,rules,DSP-1001660008763-C-G06.dcc Patient 3 Macrophages Invasive front,Macrophages,group: Invasive front; cell type: Macrophages
+GSE319968,GSM9530595,unknown,3,rules,DSP-1001660008763-C-G07.dcc Patient 3 PanCK Invasive front,PanCK.Vimentin,group: Invasive front; cell type: PanCK.Vimentin
+GSE319968,GSM9530596,model_system,3,rules,DSP-1001660008763-C-G09.dcc Patient 3 Macrophages Tumor,Macrophages,group: Tumor; cell type: Macrophages
+GSE319968,GSM9530597,cscc_invasive,3,rules,DSP-1001660008763-C-G10.dcc Patient 3 PanCK Tumor,PanCK,group: Tumor; cell type: PanCK
+GSE319968,GSM9530598,model_system,3,rules,DSP-1001660008763-C-G11.dcc Patient 3 Macrophages Invasive front,Macrophages,group: Invasive front; cell type: Macrophages
+GSE319968,GSM9530599,unknown,3,rules,DSP-1001660008763-C-G12.dcc Patient 3 PanCK Invasive front,PanCK.Vimentin,group: Invasive front; cell type: PanCK.Vimentin
+GSE319968,GSM9530600,model_system,3,rules,DSP-1001660008763-C-H02.dcc Patient 3 Macrophages Tumor,Macrophages,group: Tumor; cell type: Macrophages
+GSE319968,GSM9530601,cscc_invasive,3,rules,DSP-1001660008763-C-H03.dcc Patient 3 PanCK Tumor,PanCK,group: Tumor; cell type: PanCK
+GSE278935,GSM8557874,cscc_invasive,1,rules,Patient_01_invasive_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_PanCK; individual: Patient_01
+GSE278935,GSM8557875,cscc_invasive,1,rules,Patient_01_invasive_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_SMA; individual: Patient_01
+GSE278935,GSM8557876,cscc_invasive,1,rules,Patient_01_invasive_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_CD45; individual: Patient_01
+GSE278935,GSM8557877,cscc_invasive,1,rules,Patient_01_premalignant_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_PanCK; individual: Patient_01
+GSE278935,GSM8557878,cscc_invasive,1,rules,Patient_01_premalignant_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_SMA; individual: Patient_01
+GSE278935,GSM8557879,cscc_invasive,1,rules,Patient_01_premalignant_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_CD45; individual: Patient_01
+GSE278935,GSM8557880,cscc_invasive,2,rules,Patient_02_invasive_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_PanCK; individual: Patient_02
+GSE278935,GSM8557881,cscc_invasive,2,rules,Patient_02_invasive_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_SMA; individual: Patient_02
+GSE278935,GSM8557882,cscc_invasive,2,rules,Patient_02_invasive_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_CD45; individual: Patient_02
+GSE278935,GSM8557883,cscc_invasive,2,rules,Patient_02_premalignant_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_PanCK; individual: Patient_02
+GSE278935,GSM8557884,cscc_invasive,2,rules,Patient_02_premalignant_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_SMA; individual: Patient_02
+GSE278935,GSM8557885,cscc_invasive,2,rules,Patient_02_premalignant_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_CD45; individual: Patient_02
+GSE278935,GSM8557886,cscc_invasive,3,rules,Patient_03_invasive_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_PanCK; individual: Patient_03
+GSE278935,GSM8557887,cscc_invasive,3,rules,Patient_03_invasive_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_SMA; individual: Patient_03
+GSE278935,GSM8557888,cscc_invasive,3,rules,Patient_03_invasive_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_CD45; individual: Patient_03
+GSE278935,GSM8557889,cscc_invasive,3,rules,Patient_03_premalignant_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_PanCK; individual: Patient_03
+GSE278935,GSM8557890,cscc_invasive,3,rules,Patient_03_premalignant_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_SMA; individual: Patient_03
+GSE278935,GSM8557891,cscc_invasive,3,rules,Patient_03_premalignant_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_CD45; individual: Patient_03
+GSE278935,GSM8557892,cscc_invasive,4,rules,Patient_04_invasive_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_PanCK; individual: Patient_04
+GSE278935,GSM8557893,cscc_invasive,4,rules,Patient_04_invasive_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_SMA; individual: Patient_04
+GSE278935,GSM8557894,cscc_invasive,4,rules,Patient_04_invasive_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_CD45; individual: Patient_04
+GSE278935,GSM8557895,cscc_invasive,4,rules,Patient_04_premalignant_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_PanCK; individual: Patient_04
+GSE278935,GSM8557896,cscc_invasive,4,rules,Patient_04_premalignant_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_SMA; individual: Patient_04
+GSE278935,GSM8557897,cscc_invasive,4,rules,Patient_04_premalignant_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_CD45; individual: Patient_04
+GSE278935,GSM8557898,cscc_invasive,5,rules,Patient_05_invasive_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_PanCK; individual: Patient_05
+GSE278935,GSM8557899,cscc_invasive,5,rules,Patient_05_invasive_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_SMA; individual: Patient_05
+GSE278935,GSM8557900,cscc_invasive,5,rules,Patient_05_invasive_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_CD45; individual: Patient_05
+GSE278935,GSM8557901,cscc_invasive,5,rules,Patient_05_premalignant_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_PanCK; individual: Patient_05
+GSE278935,GSM8557902,cscc_invasive,5,rules,Patient_05_premalignant_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_SMA; individual: Patient_05
+GSE278935,GSM8557903,cscc_invasive,5,rules,Patient_05_premalignant_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_CD45; individual: Patient_05
+GSE278935,GSM8557904,cscc_invasive,6,rules,Patient_06_invasive_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_PanCK; individual: Patient_06
+GSE278935,GSM8557905,cscc_invasive,6,rules,Patient_06_invasive_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_SMA; individual: Patient_06
+GSE278935,GSM8557906,cscc_invasive,6,rules,Patient_06_invasive_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_CD45; individual: Patient_06
+GSE278935,GSM8557907,cscc_invasive,6,rules,Patient_06_premalignant_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_PanCK; individual: Patient_06
+GSE278935,GSM8557908,cscc_invasive,6,rules,Patient_06_premalignant_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_SMA; individual: Patient_06
+GSE278935,GSM8557909,cscc_invasive,6,rules,Patient_06_premalignant_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_CD45; individual: Patient_06
+GSE278935,GSM8557910,cscc_invasive,7,rules,Patient_07_invasive_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_PanCK; individual: Patient_07
+GSE278935,GSM8557911,cscc_invasive,7,rules,Patient_07_invasive_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_SMA; individual: Patient_07
+GSE278935,GSM8557912,cscc_invasive,7,rules,Patient_07_invasive_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_CD45; individual: Patient_07
+GSE278935,GSM8557913,cscc_invasive,7,rules,Patient_07_premalignant_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_PanCK; individual: Patient_07
+GSE278935,GSM8557914,cscc_invasive,7,rules,Patient_07_premalignant_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_SMA; individual: Patient_07
+GSE278935,GSM8557915,cscc_invasive,7,rules,Patient_07_premalignant_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_CD45; individual: Patient_07
+GSE278935,GSM8557916,cscc_invasive,8,rules,Patient_08_invasive_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_PanCK; individual: Patient_08
+GSE278935,GSM8557917,cscc_invasive,8,rules,Patient_08_invasive_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_SMA; individual: Patient_08
+GSE278935,GSM8557918,cscc_invasive,8,rules,Patient_08_invasive_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_CD45; individual: Patient_08
+GSE278935,GSM8557919,cscc_invasive,8,rules,Patient_08_premalignant_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_PanCK; individual: Patient_08
+GSE278935,GSM8557920,cscc_invasive,8,rules,Patient_08_premalignant_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_SMA; individual: Patient_08
+GSE278935,GSM8557921,cscc_invasive,8,rules,Patient_08_premalignant_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_CD45; individual: Patient_08
+GSE278935,GSM8557922,cscc_invasive,9,rules,Patient_09_invasive_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_PanCK; individual: Patient_09
+GSE278935,GSM8557923,cscc_invasive,9,rules,Patient_09_invasive_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_SMA; individual: Patient_09
+GSE278935,GSM8557924,cscc_invasive,9,rules,Patient_09_invasive_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_CD45; individual: Patient_09
+GSE278935,GSM8557925,cscc_invasive,9,rules,Patient_09_premalignant_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_PanCK; individual: Patient_09
+GSE278935,GSM8557926,cscc_invasive,9,rules,Patient_09_premalignant_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_SMA; individual: Patient_09
+GSE278935,GSM8557927,cscc_invasive,9,rules,Patient_09_premalignant_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_CD45; individual: Patient_09
+GSE278935,GSM8557928,cscc_invasive,10,rules,Patient_10_invasive_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_PanCK; individual: Patient_10
+GSE278935,GSM8557929,cscc_invasive,10,rules,Patient_10_invasive_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_SMA; individual: Patient_10
+GSE278935,GSM8557930,cscc_invasive,10,rules,Patient_10_invasive_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_CD45; individual: Patient_10
+GSE278935,GSM8557931,cscc_invasive,10,rules,Patient_10_premalignant_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_PanCK; individual: Patient_10
+GSE278935,GSM8557932,cscc_invasive,10,rules,Patient_10_premalignant_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_SMA; individual: Patient_10
+GSE278935,GSM8557933,cscc_invasive,10,rules,Patient_10_premalignant_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_CD45; individual: Patient_10
+GSE278935,GSM8557934,cscc_invasive,11,rules,Patient_11_invasive_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_PanCK; individual: Patient_11
+GSE278935,GSM8557935,cscc_invasive,11,rules,Patient_11_invasive_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_SMA; individual: Patient_11
+GSE278935,GSM8557936,cscc_invasive,11,rules,Patient_11_invasive_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_CD45; individual: Patient_11
+GSE278935,GSM8557937,cscc_invasive,11,rules,Patient_11_premalignant_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_PanCK; individual: Patient_11
+GSE278935,GSM8557938,cscc_invasive,11,rules,Patient_11_premalignant_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_SMA; individual: Patient_11
+GSE278935,GSM8557939,cscc_invasive,11,rules,Patient_11_premalignant_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_CD45; individual: Patient_11
+GSE278935,GSM8557940,cscc_invasive,12,rules,Patient_12_invasive_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_PanCK; individual: Patient_12
+GSE278935,GSM8557941,cscc_invasive,12,rules,Patient_12_invasive_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_SMA; individual: Patient_12
+GSE278935,GSM8557942,cscc_invasive,12,rules,Patient_12_invasive_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_CD45; individual: Patient_12
+GSE278935,GSM8557943,cscc_invasive,12,rules,Patient_12_premalignant_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_PanCK; individual: Patient_12
+GSE278935,GSM8557944,cscc_invasive,12,rules,Patient_12_premalignant_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_SMA; individual: Patient_12
+GSE278935,GSM8557945,cscc_invasive,12,rules,Patient_12_premalignant_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_CD45; individual: Patient_12
+GSE278935,GSM8557946,cscc_invasive,13,rules,Patient_13_invasive_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_PanCK; individual: Patient_13
+GSE278935,GSM8557947,cscc_invasive,13,rules,Patient_13_invasive_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_SMA; individual: Patient_13
+GSE278935,GSM8557948,cscc_invasive,13,rules,Patient_13_invasive_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_CD45; individual: Patient_13
+GSE278935,GSM8557949,cscc_invasive,13,rules,Patient_13_premalignant_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_PanCK; individual: Patient_13
+GSE278935,GSM8557950,cscc_invasive,13,rules,Patient_13_premalignant_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_SMA; individual: Patient_13
+GSE278935,GSM8557951,cscc_invasive,13,rules,Patient_13_premalignant_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_CD45; individual: Patient_13
+GSE278935,GSM8557952,cscc_invasive,14,rules,Patient_14_invasive_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_PanCK; individual: Patient_14
+GSE278935,GSM8557953,cscc_invasive,14,rules,Patient_14_invasive_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_SMA; individual: Patient_14
+GSE278935,GSM8557954,cscc_invasive,14,rules,Patient_14_invasive_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_CD45; individual: Patient_14
+GSE278935,GSM8557955,cscc_invasive,14,rules,Patient_14_premalignant_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_PanCK; individual: Patient_14
+GSE278935,GSM8557956,cscc_invasive,14,rules,Patient_14_premalignant_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_SMA; individual: Patient_14
+GSE278935,GSM8557957,cscc_invasive,14,rules,Patient_14_premalignant_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_CD45; individual: Patient_14
+GSE278935,GSM8557958,cscc_invasive,15,rules,Patient_15_invasive_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_PanCK; individual: Patient_15
+GSE278935,GSM8557959,cscc_invasive,15,rules,Patient_15_invasive_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_SMA; individual: Patient_15
+GSE278935,GSM8557960,cscc_invasive,15,rules,Patient_15_invasive_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_CD45; individual: Patient_15
+GSE278935,GSM8557961,cscc_invasive,15,rules,Patient_15_premalignant_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_PanCK; individual: Patient_15
+GSE278935,GSM8557962,cscc_invasive,15,rules,Patient_15_premalignant_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_SMA; individual: Patient_15
+GSE278935,GSM8557963,cscc_invasive,15,rules,Patient_15_premalignant_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_CD45; individual: Patient_15
+GSE278935,GSM8557964,cscc_invasive,16,rules,Patient_16_invasive_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_PanCK; individual: Patient_16
+GSE278935,GSM8557965,cscc_invasive,16,rules,Patient_16_invasive_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_SMA; individual: Patient_16
+GSE278935,GSM8557966,cscc_invasive,16,rules,Patient_16_invasive_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_CD45; individual: Patient_16
+GSE278935,GSM8557967,cscc_invasive,16,rules,Patient_16_premalignant_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_PanCK; individual: Patient_16
+GSE278935,GSM8557968,cscc_invasive,16,rules,Patient_16_premalignant_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_SMA; individual: Patient_16
+GSE278935,GSM8557969,cscc_invasive,16,rules,Patient_16_premalignant_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_CD45; individual: Patient_16
+GSE278935,GSM8557970,cscc_invasive,17,rules,Patient_17_invasive_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_PanCK; individual: Patient_17
+GSE278935,GSM8557971,cscc_invasive,17,rules,Patient_17_invasive_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_SMA; individual: Patient_17
+GSE278935,GSM8557972,cscc_invasive,17,rules,Patient_17_invasive_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: invasive_CD45; individual: Patient_17
+GSE278935,GSM8557973,cscc_invasive,17,rules,Patient_17_premalignant_PanCK,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_PanCK; individual: Patient_17
+GSE278935,GSM8557974,cscc_invasive,17,rules,Patient_17_premalignant_SMA,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_SMA; individual: Patient_17
+GSE278935,GSM8557975,cscc_invasive,17,rules,Patient_17_premalignant_CD45,Cutaneous squamous cell carcinoma,tissue: Cutaneous squamous cell carcinoma; tissue portion: premalignant_CD45; individual: Patient_17
+GSE286566,GSM8729422,other_condition,,rules,21038X1 superficial BCC,skin,tissue: skin
+GSE286566,GSM8729423,other_condition,,rules,21038X2 superficial BCC,skin,tissue: skin
+GSE286566,GSM8729424,other_condition,,rules,21038X3 superficial BCC,skin,tissue: skin
+GSE286566,GSM8729425,other_condition,,rules,21038X4 superficial BCC,skin,tissue: skin
+GSE286566,GSM8729426,other_condition,,rules,21038X5 superficial BCC,skin,tissue: skin
+GSE286566,GSM8729427,other_condition,,rules,21038X6 superficial BCC,skin,tissue: skin
+GSE286566,GSM8729428,other_condition,,rules,21038X7 superficial BCC,skin,tissue: skin
+GSE286566,GSM8729429,other_condition,,rules,21038X8 superficial BCC,skin,tissue: skin
+GSE286566,GSM8729430,other_condition,,rules,21038X9 nodular BCC,skin,tissue: skin
+GSE286566,GSM8729431,other_condition,,rules,21038X10 nodular BCC,skin,tissue: skin
+GSE286566,GSM8729432,other_condition,,rules,21038X11 nodular BCC,skin,tissue: skin
+GSE286566,GSM8729433,other_condition,,rules,21038X12 nodular BCC,skin,tissue: skin
+GSE286566,GSM8729434,other_condition,,rules,21038X13 nodular BCC,skin,tissue: skin
+GSE286566,GSM8729435,other_condition,,rules,21038X14 nodular BCC,skin,tissue: skin
+GSE286566,GSM8729436,other_condition,,rules,21038X15 nodular BCC,skin,tissue: skin
+GSE286566,GSM8729437,other_condition,,rules,21038X16 nodular BCC,skin,tissue: skin
+GSE286566,GSM8729438,cscc_in_situ,,rules,22488X1 SCC-in-situ,skin,tissue: skin
+GSE286566,GSM8729439,cscc_in_situ,,rules,22488X2 SCC-in-situ,skin,tissue: skin
+GSE286566,GSM8729440,cscc_in_situ,,rules,22488X3 SCC-in-situ,skin,tissue: skin
+GSE286566,GSM8729441,cscc_in_situ,,rules,22488X4 SCC-in-situ,skin,tissue: skin
+GSE286566,GSM8729442,cscc_invasive,,rules,22488X5 invasive SCC,skin,tissue: skin
+GSE286566,GSM8729443,cscc_invasive,,rules,22488X6 invasive SCC,skin,tissue: skin
+GSE286566,GSM8729444,cscc_invasive,,rules,22488X7 invasive SCC,skin,tissue: skin
+GSE286566,GSM8729445,cscc_invasive,,rules,22488X8 invasive SCC,skin,tissue: skin
+GSE286566,GSM8729446,cscc_in_situ,,rules,22488X9 SCC-in-situ,skin,tissue: skin
+GSE286566,GSM8729447,cscc_in_situ,,rules,22488X10 SCC-in-situ,skin,tissue: skin
+GSE286566,GSM8729448,cscc_in_situ,,rules,22488X11 SCC-in-situ,skin,tissue: skin
+GSE286566,GSM8729449,cscc_in_situ,,rules,22488X12 SCC-in-situ,skin,tissue: skin
+GSE286566,GSM8729450,cscc_invasive,,rules,22488X13 invasive SCC,skin,tissue: skin
+GSE286566,GSM8729451,cscc_invasive,,rules,22488X14 invasive SCC,skin,tissue: skin
+GSE286566,GSM8729452,cscc_invasive,,rules,22488X15 invasive SCC,skin,tissue: skin
+GSE286566,GSM8729453,cscc_invasive,,rules,22488X16 invasive SCC,skin,tissue: skin
+GSE286566,GSM8729454,actinic_keratosis,,rules,23768X1 actinic keratosis,skin,tissue: skin
+GSE286566,GSM8729455,actinic_keratosis,,rules,23768X2 actinic keratosis,skin,tissue: skin
+GSE286566,GSM8729456,actinic_keratosis,,rules,23768X3 actinic keratosis,skin,tissue: skin
+GSE286566,GSM8729457,actinic_keratosis,,rules,23768X4 actinic keratosis,skin,tissue: skin
+GSE286566,GSM8729458,other_condition,,rules,23768X5 seborrheic keratosis,skin,tissue: skin
+GSE286566,GSM8729459,unknown,,rules,23768X6 atypical keratosis,skin,tissue: skin
+GSE286566,GSM8729460,other_condition,,rules,23768X7 seborrheic keratosis,skin,tissue: skin
+GSE286566,GSM8729461,other_condition,,rules,23768X8 seborrheic keratosis,skin,tissue: skin
+GSE286566,GSM8729462,other_condition,,rules,23768X9 seborrheic keratosis,skin,tissue: skin
+GSE286566,GSM8729463,other_condition,,rules,23768X10 seborrheic keratosis,skin,tissue: skin
+GSE286566,GSM8729464,other_condition,,rules,23768X11 seborrheic keratosis,skin,tissue: skin
+GSE286566,GSM8729465,other_condition,,rules,23768X12 seborrheic keratosis,skin,tissue: skin
+GSE286566,GSM8729466,other_condition,,rules,23768X13 seborrheic keratosis,skin,tissue: skin
+GSE286566,GSM8729467,other_condition,,rules,23768X14 seborrheic keratosis,skin,tissue: skin
+GSE286566,GSM8729468,other_condition,,rules,23768X15 seborrheic keratosis,skin,tissue: skin
+GSE286566,GSM8729469,other_condition,,rules,23768X16 seborrheic keratosis,skin,tissue: skin
+GSE286566,GSM8729470,other_condition,,rules,23768X17 seborrheic keratosis,skin,tissue: skin
+GSE286566,GSM8729471,other_condition,,rules,23768X18 seborrheic keratosis,skin,tissue: skin
+GSE286566,GSM8729472,unknown,,rules,23768X19 atypical keratosis,skin,tissue: skin
+GSE286566,GSM8729473,unknown,,rules,23768X20 atypical keratosis,skin,tissue: skin
+GSE286566,GSM8729474,unknown,,rules,23768X21 sebaceous hyperplasia,skin,tissue: skin
+GSE286566,GSM8729475,unknown,,rules,23768X22 sebaceous adenoma,skin,tissue: skin
+GSE286566,GSM8729476,unknown,,rules,23768X23 verruca,skin,tissue: skin
+GSE286566,GSM8729477,unknown,,rules,23768X24 verruca,skin,tissue: skin
+GSE286566,GSM8729478,unknown,,rules,23768X25 porokeratosis,skin,tissue: skin
+GSE286566,GSM8729479,unknown,,rules,23768X26 porokeratosis,skin,tissue: skin
+GSE284467,GSM8684752,cscc_invasive,,rules,CSCC_4_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684753,normal_unspecified,,rules,CSCC_5_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684754,cscc_invasive,,rules,CSCC_6_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684755,cscc_invasive,,rules,CSCC_7_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684756,cscc_invasive,,rules,CSCC_8_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684757,normal_unspecified,,rules,CSCC_9_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684758,normal_unspecified,,rules,CSCC_10C_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684759,cscc_invasive,,rules,CSCC_10T_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684760,cscc_invasive,,rules,CSCC_12_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684761,normal_unspecified,,rules,CSCC_13_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684762,cscc_invasive,,rules,CSCC_14_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684763,normal_unspecified,,rules,CSCC_15_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684764,cscc_invasive,,rules,CSCC_16_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684765,normal_unspecified,,rules,CSCC_17_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684766,cscc_invasive,,rules,CSCC_18_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684767,normal_unspecified,,rules,CSCC_19_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684768,cscc_invasive,,rules,CSCC_23_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684769,normal_unspecified,,rules,CSCC_24_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684770,cscc_invasive,,rules,CSCC_27_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684771,normal_unspecified,,rules,CSCC_28C_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684772,cscc_invasive,,rules,CSCC_29_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684773,normal_unspecified,,rules,CSCC_30C_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684774,normal_unspecified,,rules,CSCC_39C_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684775,cscc_invasive,,rules,CSCC_39T_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684776,normal_unspecified,,rules,CSCC_42C_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684777,cscc_invasive,,rules,CSCC_42T_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684778,cscc_invasive,,rules,CSCC_48_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684779,cscc_invasive,,rules,CSCC_52_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684780,normal_unspecified,,rules,CSCC_53C_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684781,cscc_invasive,,rules,CSCC_302_T2a_B4_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684782,normal_unspecified,,rules,CSCC_303_T2a_B4_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684783,cscc_invasive,,rules,097-T2a_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684784,cscc_invasive,,rules,CSCC_310_T2a_B4_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684785,cscc_invasive,,rules,101-T2a_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684786,cscc_invasive,,rules,CSCC_322_T2b_B4_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684787,normal_unspecified,,rules,CSCC_323_T2b_B4_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684788,cscc_invasive,,rules,CSCC_320_T2a_B4_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684789,normal_unspecified,,rules,CSCC_321_T2a_B4_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684790,cscc_invasive,,rules,109-T2a_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684791,cscc_invasive,,rules,CSCC_306_T2a_B4_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684792,cscc_invasive,,rules,151-T2a_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684793,cscc_invasive,,rules,CSCC_304_T2b_B4_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684794,cscc_invasive,,rules,153-T2a_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684795,cscc_invasive,,rules,155-T2a_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684796,cscc_invasive,,rules,157-T2a_2_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684797,cscc_invasive,,rules,159-T2a_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684798,cscc_invasive,,rules,CSCC_363_T2a_B4_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684799,cscc_invasive,,rules,163-T2a_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684800,cscc_invasive,,rules,165-T2a_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684801,cscc_invasive,,rules,167-T2a_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684802,cscc_invasive,,rules,169-T2a_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684803,cscc_invasive,,rules,171-T2a_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684804,cscc_invasive,,rules,200-T2b_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684805,cscc_invasive,,rules,201-T2b_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684806,cscc_invasive,,rules,203-T2b_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684807,cscc_invasive,,rules,205-T2b_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684808,normal_unspecified,,rules,CSCC_301_T2b_B4_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684809,cscc_invasive,,rules,073-T2a_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684810,cscc_invasive,,rules,072-T2b_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684811,normal_unspecified,,rules,CSCC_367_T2a_B4_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684812,cscc_invasive,,rules,085-T2a_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684813,cscc_invasive,,rules,093-T2a_B2_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684814,cscc_invasive,,rules,CSCC_316_T2b_B4_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684815,cscc_invasive,,rules,CSCC_308_T2b_B4_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684816,cscc_invasive,,rules,CSCC_326_T3_B4_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684817,normal_unspecified,,rules,CSCC_331_T1-C_B4_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684818,cscc_invasive,,rules,CSCC_331_T1-T_B4_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684819,cscc_invasive,,rules,CSCC_335_T2a_B4_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684820,cscc_invasive,,rules,CSCC_338_T2b_B4_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684821,normal_unspecified,,rules,CSCC_339_T2b_B4_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684822,normal_unspecified,,rules,CSCC_346_T3_B4_RNA,skin,tissue: skin; group: Primary Control
+GSE284467,GSM8684823,cscc_invasive,,rules,CSCC_349_T3_B4_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684824,cscc_invasive,,rules,CSCC_359_T2a_B4_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684825,cscc_invasive,,rules,CSCC_373_T2b_B4_RNA,skin,tissue: skin; group: Primary Tumor
+GSE284467,GSM8684826,normal_unspecified,,rules,CSCC_374_T2b_B4_RNA,skin,tissue: skin; group: Primary Control
+GSE273227,GSM8424513,unknown,4,rules,1_3 | 001 | Full ROI,HS_Epidermis,tissue: Skin; patient: 4; disease: HS; region of interest (roi): Epidermis; roi nuclei count: 1272; roi surface area: 244934.06
+GSE273227,GSM8424514,unknown,4,rules,1_3 | 002 | Full ROI,HS_Epi Mid Tunnel,tissue: Skin; patient: 4; disease: HS; region of interest (roi): Epi Mid Tunnel; roi nuclei count: 823; roi surface area: 163171.06
+GSE273227,GSM8424515,unknown,4,rules,1_3 | 003 | Full ROI,HS_Infundibulum,tissue: Skin; patient: 4; disease: HS; region of interest (roi): Infundibulum; roi nuclei count: 718; roi surface area: 127396.91
+GSE273227,GSM8424516,unknown,4,rules,1_3 | 004 | Full ROI,HS_Epi Deep Tunnel,tissue: Skin; patient: 4; disease: HS; region of interest (roi): Epi Deep Tunnel; roi nuclei count: 555; roi surface area: 91811.86
+GSE273227,GSM8424517,unknown,2,rules,1_3 | 005 | Full ROI,HS_Epidermis,tissue: Skin; patient: 2; disease: HS; region of interest (roi): Epidermis; roi nuclei count: 318; roi surface area: 53311
+GSE273227,GSM8424518,unknown,2,rules,1_3 | 006 | Full ROI,HS_Epi Mid Tunnel,tissue: Skin; patient: 2; disease: HS; region of interest (roi): Epi Mid Tunnel; roi nuclei count: 296; roi surface area: 108927.11
+GSE273227,GSM8424519,unknown,2,rules,1_3 | 007 | Full ROI,HS_Epi Deep Tunnel,tissue: Skin; patient: 2; disease: HS; region of interest (roi): Epi Deep Tunnel; roi nuclei count: 442; roi surface area: 96366.59
+GSE273227,GSM8424520,unknown,1,rules,1_3 | 008 | Full ROI,HS_Epidermis,tissue: Skin; patient: 1; disease: HS; region of interest (roi): Epidermis; roi nuclei count: 1309; roi surface area: 191517.74
+GSE273227,GSM8424521,unknown,1,rules,1_3 | 009 | Full ROI,HS_Epi Mid Tunnel,tissue: Skin; patient: 1; disease: HS; region of interest (roi): Epi Mid Tunnel; roi nuclei count: 854; roi surface area: 135855.42
+GSE273227,GSM8424522,unknown,1,rules,1_3 | 010 | Full ROI,HS_Epi Deep Tunnel,tissue: Skin; patient: 1; disease: HS; region of interest (roi): Epi Deep Tunnel; roi nuclei count: 666; roi surface area: 78170.47
+GSE273227,GSM8424523,unknown,4,rules,1_3 | 011 | Full ROI,HS_Stroma Infundibulum,tissue: Skin; patient: 4; disease: HS; region of interest (roi): Stroma Infundibulum; roi nuclei count: 1229; roi surface area: 147989.94
+GSE273227,GSM8424524,unknown,4,rules,1_3 | 012 | Full ROI,HS_Stroma Mid Tunnel,tissue: Skin; patient: 4; disease: HS; region of interest (roi): Stroma Mid Tunnel; roi nuclei count: 1258; roi surface area: 141849.9
+GSE273227,GSM8424525,unknown,4,rules,1_3 | 013 | Full ROI,HS_Stroma Deep Tunnel,tissue: Skin; patient: 4; disease: HS; region of interest (roi): Stroma Deep Tunnel; roi nuclei count: 1008; roi surface area: 123558.36
+GSE273227,GSM8424526,unknown,2,rules,1_3 | 014 | Full ROI,HS_Stroma Mid Tunnel,tissue: Skin; patient: 2; disease: HS; region of interest (roi): Stroma Mid Tunnel; roi nuclei count: 781; roi surface area: 125713.5
+GSE273227,GSM8424527,unknown,2,rules,1_3 | 015 | Full ROI,HS_Stroma Deep Tunnel,tissue: Skin; patient: 2; disease: HS; region of interest (roi): Stroma Deep Tunnel; roi nuclei count: 621; roi surface area: 68262.14
+GSE273227,GSM8424528,unknown,1,rules,1_3 | 016 | Full ROI,HS_Stroma Deep Tunnel,tissue: Skin; patient: 1; disease: HS; region of interest (roi): Stroma Deep Tunnel; roi nuclei count: 956; roi surface area: 145639.87
+GSE273227,GSM8424529,unknown,1,rules,1_3 | 017 | Full ROI,HS_Stroma Mid Tunnel,tissue: Skin; patient: 1; disease: HS; region of interest (roi): Stroma Mid Tunnel; roi nuclei count: 676; roi surface area: 112616.32
+GSE273227,GSM8424530,unknown,3,rules,1_3 | 018 | Full ROI,HS_Epi Deep Tunnel,tissue: Skin; patient: 3; disease: HS; region of interest (roi): Epi Deep Tunnel; roi nuclei count: 271; roi surface area: 50500.35
+GSE273227,GSM8424531,unknown,3,rules,1_4 | 001 | Full ROI,HS_Epi Deep Tunnel,tissue: Skin; patient: 3; disease: HS; region of interest (roi): Epi Deep Tunnel; roi nuclei count: 258; roi surface area: 79909.67
+GSE273227,GSM8424532,unknown,1,rules,1_4 | 002 | Full ROI,HS_Epi Deep Tunnel,tissue: Skin; patient: 1; disease: HS; region of interest (roi): Epi Deep Tunnel; roi nuclei count: 315; roi surface area: 43363.85
+GSE273227,GSM8424533,unknown,2,rules,1_4 | 003 | Full ROI,HS_Plasma Cell Poor,tissue: Skin; patient: 2; disease: HS; region of interest (roi): Plasma Cell Poor; roi nuclei count: 401; roi surface area: 121181.25
+GSE273227,GSM8424534,unknown,4,rules,1_4 | 004 | Full ROI,HS_Plasma Cell Rich,tissue: Skin; patient: 4; disease: HS; region of interest (roi): Plasma Cell Rich; roi nuclei count: 278; roi surface area: 23236.9
+GSE273227,GSM8424535,unknown,4,rules,1_4 | 005 | Full ROI,HS_Plasma Cell Poor,tissue: Skin; patient: 4; disease: HS; region of interest (roi): Plasma Cell Poor; roi nuclei count: 1212; roi surface area: 258959.64
+GSE273227,GSM8424536,unknown,4,rules,1_4 | 006 | Full ROI,HS_Plasma Cell RIch,tissue: Skin; patient: 4; disease: HS; region of interest (roi): Plasma Cell RIch; roi nuclei count: 1742; roi surface area: 188901.86
+GSE273227,GSM8424537,unknown,4,rules,1_4 | 007 | Full ROI,HS_CD31 Rich,tissue: Skin; patient: 4; disease: HS; region of interest (roi): CD31 Rich; roi nuclei count: 1104; roi surface area: 121885.33
+GSE273227,GSM8424538,unknown,2,rules,1_4 | 008 | Full ROI,HS_Plasma Cell Rich,tissue: Skin; patient: 2; disease: HS; region of interest (roi): Plasma Cell Rich; roi nuclei count: 1515; roi surface area: 150833.28
+GSE273227,GSM8424539,unknown,2,rules,1_4 | 009 | Full ROI,HS_CD31 Rich,tissue: Skin; patient: 2; disease: HS; region of interest (roi): CD31 Rich; roi nuclei count: 1752; roi surface area: 191877.09
+GSE273227,GSM8424540,unknown,1,rules,1_4 | 010 | Full ROI,HS_CD31 RIch,tissue: Skin; patient: 1; disease: HS; region of interest (roi): CD31 RIch; roi nuclei count: 1457; roi surface area: 164528.6
+GSE273227,GSM8424541,unknown,1,rules,1_4 | 011 | Full ROI,HS_Plasma Cell Poor,tissue: Skin; patient: 1; disease: HS; region of interest (roi): Plasma Cell Poor; roi nuclei count: 461; roi surface area: 226891.05
+GSE273227,GSM8424542,unknown,1,rules,1_4 | 012 | Full ROI,HS_CD31 Rich,tissue: Skin; patient: 1; disease: HS; region of interest (roi): CD31 Rich; roi nuclei count: 1353; roi surface area: 159506.21
+GSE273227,GSM8424543,unknown,10,rules,2_2 | 001 | Full ROI,Cyst_Cyst Wall,tissue: Skin; patient: 10; disease: Cyst; region of interest (roi): Cyst Wall; roi nuclei count: 285; roi surface area: 26990.88
+GSE273227,GSM8424544,unknown,9,rules,2_2 | 002 | Full ROI,Cyst_CD31 Rich,tissue: Skin; patient: 9; disease: Cyst; region of interest (roi): CD31 Rich; roi nuclei count: 549; roi surface area: 168137.17
+GSE273227,GSM8424545,unknown,9,rules,2_2 | 003 | Full ROI,Cyst_Infundibulum,tissue: Skin; patient: 9; disease: Cyst; region of interest (roi): Infundibulum; roi nuclei count: 539; roi surface area: 132998.87
+GSE273227,GSM8424546,cscc_invasive,7,rules,2_2 | 004 | Full ROI,SCC_SCC Epi,tissue: Skin; patient: 7; disease: SCC; region of interest (roi): SCC Epi; roi nuclei count: 265; roi surface area: 311849.04
+GSE273227,GSM8424547,cscc_invasive,7,rules,2_2 | 005 | Full ROI,SCC_SCC Stroma,tissue: Skin; patient: 7; disease: SCC; region of interest (roi): SCC Stroma; roi nuclei count: 292; roi surface area: 72619.75
+GSE273227,GSM8424548,cscc_invasive,5,rules,2_2 | 006 | Full ROI,SCC_SCC Epi,tissue: Skin; patient: 5; disease: SCC; region of interest (roi): SCC Epi; roi nuclei count: 290; roi surface area: 174566.45
+GSE273227,GSM8424549,cscc_invasive,5,rules,2_2 | 007 | Full ROI,SCC_SCC Stroma,tissue: Skin; patient: 5; disease: SCC; region of interest (roi): SCC Stroma; roi nuclei count: 403; roi surface area: 43826.47
+GSE273227,GSM8424550,cscc_invasive,6,rules,2_2 | 008 | Full ROI,SCC_SCC Epi,tissue: Skin; patient: 6; disease: SCC; region of interest (roi): SCC Epi; roi nuclei count: 256; roi surface area: 115365.98
+GSE273227,GSM8424551,cscc_invasive,6,rules,2_2 | 009 | Full ROI,SCC_SCC Stroma,tissue: Skin; patient: 6; disease: SCC; region of interest (roi): SCC Stroma; roi nuclei count: 322; roi surface area: 44883.45
+GSE273227,GSM8424552,unknown,9,rules,2_2 | 010 | Full ROI,Cyst_Cyst Wall,tissue: Skin; patient: 9; disease: Cyst; region of interest (roi): Cyst Wall; roi nuclei count: 316; roi surface area: 53312.1
+GSE273227,GSM8424553,unknown,11,rules,2_2 | 011 | Full ROI,Cyst_Cyst Wall,tissue: Skin; patient: 11; disease: Cyst; region of interest (roi): Cyst Wall; roi nuclei count: 197; roi surface area: 26217.63
+GSE273227,GSM8424554,unknown,11,rules,2_2 | 012 | Full ROI,Cyst_Cyst Stroma,tissue: Skin; patient: 11; disease: Cyst; region of interest (roi): Cyst Stroma; roi nuclei count: 186; roi surface area: 37034.23
+GSE273227,GSM8424555,unknown,10,rules,2_2 | 013 | Full ROI,Cyst_Cyst Stroma,tissue: Skin; patient: 10; disease: Cyst; region of interest (roi): Cyst Stroma; roi nuclei count: 94; roi surface area: 47288.07
+GSE273227,GSM8424556,normal_unspecified,12,rules,3_2 | 001 | Full ROI,Healthy Control_Epidermis,tissue: Skin; patient: 12; disease: Healthy Control; region of interest (roi): Epidermis; roi nuclei count: 511; roi surface area: 54918.48
+GSE273227,GSM8424557,normal_unspecified,13,rules,3_2 | 002 | Full ROI,Healthy Control_Epidermis,tissue: Skin; patient: 13; disease: Healthy Control; region of interest (roi): Epidermis; roi nuclei count: 183; roi surface area: 27721.2
+GSE273227,GSM8424558,unknown,4,rules,3_2 | 003 | Full ROI,HS_Epi Mid Tunnel,tissue: Skin; patient: 4; disease: HS; region of interest (roi): Epi Mid Tunnel; roi nuclei count: 273; roi surface area: 76831.48
+GSE273227,GSM8424559,normal_unspecified,14,rules,3_2 | 004 | Full ROI,Healthy Control_Epidermis,tissue: Skin; patient: 14; disease: Healthy Control; region of interest (roi): Epidermis; roi nuclei count: 290; roi surface area: 32138.7
+GSE273227,GSM8424560,unknown,4,rules,3_2 | 005 | Full ROI,HS_Epi Deep Tunnel,tissue: Skin; patient: 4; disease: HS; region of interest (roi): Epi Deep Tunnel; roi nuclei count: 922; roi surface area: 196447.7
+GSE253980,GSM8031403,cscc_invasive,1,rules,Patient 1_CT10,Cutaneous Squamous Cell Carcinoma,gender: M; age: 84; metastasis: no; sample group: CT
+GSE253980,GSM8031404,cscc_invasive,2,rules,Patient 2_CT14,Cutaneous Squamous Cell Carcinoma,gender: M; age: 64; metastasis: no; sample group: CT
+GSE253980,GSM8031405,cscc_invasive,3,rules,Patient 3_CT1,Cutaneous Squamous Cell Carcinoma,gender: M; age: 88; metastasis: no; sample group: CT
+GSE253980,GSM8031406,cscc_invasive,4,rules,Patient 4_CT2,Cutaneous Squamous Cell Carcinoma,gender: M; age: 84; metastasis: no; sample group: CT
+GSE253980,GSM8031407,cscc_invasive,5,rules,Patient 5_CT3,Cutaneous Squamous Cell Carcinoma,gender: M; age: 80; metastasis: no; sample group: CT
+GSE253980,GSM8031408,cscc_invasive,6,rules,Patient 6_CT5,Cutaneous Squamous Cell Carcinoma,gender: F; age: 85; metastasis: no; sample group: CT
+GSE253980,GSM8031409,cscc_invasive,7,rules,Patient 7_SCC10,Cutaneous Squamous Cell Carcinoma,gender: M; age: 82; metastasis: yes; sample group: SCC
+GSE253980,GSM8031410,cscc_invasive,8,rules,Patient 8_SCC14,Cutaneous Squamous Cell Carcinoma,gender: M; age: 64; metastasis: yes; sample group: SCC
+GSE253980,GSM8031411,cscc_invasive,9,rules,Patient 9_SCC1,Cutaneous Squamous Cell Carcinoma,gender: M; age: 88; metastasis: yes; sample group: SCC
+GSE253980,GSM8031412,cscc_invasive,10,rules,Patient 10_SCC2,Cutaneous Squamous Cell Carcinoma,gender: M; age: 84; metastasis: yes; sample group: SCC
+GSE253980,GSM8031413,cscc_invasive,11,rules,Patient 11_SCC3,Cutaneous Squamous Cell Carcinoma,gender: M; age: 81; metastasis: yes; sample group: SCC
+GSE253980,GSM8031414,cscc_invasive,12,rules,Patient 12_SCC5,Cutaneous Squamous Cell Carcinoma,gender: M; age: 84; metastasis: yes; sample group: SCC
+GSE253980,GSM8031415,cscc_invasive,13,rules,Patient 13_CT11,Cutaneous Squamous Cell Carcinoma,gender: M; age: 92; metastasis: no; sample group: CT
+GSE253980,GSM8031416,cscc_invasive,14,rules,Patient 14_CT12,Cutaneous Squamous Cell Carcinoma,gender: M; age: 81; metastasis: no; sample group: CT
+GSE253980,GSM8031417,cscc_invasive,15,rules,Patient 15_CT13,Cutaneous Squamous Cell Carcinoma,gender: F; age: 75; metastasis: no; sample group: CT
+GSE253980,GSM8031418,cscc_invasive,16,rules,Patient 16_CT16,Cutaneous Squamous Cell Carcinoma,gender: M; age: 87; metastasis: no; sample group: CT
+GSE253980,GSM8031419,cscc_invasive,17,rules,Patient 17_CT20,Cutaneous Squamous Cell Carcinoma,gender: M; age: 83; metastasis: no; sample group: CT
+GSE253980,GSM8031420,cscc_invasive,18,rules,Patient 18_SCC12,Cutaneous Squamous Cell Carcinoma,gender: M; age: 82; metastasis: yes; sample group: SCC
+GSE253980,GSM8031421,cscc_invasive,19,rules,Patient 19_SCC13,Cutaneous Squamous Cell Carcinoma,gender: M; age: 73; metastasis: yes; sample group: SCC
+GSE253980,GSM8031422,cscc_invasive,20,rules,Patient 20_SCC16,Cutaneous Squamous Cell Carcinoma,gender: M; age: 86; metastasis: yes; sample group: SCC
+GSE253980,GSM8031423,cscc_invasive,21,rules,Patient 21_SCC18,Cutaneous Squamous Cell Carcinoma,gender: M; age: 80; metastasis: yes; sample group: SCC
+GSE253980,GSM8031424,cscc_invasive,22,rules,Patient 22_SCC19,Cutaneous Squamous Cell Carcinoma,gender: M; age: 77; metastasis: yes; sample group: SCC
+GSE253980,GSM8031425,cscc_invasive,23,rules,Patient 23_SCC20,Cutaneous Squamous Cell Carcinoma,gender: M; age: 83; metastasis: yes; sample group: SCC
+GSE253980,GSM8031426,cscc_invasive,24,rules,Patient 24_SCC9,Cutaneous Squamous Cell Carcinoma,gender: M; age: 71; metastasis: yes; sample group: SCC
+GSE253980,GSM8031427,cscc_invasive,25,rules,Patient 25_CT19,Cutaneous Squamous Cell Carcinoma,gender: F; age: 79; metastasis: no; sample group: CT
+GSE253980,GSM8031428,cscc_invasive,26,rules,Patient 26_CT21,Cutaneous Squamous Cell Carcinoma,gender: M; age: 84; metastasis: no; sample group: CT
+GSE253980,GSM8031429,cscc_invasive,27,rules,Patient 27_CT22,Cutaneous Squamous Cell Carcinoma,gender: F; age: 82; metastasis: no; sample group: CT
+GSE253980,GSM8031430,cscc_invasive,28,rules,Patient 28_CT6,Cutaneous Squamous Cell Carcinoma,gender: M; age: 77; metastasis: no; sample group: CT
+GSE253980,GSM8031431,cscc_invasive,29,rules,Patient 29_CT7,Cutaneous Squamous Cell Carcinoma,gender: M; age: 84; metastasis: no; sample group: CT
+GSE253980,GSM8031432,cscc_invasive,30,rules,Patient 30_CT8,Cutaneous Squamous Cell Carcinoma,gender: F; age: 69; metastasis: no; sample group: CT
+GSE253980,GSM8031433,cscc_invasive,31,rules,Patient 31_CT9,Cutaneous Squamous Cell Carcinoma,gender: M; age: 71; metastasis: no; sample group: CT
+GSE253980,GSM8031434,cscc_invasive,32,rules,Patient 32_SCC21,Cutaneous Squamous Cell Carcinoma,gender: M; age: 83; metastasis: yes; sample group: SCC
+GSE253980,GSM8031435,cscc_invasive,33,rules,Patient 33_SCC22,Cutaneous Squamous Cell Carcinoma,gender: F; age: 81; metastasis: yes; sample group: SCC
+GSE253980,GSM8031436,cscc_invasive,34,rules,Patient 34_SCC6,Cutaneous Squamous Cell Carcinoma,gender: M; age: 74; metastasis: yes; sample group: SCC
+GSE253980,GSM8031437,cscc_invasive,35,rules,Patient 35_SCC7,Cutaneous Squamous Cell Carcinoma,gender: F; age: 83; metastasis: yes; sample group: SCC
+GSE253980,GSM8031438,cscc_invasive,36,rules,Patient 36_SCC8,Cutaneous Squamous Cell Carcinoma,gender: F; age: 66; metastasis: yes; sample group: SCC
+GSE253980,GSM8031439,cscc_invasive,37,rules,Patient 37_CT15,Cutaneous Squamous Cell Carcinoma,gender: M; age: 82; metastasis: no; sample group: CT
+GSE253980,GSM8031440,cscc_invasive,38,rules,Patient 38_CT25,Cutaneous Squamous Cell Carcinoma,gender: F; age: 70; metastasis: no; sample group: CT
+GSE253980,GSM8031441,cscc_invasive,39,rules,Patient 39_CT28,Cutaneous Squamous Cell Carcinoma,gender: F; age: 94; metastasis: no; sample group: CT
+GSE253980,GSM8031442,cscc_invasive,40,rules,Patient 40_CT29,Cutaneous Squamous Cell Carcinoma,gender: M; age: 86; metastasis: no; sample group: CT
+GSE253980,GSM8031443,cscc_invasive,41,rules,Patient 41_CT30,Cutaneous Squamous Cell Carcinoma,gender: M; age: 90; metastasis: no; sample group: CT
+GSE253980,GSM8031444,cscc_invasive,42,rules,Patient 42_CT31,Cutaneous Squamous Cell Carcinoma,gender: F; age: 87; metastasis: no; sample group: CT
+GSE253980,GSM8031445,cscc_invasive,43,rules,Patient 43_SCC15,Cutaneous Squamous Cell Carcinoma,gender: M; age: 86; metastasis: yes; sample group: SCC
+GSE253980,GSM8031446,cscc_invasive,44,rules,Patient 44_SCC25,Cutaneous Squamous Cell Carcinoma,gender: F; age: 80; metastasis: yes; sample group: SCC
+GSE253980,GSM8031447,cscc_invasive,45,rules,Patient 45_SCC28,Cutaneous Squamous Cell Carcinoma,gender: M; age: 97; metastasis: yes; sample group: SCC
+GSE253980,GSM8031448,cscc_invasive,46,rules,Patient 46_SCC29,Cutaneous Squamous Cell Carcinoma,gender: M; age: 78; metastasis: yes; sample group: SCC
+GSE253980,GSM8031449,cscc_invasive,47,rules,Patient 47_SCC30,Cutaneous Squamous Cell Carcinoma,gender: F; age: 88; metastasis: yes; sample group: SCC
+GSE253980,GSM8031450,cscc_invasive,48,rules,Patient 48_SCC31,Cutaneous Squamous Cell Carcinoma,gender: M; age: 75; metastasis: yes; sample group: SCC
+GSE262947,GSM8182076,normal_unspecified,,rules,"nc, scRNA-seq",skin,tissue: skin; cell type: Stromal cells and immune cells; disease state: normal skin; treatment: enzyme digestion
+GSE262947,GSM8182077,unknown,,rules,"hpv, scRNA-seq",skin,tissue: skin; cell type: Stromal cells and immune cells; treatment: enzyme digestion
+GSE262947,GSM8182078,other_condition,,rules,"pc-scc, scRNA-seq",skin,tissue: skin; cell type: Stromal cells and immune cells; disease state: paracancerous squamous cell carcinoma; treatment: enzyme digestion
+GSE262947,GSM8182079,cscc_invasive,,rules,"scc, scRNA-seq",skin,tissue: skin; cell type: Stromal cells and immune cells; disease state: squamous cell carcinoma; treatment: enzyme digestion
+GSE207335,GSM6284669,normal_unspecified,,rules,Epidermis_multiome_S1_ATAC,Healthy epidermis,tissue: Healthy epidermis; age: 72 y/o
+GSE207335,GSM6284670,normal_unspecified,,rules,Epidermis_multiome_S2_ATAC,Healthy epidermis,tissue: Healthy epidermis; age: 55 y/o
+GSE207335,GSM6284671,normal_unspecified,,rules,Epidermis_multiome_S1_RNA,Healthy epidermis,tissue: Healthy epidermis; age: 72 y/o
+GSE207335,GSM6284672,normal_unspecified,,rules,Epidermis_multiome_S2_RNA,Healthy epidermis,tissue: Healthy epidermis; age: 55 y/o
+GSE88805,GSM2330291,other_condition,,rules,SCLC_1_T,small cell lung,tissue: lung; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2330292,other_condition,,rules,SCLC_1_N,small cell lung,tissue: lung; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2330293,other_condition,,rules,SCLC_6_T,small cell lung,tissue: lung; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2330294,other_condition,,rules,SCLC_6_N,small cell lung,tissue: lung; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2330295,other_condition,,rules,CSCC_F0209_N,Cervical Squamous Cell,tissue: cervix; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2330296,other_condition,,rules,CSCC_F0209_T,Cervical Squamous Cell,tissue: cervix; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2348827,other_condition,,rules,ESCC_2_T,esophageal squamous cell,tissue: esophagus; cell type: esophageal squamous cell; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2348828,other_condition,,rules,ESCC_2_N,esophageal squamous cell,tissue: esophagus; cell type: esophageal squamous cell; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2348829,other_condition,,rules,LUAD_3_T,lung adenocarcinoma,tissue: lung; cell type: lung adenocarcinoma; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2348830,other_condition,,rules,LUAD_3_N,lung adenocarcinoma,tissue: lung; cell type: lung adenocarcinoma; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2348831,other_condition,,rules,LUSC_8_T,Lung Squamous Cell,tissue: lung; cell type: Lung Squamous Cell; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2348832,other_condition,,rules,LUSC_8_N,Lung Squamous Cell,tissue: lung; cell type: Lung Squamous Cell; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2348833,other_condition,,rules,PTC_J0921_N,papillary thyroid,tissue: thyroid; cell type: papillary thyroid; tumor stage: not sure; phenotype: paracancer
+GSE88805,GSM2348834,unknown,,rules,PTC_J0921_T,papillary thyroid,tissue: thyroid; cell type: papillary thyroid; tumor stage: not sure; phenotype: cancer
+GSE88805,GSM2348835,other_condition,,rules,PTC_J0922_N,papillary thyroid,tissue: thyroid; cell type: papillary thyroid; tumor stage: not sure; phenotype: paracancer
+GSE88805,GSM2348836,unknown,,rules,PTC_J0922_T,papillary thyroid,tissue: thyroid; cell type: papillary thyroid; tumor stage: not sure; phenotype: cancer
+GSE88805,GSM2348837,other_condition,,rules,PTC_J0923_N,papillary thyroid,tissue: thyroid; cell type: papillary thyroid; tumor stage: not sure; phenotype: paracancer
+GSE88805,GSM2348838,unknown,,rules,PTC_J0923_T,papillary thyroid,tissue: thyroid; cell type: papillary thyroid; tumor stage: not sure; phenotype: cancer
+GSE88805,GSM2348839,other_condition,,rules,PTC_J0924_N,papillary thyroid,tissue: thyroid; cell type: papillary thyroid; tumor stage: not sure; phenotype: paracancer
+GSE88805,GSM2348840,unknown,,rules,PTC_J0924_T,papillary thyroid,tissue: thyroid; cell type: papillary thyroid; tumor stage: not sure; phenotype: cancer
+GSE88805,GSM2348841,other_condition,,rules,PTC_J0925_N,papillary thyroid,tissue: thyroid; cell type: papillary thyroid; tumor stage: not sure; phenotype: paracancer
+GSE88805,GSM2348842,unknown,,rules,PTC_J0925_T,papillary thyroid,tissue: thyroid; cell type: papillary thyroid; tumor stage: not sure; phenotype: cancer
+GSE88805,GSM2348843,other_condition,,rules,CSCC_T0024_N,Cervical Squamous Cell,tissue: cervix; cell type: Cervical Squamous Cell; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2348844,other_condition,,rules,CSCC_T0045_N,Cervical Squamous Cell,tissue: cervix; cell type: Cervical Squamous Cell; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2348845,other_condition,,rules,CSCC_T0045_T,Cervical Squamous Cell,tissue: cervix; cell type: Cervical Squamous Cell; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2348846,other_condition,,rules,SRCC_W0064_N,Signet ring cell,tissue: stomach; cell type: Signet ring cell; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2348847,other_condition,,rules,SRCC_W0064_T,Signet ring cell,tissue: stomach; cell type: Signet ring cell; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2348848,other_condition,,rules,SRCC_W0158_N,Signet ring cell,tissue: stomach; cell type: Signet ring cell; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2348849,other_condition,,rules,SRCC_W0158_T,Signet ring cell,tissue: stomach; cell type: Signet ring cell; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2348850,other_condition,,rules,SRCC_W0207_N,Signet ring cell,tissue: stomach; cell type: Signet ring cell; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2348851,other_condition,,rules,SRCC_W0207_T,Signet ring cell,tissue: stomach; cell type: Signet ring cell; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2348852,other_condition,,rules,LUAD_X0147_N,lung adenocarcinoma,tissue: lung; cell type: lung adenocarcinoma; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2348853,other_condition,,rules,LUAD_X0147_T,lung adenocarcinoma,tissue: lung; cell type: lung adenocarcinoma; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2348854,other_condition,,rules,ESCC_X0525_N,esophageal squamous cell,tissue: esophagus; cell type: esophageal squamous cell; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2348855,other_condition,,rules,ESCC_X0525_T,esophageal squamous cell,tissue: esophagus; cell type: esophageal squamous cell; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2348856,other_condition,,rules,ESCC_X0601_N,esophageal squamous cell,tissue: esophagus; cell type: esophageal squamous cell; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2348857,other_condition,,rules,ESCC_X0601_T,esophageal squamous cell,tissue: esophagus; cell type: esophageal squamous cell; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2348858,other_condition,,rules,LUSC_X0627_N,Lung Squamous Cell,tissue: lung; cell type: Lung Squamous Cell; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2348859,other_condition,,rules,LUSC_X0627_T,Lung Squamous Cell,tissue: lung; cell type: Lung Squamous Cell; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2348860,other_condition,,rules,LUAD_X0668_N,lung adenocarcinoma,tissue: lung; cell type: lung adenocarcinoma; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2348861,other_condition,,rules,LUAD_X0668_T,lung adenocarcinoma,tissue: lung; cell type: lung adenocarcinoma; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2348862,other_condition,,rules,LUAD_X0687_N,lung adenocarcinoma,tissue: lung; cell type: lung adenocarcinoma; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2348863,other_condition,,rules,LUAD_X0687_T,lung adenocarcinoma,tissue: lung; cell type: lung adenocarcinoma; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2348864,other_condition,,rules,LUSC_X0689_N,Lung Squamous Cell,tissue: lung; cell type: Lung Squamous Cell; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2348865,other_condition,,rules,LUSC_X0689_T,Lung Squamous Cell,tissue: lung; cell type: Lung Squamous Cell; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2348866,other_condition,,rules,ESCC_X0702_N,esophageal squamous cell,tissue: esophagus; cell type: esophageal squamous cell; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2348867,other_condition,,rules,ESCC_X0702_T,esophageal squamous cell,tissue: esophagus; cell type: esophageal squamous cell; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2348868,other_condition,,rules,LUSC_X0703_N,Lung Squamous Cell,tissue: lung; cell type: Lung Squamous Cell; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2348869,other_condition,,rules,LUSC_X0703_T,Lung Squamous Cell,tissue: lung; cell type: Lung Squamous Cell; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2348870,other_condition,,rules,ESCC_X0704_N,esophageal squamous cell,tissue: esophagus; cell type: esophageal squamous cell; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2348871,other_condition,,rules,ESCC_X0704_T,esophageal squamous cell,tissue: esophagus; cell type: esophageal squamous cell; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2348872,other_condition,,rules,ESCC_X0724_N,esophageal squamous cell,tissue: esophagus; cell type: esophageal squamous cell; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2348873,other_condition,,rules,ESCC_X0724_T,esophageal squamous cell,tissue: esophagus; cell type: esophageal squamous cell; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2348874,other_condition,,rules,LUAD_X0742_N,lung adenocarcinoma,tissue: lung; cell type: lung adenocarcinoma; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2348875,other_condition,,rules,LUAD_X0742_T,lung adenocarcinoma,tissue: lung; cell type: lung adenocarcinoma; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2348876,other_condition,,rules,LUSC_X0753_N,Lung Squamous Cell,tissue: lung; cell type: Lung Squamous Cell; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2348877,other_condition,,rules,LUSC_X0753_T,Lung Squamous Cell,tissue: lung; cell type: Lung Squamous Cell; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2348878,other_condition,,rules,LUAD_X0803_N,lung adenocarcinoma,tissue: lung; cell type: lung adenocarcinoma; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2348879,other_condition,,rules,LUAD_X0803_T,lung adenocarcinoma,tissue: lung; cell type: lung adenocarcinoma; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2348880,other_condition,,rules,LUSC_X622_N,Lung Squamous Cell,tissue: lung; cell type: Lung Squamous Cell; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2348881,other_condition,,rules,LUSC_X622_T,Lung Squamous Cell,tissue: lung; cell type: Lung Squamous Cell; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2373812,other_condition,,rules,SCLC_X0212_T,small cell lung,tissue: lung; cell type: small cell lung; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2373813,other_condition,,rules,SCLC_X0212_N,small cell lung,tissue: lung; cell type: small cell lung; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2373814,other_condition,,rules,SCLC_X0242_T,small cell lung,tissue: lung; cell type: small cell lung; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2373815,other_condition,,rules,SCLC_X0242_N,small cell lung,tissue: lung; cell type: small cell lung; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2373816,other_condition,,rules,SCLC_X0272_T,small cell lung,tissue: lung; cell type: small cell lung; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2373817,other_condition,,rules,SCLC_X0272_N,small cell lung,tissue: lung; cell type: small cell lung; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2373818,other_condition,,rules,SCLC_X0608_T,small cell lung,tissue: lung; cell type: small cell lung; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2373819,other_condition,,rules,SCLC_X0608_N,small cell lung,tissue: lung; cell type: small cell lung; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2373820,other_condition,,rules,CSCC_F0287_T,Cervical Squamous Cell,tissue: cervix; cell type: Cervical Squamous Cell; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2373821,other_condition,,rules,CSCC_F0287_N,Cervical Squamous Cell,tissue: cervix; cell type: Cervical Squamous Cell; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2373822,other_condition,,rules,CSCC_F0297_T,Cervical Squamous Cell,tissue: cervix; cell type: Cervical Squamous Cell; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2373823,other_condition,,rules,CSCC_F0297_N,Cervical Squamous Cell,tissue: cervix; cell type: Cervical Squamous Cell; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2373824,other_condition,,rules,CSCC_T0010_T,Cervical Squamous Cell,tissue: cervix; cell type: Cervical Squamous Cell; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2373825,other_condition,,rules,CSCC_T0010_N,Cervical Squamous Cell,tissue: cervix; cell type: Cervical Squamous Cell; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2373826,other_condition,,rules,CSCC_T0024_T,Cervical Squamous Cell,tissue: cervix; cell type: Cervical Squamous Cell; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2373827,other_condition,,rules,HCC_G0164_T,hepatocellular carcinoma,tissue: liver; cell type: hepatocellular carcinoma; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2373828,other_condition,,rules,HCC_G0164_N,hepatocellular carcinoma,tissue: liver; cell type: hepatocellular carcinoma; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2373829,other_condition,,rules,HCC_G0213_T,hepatocellular carcinoma,tissue: liver; cell type: hepatocellular carcinoma; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2373830,other_condition,,rules,HCC_G0213_N,hepatocellular carcinoma,tissue: liver; cell type: hepatocellular carcinoma; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2373831,other_condition,,rules,HCC_G0218_T,hepatocellular carcinoma,tissue: liver; cell type: hepatocellular carcinoma; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2373832,other_condition,,rules,HCC_G0218_N,hepatocellular carcinoma,tissue: liver; cell type: hepatocellular carcinoma; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2373833,other_condition,,rules,HCC_G0224_T,hepatocellular carcinoma,tissue: liver; cell type: hepatocellular carcinoma; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2373834,other_condition,,rules,HCC_G0224_N,hepatocellular carcinoma,tissue: liver; cell type: hepatocellular carcinoma; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2373836,other_condition,,rules,HCC_G0228_T,hepatocellular carcinoma,tissue: liver; cell type: hepatocellular carcinoma; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2373838,other_condition,,rules,HCC_G0228_N,hepatocellular carcinoma,tissue: liver; cell type: hepatocellular carcinoma; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2373839,other_condition,,rules,HCC_G0267_T,hepatocellular carcinoma,tissue: liver; cell type: hepatocellular carcinoma; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2373840,other_condition,,rules,HCC_G0267_N,hepatocellular carcinoma,tissue: liver; cell type: hepatocellular carcinoma; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2373842,other_condition,,rules,GAC_W0447_T,gastric adenocarcinoma,tissue: stomach; cell type: gastric adenocarcinoma; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2373844,other_condition,,rules,GAC_W0447_N,gastric adenocarcinoma,tissue: stomach; cell type: gastric adenocarcinoma; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2373846,other_condition,,rules,GAC_W0451_T,gastric adenocarcinoma,tissue: stomach; cell type: gastric adenocarcinoma; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2373848,other_condition,,rules,GAC_W0451_N,gastric adenocarcinoma,tissue: stomach; cell type: gastric adenocarcinoma; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2373849,other_condition,,rules,GAC_W0505_T,gastric adenocarcinoma,tissue: stomach; cell type: gastric adenocarcinoma; tumor stage: Early; phenotype: cancer
+GSE88805,GSM2373851,other_condition,,rules,GAC_W0505_N,gastric adenocarcinoma,tissue: stomach; cell type: gastric adenocarcinoma; tumor stage: Early; phenotype: paracancer
+GSE88805,GSM2373853,other_condition,,rules,GAC_W0620_T,gastric adenocarcinoma,tissue: stomach; cell type: gastric adenocarcinoma; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2373854,other_condition,,rules,GAC_W0620_N,gastric adenocarcinoma,tissue: stomach; cell type: gastric adenocarcinoma; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2373855,other_condition,,rules,GAC_W0627_T,gastric adenocarcinoma,tissue: stomach; cell type: gastric adenocarcinoma; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2373856,other_condition,,rules,GAC_W0627_N,gastric adenocarcinoma,tissue: stomach; cell type: gastric adenocarcinoma; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2373857,other_condition,,rules,GAC_W0628_T,gastric adenocarcinoma,tissue: stomach; cell type: gastric adenocarcinoma; tumor stage: Late; phenotype: cancer
+GSE88805,GSM2373858,other_condition,,rules,GAC_W0628_N,gastric adenocarcinoma,tissue: stomach; cell type: gastric adenocarcinoma; tumor stage: Late; phenotype: paracancer
+GSE88805,GSM2392854,cscc_invasive,,rules,Tumor_NC_5,cervical cancer,tissue: tumor tissue; genotype: WT
+GSE88805,GSM2392855,cscc_invasive,,rules,Tumor_NC_6,cervical cancer,tissue: tumor tissue; genotype: WT
+GSE88805,GSM2392856,cscc_invasive,,rules,Tumor_NC_7,cervical cancer,tissue: tumor tissue; genotype: WT
+GSE88805,GSM2392857,cscc_invasive,,rules,Tumor_anti-PTB_4,cervical cancer,tissue: tumor tissue; genotype: anti-PTB
+GSE88805,GSM2392858,cscc_invasive,,rules,Tumor_anti-PTB_5,cervical cancer,tissue: tumor tissue; genotype: anti-PTB
+GSE88805,GSM2392859,cscc_invasive,,rules,Tumor_anti-PTB_6,cervical cancer,tissue: tumor tissue; genotype: anti-PTB
+GSE88805,GSM2392860,cscc_invasive,,rules,Tumor_anti-PKM2_3,cervical cancer,tissue: tumor tissue; genotype: anti-PKM2
+GSE88805,GSM2392861,cscc_invasive,,rules,Tumor_anti-PKM2_5,cervical cancer,tissue: tumor tissue; genotype: anti-PKM2
+GSE88805,GSM2392862,cscc_invasive,,rules,Tumor_anti-PKM2_8,cervical cancer,tissue: tumor tissue; genotype: anti-PKM2
+GSE158505,GSM4801829,other_condition,,rules,E48P1 lcWGS,Esophagus SCC,tissue origin: Esophagus; cancer type: Squamous cell carcinoma; fat1 genotype: Wildtype
+GSE158505,GSM4801830,other_condition,,rules,E49P2 lcWGS,Esophagus ADC,tissue origin: Esophagus; cancer type: Adenocarcinoma; fat1 genotype: Wildtype
+GSE158505,GSM4801831,other_condition,,rules,E54P1 lcWGS,Head and Neck SCC,tissue origin: Head and Neck; cancer type: Squamous cell carcinoma; fat1 genotype: Wildtype
+GSE158505,GSM4801832,other_condition,,rules,L75P1 lcWGS,Lung ADC,tissue origin: Lung; cancer type: Adenocarcinoma; fat1 genotype: Wildtype
+GSE158505,GSM4801833,cscc_invasive,,rules,L30P2 lcWGS,Lung SCC,tissue origin: Lung; cancer type: Squamous cell carcinoma; fat1 genotype: Wildtype
+GSE158505,GSM4801834,cscc_invasive,,rules,L6P2 lcWGS,Lung SCC,tissue origin: Lung; cancer type: Squamous cell carcinoma; fat1 genotype: Wildtype
+GSE158505,GSM4801835,cscc_invasive,,rules,S142P1 lcWGS,Skin SCC,tissue origin: Skin; cancer type: Squamous cell carcinoma; fat1 genotype: Wildtype
+GSE158505,GSM4801836,other_condition,,rules,HN62P1 lcWGS,Head and Neck SCC,tissue origin: Head and Neck; cancer type: Squamous cell carcinoma; fat1 genotype: Wildtype
+GSE158505,GSM4801837,cscc_invasive,,rules,L35P2 lcWGS,Lung PC,tissue origin: Lung; cancer type: Pleomorphic carcinoma; fat1 genotype: Mutated
+GSE158505,GSM4801838,other_condition,1,rules,P1P3 lcWGS,Head and Neck SCC,tissue origin: Head and Neck; cancer type: Squamous cell carcinoma; fat1 genotype: Mutated
+GSE158505,GSM4801839,cscc_invasive,,rules,S159P2 lcWGS,Skin SCC,tissue origin: Skin; cancer type: Squamous cell carcinoma; fat1 genotype: Mutated
+GSE158505,GSM4801840,cscc_invasive,,rules,SCS6P2 lcWGS,Skin SCC,tissue origin: Skin; cancer type: Squamous cell carcinoma; fat1 genotype: Mutated
+GSE158505,GSM4801841,cscc_invasive,,rules,SL14P1 lcWGS,Skin SCC,tissue origin: Skin; cancer type: Squamous cell carcinoma; fat1 genotype: Mutated
+GSE158505,GSM4801842,other_condition,,rules,HN6P2 lcWGS,Head and Neck SCC,tissue origin: Head and Neck; cancer type: Squamous cell carcinoma; fat1 genotype: Mutated
+GSE158505,GSM4801843,other_condition,,rules,HN8P2 lcWGS,Head and Neck SCC,tissue origin: Head and Neck; cancer type: Squamous cell carcinoma; fat1 genotype: Mutated
+GSE158505,GSM4801844,cscc_invasive,,rules,L119P2 lcWGS,Lung SCC,tissue origin: Lung; cancer type: Squamous cell carcinoma; fat1 genotype: Mutated
+GSE158503,GSM4801807,other_condition,,rules,E48P1,Esophagus SCC,tissue origin: Esophagus; cancer type: Squamous cell carcinoma; fat1 genotype: Wildtype
+GSE158503,GSM4801808,other_condition,,rules,E49P2,Esophagus ADC,tissue origin: Esophagus; cancer type: Adenocarcinoma; fat1 genotype: Wildtype
+GSE158503,GSM4801809,other_condition,,rules,E54P1,Head and Neck SCC,tissue origin: Head and Neck; cancer type: Squamous cell carcinoma; fat1 genotype: Wildtype
+GSE158503,GSM4801810,other_condition,,rules,L75P1,Lung ADC,tissue origin: Lung; cancer type: Adenocarcinoma; fat1 genotype: Wildtype
+GSE158503,GSM4801811,cscc_invasive,,rules,L30P2,Lung SCC,tissue origin: Lung; cancer type: Squamous cell carcinoma; fat1 genotype: Wildtype
+GSE158503,GSM4801812,cscc_invasive,,rules,L6P2,Lung SCC,tissue origin: Lung; cancer type: Squamous cell carcinoma; fat1 genotype: Wildtype
+GSE158503,GSM4801813,cscc_invasive,,rules,S142P2,Skin SCC,tissue origin: Skin; cancer type: Squamous cell carcinoma; fat1 genotype: Wildtype
+GSE158503,GSM4801814,other_condition,,rules,HN62P1,Head and Neck SCC,tissue origin: Head and Neck; cancer type: Squamous cell carcinoma; fat1 genotype: Wildtype
+GSE158503,GSM4801815,cscc_invasive,,rules,L35P2,Lung PC,tissue origin: Lung; cancer type: Pleomorphic carcinoma; fat1 genotype: Mutated
+GSE158503,GSM4801816,other_condition,1,rules,P1P3,Head and Neck SCC,tissue origin: Head and Neck; cancer type: Squamous cell carcinoma; fat1 genotype: Mutated
+GSE158503,GSM4801817,cscc_invasive,,rules,S159P2,Skin SCC,tissue origin: Skin; cancer type: Squamous cell carcinoma; fat1 genotype: Mutated
+GSE158503,GSM4801818,cscc_invasive,,rules,SCS6P2,Skin SCC,tissue origin: Skin; cancer type: Squamous cell carcinoma; fat1 genotype: Mutated
+GSE158503,GSM4801819,cscc_invasive,,rules,SL14P1,Skin SCC,tissue origin: Skin; cancer type: Squamous cell carcinoma; fat1 genotype: Mutated
+GSE158503,GSM4801820,other_condition,,rules,HN6P2,Head and Neck SCC,tissue origin: Head and Neck; cancer type: Squamous cell carcinoma; fat1 genotype: Mutated
+GSE158503,GSM4801821,other_condition,,rules,HN8P2,Head and Neck SCC,tissue origin: Head and Neck; cancer type: Squamous cell carcinoma; fat1 genotype: Mutated
+GSE158503,GSM4801822,cscc_invasive,,rules,L119P2,Lung SCC,tissue origin: Lung; cancer type: Squamous cell carcinoma; fat1 genotype: Mutated
+GSE150727,GSM4557307,cscc_invasive,,rules,SCC_Localized [D685],Human SCC cells,tissue: Cutaneous squamous cell carcinoma; tumor location: Localized
+GSE150727,GSM4557308,cscc_invasive,,rules,SCC_Localized [D720],Human SCC cells,tissue: Cutaneous squamous cell carcinoma; tumor location: Localized
+GSE150727,GSM4557309,cscc_invasive,,rules,SCC_Localized [D686],Human SCC cells,tissue: Cutaneous squamous cell carcinoma; tumor location: Localized
+GSE150727,GSM4557310,cscc_invasive,,rules,SCC_Localized [D721],Human SCC cells,tissue: Cutaneous squamous cell carcinoma; tumor location: Localized
+GSE150727,GSM4557311,cscc_invasive,,rules,SCC_Localized [D715],Human SCC cells,tissue: Cutaneous squamous cell carcinoma; tumor location: Localized
+GSE150727,GSM4557312,cscc_invasive,,rules,SCC_Localized [D722],Human SCC cells,tissue: Cutaneous squamous cell carcinoma; tumor location: Localized
+GSE150727,GSM4557313,cscc_invasive,,rules,SCC_Localized [D732],Human SCC cells,tissue: Cutaneous squamous cell carcinoma; tumor location: Localized
+GSE150727,GSM4557314,cscc_invasive,,rules,SCC_Localized [D690],Human SCC cells,tissue: Cutaneous squamous cell carcinoma; tumor location: Localized
+GSE150727,GSM4557315,cscc_invasive,,rules,SCC_Localized [D691],Human SCC cells,tissue: Cutaneous squamous cell carcinoma; tumor location: Localized
+GSE150727,GSM4557316,cscc_invasive,,rules,SCC_Localized [D692],Human SCC cells,tissue: Cutaneous squamous cell carcinoma; tumor location: Localized
+GSE150727,GSM4557317,cscc_invasive,,rules,SCC_Metastastic [D671],Human SCC cells,tissue: Cutaneous squamous cell carcinoma; tumor location: Metastatic
+GSE150727,GSM4557318,cscc_invasive,,rules,SCC_Metastastic [D713],Human SCC cells,tissue: Cutaneous squamous cell carcinoma; tumor location: Metastatic
+GSE150727,GSM4557319,cscc_invasive,,rules,SCC_Metastastic [D673],Human SCC cells,tissue: Cutaneous squamous cell carcinoma; tumor location: Metastatic
+GSE150727,GSM4557320,cscc_invasive,,rules,SCC_Metastastic [D675],Human SCC cells,tissue: Cutaneous squamous cell carcinoma; tumor location: Metastatic
+GSE150727,GSM4557321,cscc_invasive,,rules,SCC_Metastastic [D677],Human SCC cells,tissue: Cutaneous squamous cell carcinoma; tumor location: Metastatic
+GSE150727,GSM4557322,cscc_invasive,,rules,SCC_Metastastic [D718],Human SCC cells,tissue: Cutaneous squamous cell carcinoma; tumor location: Metastatic
+GSE150727,GSM4557323,cscc_invasive,,rules,SCC_Metastastic [D758],Human SCC cells,tissue: Cutaneous squamous cell carcinoma; tumor location: Metastatic
+GSE150727,GSM4557324,cscc_invasive,,rules,SCC_Metastastic [D679],Human SCC cells,tissue: Cutaneous squamous cell carcinoma; tumor location: Metastatic
+GSE150727,GSM4557325,cscc_invasive,,rules,SCC_Metastastic [D681],Human SCC cells,tissue: Cutaneous squamous cell carcinoma; tumor location: Metastatic
+GSE150727,GSM4557326,cscc_invasive,,rules,SCC_Metastastic [D683],Human SCC cells,tissue: Cutaneous squamous cell carcinoma; tumor location: Metastatic
+GSE101192,GSM2700200,cscc_invasive,,rules,SCC1_1,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: normal; barcode: 26.75
+GSE101192,GSM2700201,cscc_invasive,,rules,SCC1_10,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: SE; barcode: 26.84
+GSE101192,GSM2700202,cscc_invasive,,rules,SCC1_11,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: SE; barcode: 26.85
+GSE101192,GSM2700203,cscc_invasive,,rules,SCC1_12,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: SE; barcode: 26.89
+GSE101192,GSM2700204,cscc_invasive,,rules,SCC1_13,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: KIN1_2; barcode: 26.90
+GSE101192,GSM2700205,cscc_invasive,,rules,SCC1_14,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: KIN1_2; barcode: 26.91
+GSE101192,GSM2700206,cscc_invasive,,rules,SCC1_15,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: KIN1_2; barcode: 26.92
+GSE101192,GSM2700207,cscc_invasive,,rules,SCC1_16,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: KIN1_2; barcode: 26.93
+GSE101192,GSM2700208,cscc_invasive,,rules,SCC1_17,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: KIN1_2; barcode: 26.94
+GSE101192,GSM2700209,cscc_invasive,,rules,SCC1_18,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: KIN1_2; barcode: 26.95
+GSE101192,GSM2700210,cscc_invasive,,rules,SCC1_19,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: KIN_3; barcode: 26.96
+GSE101192,GSM2700211,cscc_invasive,,rules,SCC1_2,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: normal; barcode: 26.76
+GSE101192,GSM2700212,cscc_invasive,,rules,SCC1_20,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: KIN_3; barcode: 26.98
+GSE101192,GSM2700213,cscc_invasive,,rules,SCC1_3,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: normal; barcode: 26.77
+GSE101192,GSM2700214,cscc_invasive,,rules,SCC1_4,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: n/a; barcode: 26.78
+GSE101192,GSM2700215,cscc_invasive,,rules,SCC1_5,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: normal; barcode: 26.79
+GSE101192,GSM2700216,cscc_invasive,,rules,SCC1_6,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: normal; barcode: 26.80
+GSE101192,GSM2700217,cscc_invasive,,rules,SCC1_7,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: SE; barcode: 26.81
+GSE101192,GSM2700218,cscc_invasive,,rules,SCC1_8,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: SE; barcode: 26.82
+GSE101192,GSM2700219,cscc_invasive,,rules,SCC1_9,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: SE; barcode: 26.83
+GSE101192,GSM2700220,cscc_invasive,,rules,SCC21_21,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: KIN_3; barcode: 26.75
+GSE101192,GSM2700221,cscc_invasive,,rules,SCC21_22,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: KIN_3; barcode: 26.76
+GSE101192,GSM2700222,cscc_invasive,,rules,SCC21_23,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: KIN_3; barcode: 26.77
+GSE101192,GSM2700223,cscc_invasive,,rules,SCC21_24,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: KIN_3; barcode: 26.78
+GSE101192,GSM2700224,cscc_invasive,,rules,SCC21_25,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: SCC; barcode: 26.79
+GSE101192,GSM2700225,cscc_invasive,,rules,SCC21_26,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: SCC; barcode: 26.80
+GSE101192,GSM2700226,cscc_invasive,,rules,SCC21_27,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: SCC; barcode: 26.81
+GSE101192,GSM2700227,cscc_invasive,,rules,SCC21_28,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: SCC; barcode: 26.82
+GSE101192,GSM2700228,cscc_invasive,,rules,SCC21_29,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: SCC; barcode: 26.83
+GSE101192,GSM2700229,cscc_invasive,,rules,SCC21_30,FFPE_biopsy,tissue: skin; tissue preparation: FFPE_biopsy; grade: SCC; barcode: 26.84
+GSE101192,GSM2700230,model_system,,rules,SCC21_31,cell line,tissue: skin; cell line: SCC12; grade: SCC; barcode: 26.85
+GSE101192,GSM2700231,model_system,,rules,SCC21_32,cell line,tissue: skin; cell line: SCC13; grade: SCC; barcode: 26.89
+GSE101192,GSM2700232,model_system,,rules,SCC21_33,cell line,tissue: skin; cell line: MET1; grade: SCC; barcode: 26.90
+GSE101192,GSM2700233,model_system,,rules,SCC21_34,cell line,tissue: skin; cell line: MET4; grade: SCC; barcode: 26.91
+GSE101192,GSM2700234,model_system,,rules,SCC21_35,cell line,tissue: skin; cell line: SCLI; grade: SCC; barcode: 26.92
+GSE101192,GSM2700235,model_system,,rules,SCC21_36,cell line,tissue: skin; cell line: SCLII; grade: SCC; barcode: 26.93
+GSE101192,GSM2700236,model_system,,rules,SCC21_37,immortal non cancer human keratinocytes,tissue: skin; cell line: HaCaT; grade: other; barcode: 26.94
+GSE101192,GSM2700237,normal_unspecified,,rules,SCC21_38,normal human primary keratinocytes,tissue: skin; grade: normal; barcode: 26.95
+GSE101192,GSM2700238,normal_unspecified,,rules,SCC21_39,normal human primary keratinocytes,tissue: skin; grade: normal; barcode: 26.96
+GSE101192,GSM2700239,normal_unspecified,,rules,SCC21_40,normal human primary keratinocytes,tissue: skin; grade: normal; barcode: 26.98
+GSE85861,GSM2285741,sun_protected,,rules,GEP_009,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 26; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285742,sun_protected,,rules,GEP_013,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 27; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285743,sun_protected,,rules,GEP_014,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 56; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285744,sun_protected,,rules,GEP_016,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 65; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285745,sun_protected,,rules,GEP_017,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 22; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285746,sun_protected,,rules,GEP_020,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 54; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285747,sun_protected,,rules,GEP_022,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 27; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285748,sun_protected,,rules,GEP_034,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 68; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285749,sun_protected,,rules,GEP_036,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 48; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285750,sun_protected,,rules,GEP_043,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 81; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285751,sun_protected,,rules,GEP_046,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 72; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285752,sun_protected,,rules,GEP_047,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 22; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285753,sun_protected,,rules,GEP_052,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 83; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285754,sun_protected,,rules,GEP_054,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 86; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285755,sun_protected,,rules,GEP_055,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 72; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285756,sun_protected,,rules,GEP_059,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 53; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285757,sun_protected,,rules,GEP_068,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 89; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285758,sun_protected,,rules,GEP_079,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 47; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285759,sun_protected,,rules,GEP_083,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 67; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285760,sun_protected,,rules,GEP_094,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 75; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285761,sun_protected,,rules,GEP_096,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 83; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285762,sun_protected,,rules,GEP_097,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 83; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285763,sun_protected,,rules,GEP_098,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 72; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285764,sun_protected,,rules,GEP_101,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 26; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285765,sun_protected,,rules,GEP_102,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 61; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285766,sun_protected,,rules,GEP_103,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 63; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285767,sun_protected,,rules,GEP_110,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 72; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285768,sun_protected,,rules,GEP_114,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 65; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285769,sun_protected,,rules,GEP_115,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 21; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285770,sun_protected,,rules,GEP_116,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 23; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285771,sun_protected,,rules,GEP_118,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 24; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285772,sun_protected,,rules,GEP_119,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 22; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285773,sun_protected,,rules,GEP_100,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 78; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285774,sun_protected,,rules,GEP_104,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 22; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285775,sun_protected,,rules,GEP_105,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 63; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285776,sun_protected,,rules,GEP_106,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 19; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285777,sun_protected,,rules,GEP_108,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 71; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285778,sun_protected,,rules,GEP_109,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 25; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285779,sun_protected,,rules,GEP_111,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 22; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285780,sun_protected,,rules,GEP_112,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 60; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285781,sun_protected,,rules,GEP_113,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 20; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285782,sun_protected,,rules,GEP_120,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 27; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285783,sun_protected,,rules,GEP_121,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 23; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285784,sun_protected,,rules,GEP_012,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 44; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285785,sun_protected,,rules,GEP_018,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 65; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285786,sun_protected,,rules,GEP_019,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 64; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285787,sun_protected,,rules,GEP_021,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 48; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285788,sun_protected,,rules,GEP_024,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 39; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285789,sun_protected,,rules,GEP_025,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 25; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285790,sun_protected,,rules,GEP_026,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 58; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285791,sun_protected,,rules,GEP_030,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 33; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285792,sun_protected,,rules,GEP_031,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 85; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285793,sun_protected,,rules,GEP_035,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 64; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285794,sun_protected,,rules,GEP_037,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 53; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285795,sun_protected,,rules,GEP_038,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 61; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285796,sun_protected,,rules,GEP_039,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 52; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285797,sun_protected,,rules,GEP_041,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 77; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285798,sun_protected,,rules,GEP_044,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 59; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285799,sun_protected,,rules,GEP_045,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 67; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285800,sun_protected,,rules,GEP_048,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 49; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285801,sun_protected,,rules,GEP_004,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 46; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285802,sun_protected,,rules,GEP_050,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 87; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285803,sun_protected,,rules,GEP_051,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 66; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285804,sun_protected,,rules,GEP_053,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 76; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285805,sun_protected,,rules,GEP_056,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 60; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285806,sun_protected,,rules,GEP_058,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 82; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285807,sun_protected,,rules,GEP_060,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 51; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285808,sun_protected,,rules,GEP_063,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 63; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285809,sun_protected,,rules,GEP_064,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 72; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285810,sun_protected,,rules,GEP_065,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 66; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285811,sun_protected,,rules,GEP_066,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 76; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285812,sun_protected,,rules,GEP_067,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 77; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285813,sun_protected,,rules,GEP_069,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 49; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285814,sun_protected,,rules,GEP_006,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 37; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285815,sun_protected,,rules,GEP_070,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 75; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285816,sun_protected,,rules,GEP_072,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 66; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285817,sun_protected,,rules,GEP_073,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 81; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285818,sun_protected,,rules,GEP_074,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 68; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285819,sun_protected,,rules,GEP_075,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 69; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285820,sun_protected,,rules,GEP_077,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 83; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285821,sun_protected,,rules,GEP_078,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 67; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285822,sun_protected,,rules,GEP_081,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 79; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285823,sun_protected,,rules,GEP_084,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 22; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285824,sun_protected,,rules,GEP_087,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 72; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285825,sun_protected,,rules,GEP_089,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 72; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285826,sun_protected,,rules,GEP_090,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 73; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285827,sun_protected,,rules,GEP_091,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 81; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285828,sun_protected,,rules,GEP_092,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 26; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285829,sun_protected,,rules,GEP_093,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 75; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285830,sun_protected,,rules,GEP_095,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 66; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE85861,GSM2285831,sun_protected,,rules,GEP_099,sun-protected skin from healthy volunteer,subject status: healthy volunteer; ethnic background: European descent; age: 70; gender: female; tissue: skin biopsie from sun protected upper inner arm
+GSE74758,GSM1931788,cscc_invasive,,rules,SCC_13T [circRNA],cutaneous squamous cell carcinoma,gender: Male; tissue: cutaneous squamous cell carcinoma
+GSE74758,GSM1931789,cscc_invasive,,rules,SCC_18T [circRNA],cutaneous squamous cell carcinoma,gender: Male; tissue: cutaneous squamous cell carcinoma
+GSE74758,GSM1931790,cscc_invasive,,rules,SCC_29T [circRNA],cutaneous squamous cell carcinoma,gender: Male; tissue: cutaneous squamous cell carcinoma
+GSE74758,GSM1931791,perilesional,,rules,HCS_6 (SCC control) [circRNA],skin,gender: Male; tissue: non-lesional skin (control)
+GSE74758,GSM1931792,perilesional,,rules,HCS_8 (SCC control) [circRNA],skin,gender: Male; tissue: non-lesional skin (control)
+GSE74758,GSM1931793,perilesional,,rules,HCS_11 (SCC control) [circRNA],skin,gender: Female; tissue: non-lesional skin (control)
+GSE74859,GSM1936724,cscc_invasive,,rules,SCC_13T [lncRNA],squamous cell carcinoma,gender: Male; tissue: cutaneous squamous cell carcinoma
+GSE74859,GSM1936725,cscc_invasive,,rules,SCC_18T [lncRNA],squamous cell carcinoma,gender: Male; tissue: cutaneous squamous cell carcinoma
+GSE74859,GSM1936726,cscc_invasive,,rules,SCC_29T [lncRNA],squamous cell carcinoma,gender: Male; tissue: cutaneous squamous cell carcinoma
+GSE74859,GSM1936727,perilesional,,rules,HCS_6 (SCC control) [lncRNA],skin,gender: Male; tissue: non-lesional skin (control)
+GSE74859,GSM1936728,perilesional,,rules,HCS_8 (SCC control) [lncRNA],skin,gender: Male; tissue: non-lesional skin (control)
+GSE74859,GSM1936729,perilesional,,rules,HCS_11 (SCC control) [lncRNA],skin,gender: Female; tissue: non-lesional skin (control)
+GSE63107,GSM1541371,actinic_keratosis,2101,rules,2101-US0,skin biopsy-patient-2101-uninvolved skin-pretreatment,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541372,actinic_keratosis,2101,rules,2101-US2,skin biopsy-patient-2101-uninvolved skin-treatmentday2,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541373,actinic_keratosis,2101,rules,2101-AK0,skin biopsy-patient-2101-actinic keratosis skin-pretreatment,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541374,actinic_keratosis,2101,rules,2101-AK1,skin biopsy-patient-2101-actinic keratosis skin-treatmentday1,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541375,actinic_keratosis,2101,rules,2101-AK2,skin biopsy-patient-2101-actinic keratosis skin-treatmentday2,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541376,actinic_keratosis,2102,rules,2102-US0,skin biopsy-patient-2102-uninvolved skin-pretreatment,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541377,actinic_keratosis,2102,rules,2102-US2,skin biopsy-patient-2102-uninvolved skin-treatmentday2,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541378,actinic_keratosis,2102,rules,2102-AK0,skin biopsy-patient-2102-actinic keratosis skin-pretreatment,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541379,actinic_keratosis,2102,rules,2102-AK1,skin biopsy-patient-2102-actinic keratosis skin-treatmentday1,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541380,actinic_keratosis,2102,rules,2102-AK2,skin biopsy-patient-2102-actinic keratosis skin-treatmentday2,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541381,actinic_keratosis,2103,rules,2103-US0,skin biopsy-patient-2103-uninvolved skin-pretreatment,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541382,actinic_keratosis,2103,rules,2103-US2,skin biopsy-patient-2103-uninvolved skin-treatmentday2,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541383,actinic_keratosis,2103,rules,2103-AK0,skin biopsy-patient-2103-actinic keratosis skin-pretreatment,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541384,actinic_keratosis,2103,rules,2103-AK1,skin biopsy-patient-2103-actinic keratosis skin-treatmentday1,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541385,actinic_keratosis,2103,rules,2103-AK2,skin biopsy-patient-2103-actinic keratosis skin-treatmentday2,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541386,actinic_keratosis,2104,rules,2104-US0,skin biopsy-patient-2104-uninvolved skin-pretreatment,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541387,actinic_keratosis,2104,rules,2104-US2,skin biopsy-patient-2104-uninvolved skin-treatmentday2,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541388,actinic_keratosis,2104,rules,2104-AK0,skin biopsy-patient-2104-actinic keratosis skin-pretreatment,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541389,actinic_keratosis,2104,rules,2104-AK1,skin biopsy-patient-2104-actinic keratosis skin-treatmentday1,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541390,actinic_keratosis,2104,rules,2104-AK2,skin biopsy-patient-2104-actinic keratosis skin-treatmentday2,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541391,actinic_keratosis,2107,rules,2107-US0,skin biopsy-patient-2107-uninvolved skin-pretreatment,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541392,actinic_keratosis,2107,rules,2107-US2,skin biopsy-patient-2107-uninvolved skin-treatmentday2,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541393,actinic_keratosis,2107,rules,2107-AK0,skin biopsy-patient-2107-actinic keratosis skin-pretreatment,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541394,actinic_keratosis,2107,rules,2107-AK1,skin biopsy-patient-2107-actinic keratosis skin-treatmentday1,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541395,actinic_keratosis,2107,rules,2107-AK2,skin biopsy-patient-2107-actinic keratosis skin-treatmentday2,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541396,actinic_keratosis,2108,rules,2108-US0,skin biopsy-patient-2108-uninvolved skin-pretreatment,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541397,actinic_keratosis,2108,rules,2108-US2,skin biopsy-patient-2108-uninvolved skin-treatmentday2,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541398,actinic_keratosis,2108,rules,2108-AK0,skin biopsy-patient-2108-actinic keratosis skin-pretreatment,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541399,actinic_keratosis,2108,rules,2108-AK1,skin biopsy-patient-2108-actinic keratosis skin-treatmentday1,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE63107,GSM1541400,actinic_keratosis,2108,rules,2108-AK2,skin biopsy-patient-2108-actinic keratosis skin-treatmentday2,tissue: skin; diagnosis: actinic keratosis (AK)
+GSE57768,GSM1388275,normal_unspecified,,rules,non-metastatic 01,non-metastatic 01,tissue: normal skin
+GSE57768,GSM1388276,cscc_invasive,,rules,non-metastatic 02,non-metastatic 02,tissue: primary tumor
+GSE57768,GSM1388277,cscc_invasive,,rules,non-metastatic 03,non-metastatic 03,tissue: primary tumor
+GSE57768,GSM1388278,normal_unspecified,,rules,non-metastatic 04,non-metastatic 04,tissue: normal skin
+GSE57768,GSM1388279,normal_unspecified,,rules,metastatic 01,metastatic 01,tissue: normal skin
+GSE57768,GSM1388280,cscc_invasive,,rules,metastatic 02,metastatic 02,tissue: primary tumor
+GSE57768,GSM1388281,cscc_invasive,,rules,metastatic 03,metastatic 03,tissue: primary tumor
+GSE57768,GSM1388282,cscc_invasive,,rules,non-metastatic 05,non-metastatic 05,tissue: primary tumor
+GSE57768,GSM1388283,normal_unspecified,,rules,metastatic 04,metastatic 04,tissue: normal skin
+GSE57768,GSM1388284,cscc_metastatic,,rules,metastatic 05,metastatic 05,tissue: metastatic tumor
+GSE57768,GSM1388285,cscc_metastatic,,rules,metastatic 06,metastatic 06,tissue: metastatic tumor
+GSE57768,GSM1388286,cscc_metastatic,,rules,metastatic 07,metastatic 07,tissue: metastatic tumor
+GSE57768,GSM1388287,normal_unspecified,,rules,metastatic 08,metastatic 08,tissue: normal skin
+GSE57768,GSM1388288,cscc_invasive,,rules,non-metastatic 06,non-metastatic 06,tissue: primary tumor
+GSE57768,GSM1388289,cscc_invasive,,rules,metastatic 09,metastatic 09,tissue: primary tumor
+GSE57768,GSM1388290,normal_unspecified,,rules,non-metastatic 07,non-metastatic 07,tissue: normal skin
+GSE57768,GSM1388291,cscc_invasive,,rules,non-metastatic 08,non-metastatic 08,tissue: primary tumor
+GSE57768,GSM1388292,normal_unspecified,,rules,metastatic 10,metastatic 10,tissue: normal skin
+GSE57768,GSM1388293,cscc_invasive,,rules,metastatic 11,metastatic 11,tissue: primary tumor
+GSE57768,GSM1388294,normal_unspecified,,rules,non-metastatic 09,non-metastatic 09,tissue: normal skin
+GSE57768,GSM1388295,cscc_invasive,,rules,non-metastatic 10,non-metastatic 10,tissue: primary tumor
+GSE57768,GSM1388296,cscc_invasive,,rules,metastatic 12,metastatic 12,tissue: primary tumor
+GSE57768,GSM1388297,cscc_metastatic,,rules,metastatic 13,metastatic 13,tissue: metastatic tumor
+GSE57768,GSM1388298,cscc_metastatic,,rules,metastatic 14,metastatic 14,tissue: metastatic tumor
+GSE57768,GSM1388299,cscc_invasive,,rules,non-metastatic 11,non-metastatic 11,tissue: primary tumor
+GSE57768,GSM1388300,cscc_metastatic,,rules,non-metastatic 12,non-metastatic 12,tissue: metastatic tumor
+GSE57768,GSM1388301,cscc_invasive,,rules,metastatic 15,metastatic 15,tissue: primary tumor
+GSE57768,GSM1388302,cscc_metastatic,,rules,metastatic 16,metastatic 16,tissue: metastatic tumor
+GSE57768,GSM1388303,cscc_invasive,,rules,metastatic 17,metastatic 17,tissue: primary tumor
+GSE57768,GSM1388304,normal_unspecified,,rules,non-metastatic 13,non-metastatic 13,tissue: normal skin
+GSE57768,GSM1388305,normal_unspecified,,rules,non-metastatic 14,non-metastatic 14,tissue: normal skin
+GSE57768,GSM1388306,cscc_invasive,,rules,metastatic 18,metastatic 18,tissue: primary tumor
+GSE57768,GSM1388307,normal_unspecified,,rules,non-metastatic 15,non-metastatic 15,tissue: normal skin
+GSE57768,GSM1388308,cscc_invasive,,rules,metastatic 19,metastatic 19,tissue: primary tumor
+GSE57768,GSM1388309,cscc_invasive,,rules,non-metastatic 16,non-metastatic 16,tissue: primary tumor
+GSE57768,GSM1388310,cscc_invasive,,rules,non-metastatic 17,non-metastatic 17,tissue: primary tumor
+GSE57768,GSM1388311,normal_unspecified,,rules,non-metastatic 18,non-metastatic 18,tissue: normal skin
+GSE57768,GSM1388312,normal_unspecified,,rules,metastatic 20,metastatic 20,tissue: normal skin
+GSE57768,GSM1388313,cscc_invasive,,rules,metastatic 21,metastatic 21,tissue: primary tumor
+GSE57768,GSM1388314,cscc_metastatic,,rules,metastatic 22,metastatic 22,tissue: metastatic tumor
+GSE57768,GSM1388315,normal_unspecified,,rules,metastatic 23,metastatic 23,tissue: normal skin
+GSE57768,GSM1388316,cscc_invasive,,rules,metastatic 24,metastatic 24,tissue: primary tumor
+GSE57768,GSM1388317,cscc_metastatic,,rules,metastatic 25,metastatic 25,tissue: metastatic tumor
+GSE57768,GSM1388318,normal_unspecified,,rules,metastatic 26,metastatic 26,tissue: normal skin
+GSE57768,GSM1388319,normal_unspecified,,rules,metastatic 27,metastatic 27,tissue: normal skin
+GSE57768,GSM1388320,normal_unspecified,,rules,metastatic 28,metastatic 28,tissue: normal skin
+GSE57768,GSM1388321,normal_unspecified,,rules,metastatic 29,metastatic 29,tissue: normal skin
+GSE57768,GSM1388322,normal_unspecified,,rules,metastatic 30,metastatic 30,tissue: normal skin
+GSE42677,GSM1047835,actinic_keratosis,10,rules,AK 052109,SCC_tumor_AK,subject: patient 10; condition: actinic keratosis; amplification: Double; material: sliced section
+GSE42677,GSM1047836,actinic_keratosis,9,rules,BCC#5 AK,SCC_tumor_AK,subject: patient 9; condition: actinic keratosis; amplification: Double; material: sliced section
+GSE42677,GSM1047837,actinic_keratosis,8,rules,SCC #4 AK,SCC_tumor_AK,subject: patient 8; condition: actinic keratosis; amplification: Double; material: sliced section
+GSE42677,GSM1047838,actinic_keratosis,3,rules,SCC 062209 AK,SCC_tumor_AK,subject: patient 3; condition: actinic keratosis; amplification: Double; material: sliced section
+GSE42677,GSM1047839,actinic_keratosis,2,rules,SCC 070809 AK,SCC_tumor_AK,subject: patient 2; condition: actinic keratosis; amplification: Double; material: sliced section
+GSE42677,GSM1047840,cscc_in_situ,7,rules,SCC #2 TM,SCC_tumor_in situ,subject: patient 7; condition: in situ squamous cell carcinoma; amplification: Double; material: sliced section
+GSE42677,GSM1047841,cscc_in_situ,3,rules,SCC 062209 TM/E,SCC_tumor_in situ,subject: patient 3; condition: in situ squamous cell carcinoma; amplification: Double; material: sliced section
+GSE42677,GSM1047842,cscc_in_situ,2,rules,SCC 070809 TM,SCC_tumor_in situ,subject: patient 2; condition: in situ squamous cell carcinoma; amplification: Double; material: sliced section
+GSE42677,GSM1047843,cscc_in_situ,5,rules,SCC 070909-2 TM,SCC_tumor_in situ,subject: patient 5; condition: in situ squamous cell carcinoma; amplification: Double; material: sliced section
+GSE42677,GSM1047844,cscc_in_situ,4,rules,SCC 072209 TM/E,SCC_tumor_in situ,subject: patient 4; condition: in situ squamous cell carcinoma; amplification: Double; material: sliced section
+GSE42677,GSM1047845,cscc_invasive,8,rules,SCC #4 TM,SCC_tumor_invasive,subject: patient 8; condition: invasive squamous cell carcinoma; amplification: Double; material: sliced section
+GSE42677,GSM1047846,cscc_invasive,6,rules,SCC 061809 TM,SCC_tumor_invasive,subject: patient 6; condition: invasive squamous cell carcinoma; amplification: Double; material: sliced section
+GSE42677,GSM1047847,cscc_invasive,3,rules,SCC 062209 TM/D,SCC_tumor_invasive,subject: patient 3; condition: invasive squamous cell carcinoma; amplification: Double; material: sliced section
+GSE42677,GSM1047848,cscc_invasive,1,rules,SCC 070909-1 TM,SCC_tumor_invasive,subject: patient 1; condition: invasive squamous cell carcinoma; amplification: Double; material: sliced section
+GSE42677,GSM1047849,cscc_invasive,4,rules,SCC 072209 TM/D,SCC_tumor_invasive,subject: patient 4; condition: invasive squamous cell carcinoma; amplification: Double; material: sliced section
+GSE42677,GSM1047850,normal_unspecified,HEALTHY VOLUNTEER 1,rules,normal skin 1,normal skin epidermal cells,subject: healthy volunteer 1; condition: normal epidermis; amplification: Double; material: sliced section
+GSE42677,GSM1047851,normal_unspecified,HEALTHY VOLUNTEER 2,rules,normal skin 2,normal skin epidermal cells,subject: healthy volunteer 2; condition: normal epidermis; amplification: Double; material: sliced section
+GSE42677,GSM1047852,normal_unspecified,HEALTHY VOLUNTEER 3,rules,normal skin 3,normal skin epidermal cells,subject: healthy volunteer 3; condition: normal epidermis; amplification: Double; material: sliced section
+GSE42677,GSM1047853,normal_unspecified,HEALTHY VOLUNTEER 4,rules,normal skin 4,normal skin epidermal cells,subject: healthy volunteer 4; condition: normal epidermis; amplification: Double; material: sliced section
+GSE42677,GSM1047854,normal_unspecified,HEALTHY VOLUNTEER 5,rules,normal skin 5,normal skin epidermal cells,subject: healthy volunteer 5; condition: normal epidermis; amplification: Double; material: sliced section
+GSE42677,GSM1047855,normal_unspecified,HEALTHY VOLUNTEER 6,rules,normal skin 6,normal skin epidermal cells,subject: healthy volunteer 6; condition: normal epidermis; amplification: Double; material: sliced section
+GSE42677,GSM1047856,normal_unspecified,HEALTHY VOLUNTEER 7,rules,normal skin 7,normal skin epidermal cells,subject: healthy volunteer 7; condition: normal epidermis; amplification: Double; material: sliced section
+GSE42677,GSM1047857,normal_unspecified,HEALTHY VOLUNTEER 8,rules,normal skin 8,normal skin epidermal cells,subject: healthy volunteer 8; condition: normal epidermis; amplification: Double; material: sliced section
+GSE42677,GSM1047858,normal_unspecified,HEALTHY VOLUNTEER 9,rules,normal skin 9,normal skin epidermal cells,subject: healthy volunteer 9; condition: normal epidermis; amplification: Double; material: sliced section
+GSE42677,GSM1047859,normal_unspecified,HEALTHY VOLUNTEER 10,rules,normal skin 10,normal skin epidermal cells,subject: healthy volunteer 10; condition: normal epidermis; amplification: Double; material: sliced section
+GSE34536,GSM850691,cscc_invasive,,rules,1_SCC,SCC biopsy,gender: male; age: 78; tissue source: skin; tissue: cutaneous squamous cell carcinoma (cSCC)
+GSE34536,GSM850692,cscc_invasive,,rules,2_SCC,SCC biopsy,gender: male; age: 86; tissue source: skin; tissue: cutaneous squamous cell carcinoma (cSCC)
+GSE34536,GSM850693,cscc_invasive,,rules,3_SCC,SCC biopsy,gender: male; age: 74; tissue source: skin; tissue: cutaneous squamous cell carcinoma (cSCC)
+GSE34536,GSM850694,cscc_invasive,,rules,4_SCC,SCC biopsy,gender: female; age: 82; tissue source: skin; tissue: cutaneous squamous cell carcinoma (cSCC)
+GSE34536,GSM850695,cscc_invasive,,rules,5_SCC,SCC biopsy,gender: male; age: 66; tissue source: skin; tissue: cutaneous squamous cell carcinoma (cSCC)
+GSE34536,GSM850696,cscc_invasive,,rules,6_SCC,SCC biopsy,gender: female; age: 90; tissue source: skin; tissue: cutaneous squamous cell carcinoma (cSCC)
+GSE34536,GSM850697,cscc_invasive,,rules,7_SCC,SCC biopsy,gender: female; age: 86; tissue source: skin; tissue: cutaneous squamous cell carcinoma (cSCC)
+GSE34536,GSM850698,cscc_invasive,,rules,1_control (for SCC),skin biopsy,gender: male; age: 78; tissue source: skin; tissue: adjacent healthy tissue near the tumor border (intraindividual control)
+GSE34536,GSM850699,cscc_invasive,,rules,2_control (for SCC),skin biopsy,gender: male; age: 86; tissue source: skin; tissue: adjacent healthy tissue near the tumor border (intraindividual control)
+GSE34536,GSM850700,cscc_invasive,,rules,3_control (for SCC),skin biopsy,gender: male; age: 74; tissue source: skin; tissue: adjacent healthy tissue near the tumor border (intraindividual control)
+GSE34536,GSM850701,cscc_invasive,,rules,4_control (for SCC),skin biopsy,gender: female; age: 82; tissue source: skin; tissue: adjacent healthy tissue near the tumor border (intraindividual control)
+GSE34536,GSM850702,cscc_invasive,,rules,5_control (for SCC),skin biopsy,gender: male; age: 66; tissue source: skin; tissue: adjacent healthy tissue near the tumor border (intraindividual control)
+GSE34536,GSM850703,cscc_invasive,,rules,6_control (for SCC),skin biopsy,gender: female; age: 90; tissue source: skin; tissue: adjacent healthy tissue near the tumor border (intraindividual control)
+GSE34536,GSM850704,cscc_invasive,,rules,7_control (for SCC),skin biopsy,gender: female; age: 86; tissue source: skin; tissue: adjacent healthy tissue near the tumor border (intraindividual control)
+GSE2503,GSM47612,unknown,,rules,cDNA ak 03,ak 03,
+GSE2503,GSM47613,unknown,,rules,cDNA ak 04,ak 04,
+GSE2503,GSM47614,unknown,,rules,cDNA ak 09+15,ak_09+15,
+GSE2503,GSM47615,unknown,,rules,cDNA ak 12,ak_12,
+GSE2503,GSM47616,unknown,,rules,cDNA no 02+05+08,no_02+05+08,
+GSE2503,GSM47617,unknown,,rules,cDNA no 17,no_17,
+GSE2503,GSM47618,unknown,,rules,cDNA no 18,no_18,
+GSE2503,GSM47619,unknown,,rules,cDNA no 19,no_19,
+GSE2503,GSM47620,unknown,,rules,cDNA no 21,no_21,
+GSE2503,GSM47621,unknown,,rules,cDNA no 22,no_22,
+GSE2503,GSM47622,cscc_invasive,,rules,cDNA scc 01,scc_01,
+GSE2503,GSM47623,cscc_invasive,,rules,cDNA scc 06,scc_06,
+GSE2503,GSM47624,cscc_invasive,,rules,cDNA scc 07,scc_07,
+GSE2503,GSM47625,cscc_invasive,,rules,cDNA scc 11,scc_11,
+GSE2503,GSM47626,cscc_invasive,,rules,cDNA scc 14,scc_14,
+GSE31,GSM1121,model_system,,rules,NormCultKC_Diff,Cultured human epidermal keratinocytes,
+GSE31,GSM1122,model_system,,rules,TNF_AlphaCultKC,"Cultured human epidermal keratinocytes, stimulated with TNF-alpha",
+GSE31,GSM1123,unknown,,rules,HumanEpidermis_skin,Human epidermis (skin),
+GSE31,GSM1124,perilesional,,rules,AKUnaffected_Epidermis_skin,Unaffected epidermis from AK patient,
+GSE31,GSM1125,actinic_keratosis,,rules,AKAffected_Epidermis_skin,Affected epidermis from AK patient,
