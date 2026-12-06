@@ -26,6 +26,7 @@ SampleState = Literal[
     "normal_unspecified",  # "normal"/"healthy"/"control" skin, exposure not stated
     "actinic_keratosis",
     "cscc_in_situ",
+    "keratoacanthoma",     # KA: well-differentiated, often regressing squamous tumour; kept apart from cSCC
     "cscc_invasive",
     "cscc_metastatic",
     "model_system",        # cell lines, organoids, xenografts, cultured cells, non-human
@@ -148,8 +149,9 @@ _RULES: list[tuple[str, re.Pattern]] = [
                                    r"(?:^|\| )(?:lung|liver|kidney|colon|breast|prostate|bladder|stomach|pancreas)"
                                    r"(?: tissue)?(?= \||$)", re.I)),
     ("other_condition", re.compile(r"basal cell|(?<![A-Za-z])BCC(?![A-Za-z])|melanoma|\bnaevus|\bnevus|"
-                                   r"psoria|eczema|atopic|wound|keloid|\bscar\b|lupus|keratoacanthoma|"
+                                   r"psoria|eczema|atopic|wound|keloid|\bscar\b|lupus|"
                                    r"merkel|seborrh?eic|lentig|age spot|melasma|vitiligo", re.I)),
+    ("keratoacanthoma", re.compile(r"keratoacanthoma", re.I)),
     ("perilesional", re.compile(r"peri[- ]?lesion|peri-?tumou?r|non[- ]?lesion|uninvolved|"
                                 r"(?:tumou?r|lesion)[- ]adjacent|adjacent (?:normal|skin|non)|"
                                 r"normal[- ]adjacent|tumou?r margin", re.I)),
@@ -251,7 +253,7 @@ patient/donor it came from. Tissue states:
 - sun_exposed: chronically sun-exposed / photodamaged skin without a lesion ("SE", "SD")
 - perilesional: normal-looking skin next to a lesion or tumour (non-lesional, adjacent, margin)
 - normal_unspecified: "normal"/"healthy"/"control" skin when exposure is not stated anywhere in the series
-- actinic_keratosis, cscc_in_situ (Bowen's), cscc_invasive, cscc_metastatic
+- actinic_keratosis, cscc_in_situ (Bowen's), keratoacanthoma, cscc_invasive, cscc_metastatic
 - model_system: cell lines, cultured cells, organoids, xenografts, non-human
 - other_condition: basal cell carcinoma, melanoma, psoriasis, wounds and other unrelated conditions
 - unknown: cannot tell
@@ -291,7 +293,7 @@ def label_with_llm(series: dict, samples: list[dict], client=None, model: str | 
 
 
 # --------------------------------------------------------------------------- manual overrides
-LABEL_VERSION = 4   # bump when the rules change: stored series are relabelled locally on the next run
+LABEL_VERSION = 5   # bump when the rules change: stored series are relabelled locally on the next run
 
 
 def load_overrides(path=None) -> dict:

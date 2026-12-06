@@ -8,7 +8,7 @@ import re
 from datetime import date
 from pathlib import Path
 
-from . import agents, config, db, geneinfo, genes, registries
+from . import agents, config, db, features, geneinfo, genes, registries
 
 # One shared stage axis for trials (tags) and GEO samples (labels)
 STAGES = ["SP", "SD", "AK", "SCCis", "cSCC", "ADV"]
@@ -25,10 +25,22 @@ _ON_TOPIC = re.compile(r"non[- ]?melanoma skin|\bnmsc\b|keratinocyte (carcinoma|
                        r"bowen|photo ?(damage|ag(e)?ing)|sun[- ]damage|field cancer", re.I)
 
 
+def _trial_fixes() -> dict:
+    """trial_labels.csv rows by trial id (optional columns imm_types and features, ';'-separated, 'none' to clear)."""
+    import csv
+    path = Path(config.TRIAL_LABELS_FILE)
+    if not path.exists():
+        return {}
+    with open(path, newline="") as f:
+        return {r["id"].strip().upper(): r for r in csv.DictReader(f) if r.get("id")}
+
+
 def _trials(conn):
+    fixes = _trial_fixes()
     out = []
     for r in conn.execute("""SELECT t.nct_id, t.title, t.status, t.phases, t.start_date, t.sponsor,
             t.sponsor_class, t.countries, t.interventions, t.study_type, t.raw, t.conditions, t.last_update, coalesce(t.source,'ctgov') AS source,
+            t.official_title, t.keywords, t.brief_summary, t.eligibility,
             t.enrollment, t.has_results, g.tissue_states, g.intervention_classes, g.drugs, g.setting,
             g.immunosuppressed_population, g.one_line_summary,
             (SELECT count(*) FROM trial_papers tp WHERE tp.nct_id=t.nct_id) AS np
@@ -53,6 +65,17 @@ def _trials(conn):
         st = out[-1]["st"]
         out[-1]["fp"] = ((ps.get("statusModule", {}).get("studyFirstPostDateStruct", {}) or {}).get("date") or "")[:10]
         out[-1]["lu"] = (r["last_update"] or "")[:10]
+        fx = features.classify(features.study_text(r["title"], r["official_title"], db.loads(r["conditions"]),
+                                                   db.loads(r["keywords"]), r["brief_summary"], r["eligibility"]),
+                               bool(r["immunosuppressed_population"]))
+        fix = fixes.get(r["nct_id"], {})
+        imt = [x.strip() for x in fix["imm_types"].split(";") if x.strip()] if fix.get("imm_types") else fx["imm"]
+        hr = [x.strip() for x in fix["features"].split(";") if x.strip()] if fix.get("features") else fx["features"]
+        if imt == ["none"]:
+            imt = []
+        if hr == ["none"]:
+            hr = []
+        out[-1].update(imt=imt, hr=hr, ka=fx["ka"], imm=bool(imt))
         if r["source"] != "ctgov":
             out[-1]["src"] = r["source"]
             out[-1]["url"] = registries.trial_url(r["nct_id"], r["source"], raw if isinstance(raw, dict) else {})

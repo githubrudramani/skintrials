@@ -7,7 +7,7 @@ import re
 import sqlite3
 from contextlib import closing
 
-from . import config, ctgov, db, geo, pubmed, registries
+from . import config, ctgov, db, geo, pubmed, registries, features
 
 TISSUE_STATES = list(config.TISSUE_KEYWORDS)
 INTERVENTION_CLASSES = list(config.INTERVENTION_CLASSES) + ["other", "none_observational"]
@@ -92,15 +92,36 @@ def search_trials(text: str | None = None, tissue_state: str | None = None,
                   status: str | None = None, phase: str | None = None, setting: str | None = None,
                   immunosuppressed: bool | None = None, has_results: bool | None = None,
                   started_after: str | None = None, updated_since: str | None = None,
+                  population: str | None = None, feature: str | None = None,
                   limit: int = 20) -> dict:
-    """Search stored trials. All filters optional and combined with AND."""
+    """Search stored trials. All filters optional and combined with AND.
+    population: 'Organ transplant', 'Blood cancer (CLL, lymphoma)', 'HIV', 'Immunosuppressive drugs' or 'any'.
+    feature: 'Perineural invasion', 'Head and neck site', 'High-risk primary', 'Unresectable / locally advanced',
+    'Metastatic', 'Recurrent', 'Adjuvant (after surgery)', 'Neoadjuvant (before surgery)', 'Prior radiotherapy',
+    'After anti-PD-1' or 'Keratoacanthoma' (case-insensitive substring)."""
     where, args = _trial_filters(text, tissue_state, intervention_class, drug, status, phase,
                                  setting, immunosuppressed, has_results, started_after, updated_since)
     with _conn() as c:
-        total = c.execute(f"SELECT count(*) {TRIAL_FROM}{where}", args).fetchone()[0]
-        rows = c.execute(f"SELECT t.*, g.* {TRIAL_FROM}{where} ORDER BY t.last_update DESC LIMIT ?",
-                         args + [min(int(limit), 100)]).fetchall()
-    return {"total_matches": total, "returned": len(rows), "trials": [_trial_brief(r) for r in rows]}
+        if not (population or feature):
+            total = c.execute(f"SELECT count(*) {TRIAL_FROM}{where}", args).fetchone()[0]
+            rows = c.execute(f"SELECT t.*, g.* {TRIAL_FROM}{where} ORDER BY t.last_update DESC LIMIT ?",
+                             args + [min(int(limit), 100)]).fetchall()
+            return {"total_matches": total, "returned": len(rows), "trials": [_trial_brief(r) for r in rows]}
+        rows = c.execute(f"SELECT t.*, g.* {TRIAL_FROM}{where} ORDER BY t.last_update DESC", args).fetchall()
+    hits = []
+    for r in rows:
+        fx = features.classify(features.study_text(r["title"], r["official_title"], db.loads(r["conditions"]),
+                                                   db.loads(r["keywords"]), r["brief_summary"], r["eligibility"]),
+                               bool(r["immunosuppressed_population"]))
+        if population and not (fx["imm"] if population.lower() == "any"
+                               else any(population.lower() in x.lower() for x in fx["imm"])):
+            continue
+        if feature and not ((fx["ka"] and "kerato" in feature.lower())
+                            or any(feature.lower() in x.lower() for x in fx["features"])):
+            continue
+        hits.append(_trial_brief(r) | {"immunosuppressed_groups": fx["imm"], "features": fx["features"],
+                                       "keratoacanthoma": fx["ka"]})
+    return {"total_matches": len(hits), "returned": min(len(hits), int(limit)), "trials": hits[:min(int(limit), 100)]}
 
 
 def get_trial(nct_id: str) -> dict:

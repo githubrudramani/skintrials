@@ -201,7 +201,9 @@ def apply_trial_overrides(conn, path=None) -> int:
     n = 0
     with open(path, newline="") as f:
         for r in csv.DictReader(f):
-            states = [x.strip() for x in r["tissue_states"].split(";") if x.strip()]
+            states = [x.strip() for x in (r.get("tissue_states") or "").split(";") if x.strip()]
+            if not states:      # the row only corrects other columns (imm_types, features)
+                continue
             bad = [x for x in states if x not in allowed]
             if bad:
                 raise ValueError(f"trial_labels.csv: unknown stage {bad} for {r['id']}; allowed {sorted(allowed)}")

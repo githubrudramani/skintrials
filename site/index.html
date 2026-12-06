@@ -176,6 +176,8 @@ h1{font-size:clamp(34px,4.4vw,52px)}
     <div class="card wide"><h3>Agents by stage</h3><p class="sub">Trials testing each of the top agents, by the stage they target; darker means more trials</p><div class="heat" id="heat"></div></div>
     <div class="card"><h3>Intervention class</h3><p class="sub">From the trial tags</p><div class="rows" id="icrows"></div></div>
     <div class="card"><h3>Status</h3><p class="sub">As registered; EU CTIS and WHO ICTRP wording mapped onto ClinicalTrials.gov's categories</p><div class="rows" id="strows"></div></div>
+    <div class="card"><h3>Immunosuppressed populations</h3><p class="sub">Trials enrolling each group (from title, conditions, summary and inclusion criteria; not exclusions)</p><div class="rows" id="imrows"></div></div>
+    <div class="card"><h3>High-risk features and setting</h3><p class="sub">cSCC features or treatment setting a trial targets; keratoacanthoma trials included</p><div class="rows" id="hrrows"></div></div>
     <div class="card"><h3>Non-drug interventions</h3><p class="sub">Procedures, devices and light sources</p><div class="rows" id="oirows"></div></div>
     <div class="card"><h3>Sponsor</h3><p class="sub">Lead sponsor type</p><div class="rows" id="sprows"></div></div>
     <div class="card"><h3>Countries</h3><p class="sub">Trials with a site in each country</p><div class="rows" id="cnrows"></div></div>
@@ -229,7 +231,8 @@ td small{display:block;color:var(--ink2);margin-top:2px}
       <select id="tclass" aria-label="Intervention class"><option value="">Any intervention</option></select>
       <select id="tstatus" aria-label="Status"><option value="">Any status</option></select>
       <select id="treg" aria-label="Registry"><option value="">All registries</option><option value="ctgov">ClinicalTrials.gov</option><option value="ctis">EU CTIS</option><option value="ictrp">WHO ICTRP</option></select>
-      <label><input type="checkbox" id="timm"> Transplant / immunosuppressed</label>
+      <select id="timm" aria-label="Population"><option value="">All populations</option><option value="*">Any immunosuppressed</option><option>Organ transplant</option><option>Blood cancer (CLL, lymphoma)</option><option>HIV</option><option>Immunosuppressive drugs</option><option>Immunosuppressed (type not stated)</option></select>
+      <select id="thr" aria-label="Feature"><option value="">Any feature or setting</option><option>Perineural invasion</option><option>Head and neck site</option><option>High-risk primary</option><option>Unresectable / locally advanced</option><option>Metastatic</option><option>Recurrent</option><option>Adjuvant (after surgery)</option><option>Neoadjuvant (before surgery)</option><option>Prior radiotherapy</option><option>After anti-PD-1</option><option value="KA">Keratoacanthoma</option></select>
     </div>
     <div id="agpill" style="margin-bottom:10px"></div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><p class="meta" id="tcount" style="margin:0"></p><button class="btn" id="tdl">Download these trials (CSV)</button></div>
@@ -412,9 +415,9 @@ const STAGES=["SP","SD","AK","SCCis","cSCC","ADV"];
 const NAME={SP:"Sun-protected",SD:"Sun-damaged",AK:"Actinic keratosis",SCCis:"cSCC in situ",cSCC:"Invasive cSCC",ADV:"Advanced / metastatic"};
 const TIER={SP:0,SD:0,AK:1,SCCis:2,cSCC:2,ADV:3};
 const GEO={sun_protected:"SP",sun_exposed:"SD",perilesional:"SD",actinic_keratosis:"AK",cscc_in_situ:"SCCis",cscc_invasive:"cSCC",cscc_metastatic:"ADV"};
-const ORDER=["sun_protected","sun_exposed","perilesional","normal_unspecified","actinic_keratosis","cscc_in_situ","cscc_invasive","cscc_metastatic"];
-const SHORT={sun_protected:"SP",sun_exposed:"SD",perilesional:"Peri",normal_unspecified:"Normal*",actinic_keratosis:"AK",cscc_in_situ:"SCCis",cscc_invasive:"cSCC",cscc_metastatic:"Met"};
-const GTIER={sun_protected:0,sun_exposed:0,perilesional:0,normal_unspecified:0,actinic_keratosis:1,cscc_in_situ:2,cscc_invasive:2,cscc_metastatic:3};
+const ORDER=["sun_protected","sun_exposed","perilesional","normal_unspecified","actinic_keratosis","cscc_in_situ","keratoacanthoma","cscc_invasive","cscc_metastatic"];
+const SHORT={sun_protected:"SP",sun_exposed:"SD",perilesional:"Peri",normal_unspecified:"Normal*",actinic_keratosis:"AK",cscc_in_situ:"SCCis",keratoacanthoma:"KA",cscc_invasive:"cSCC",cscc_metastatic:"Met"};
+const GTIER={sun_protected:0,sun_exposed:0,perilesional:0,normal_unspecified:0,actinic_keratosis:1,cscc_in_situ:2,keratoacanthoma:2,cscc_invasive:2,cscc_metastatic:3};
 const ACTIVE=new Set(["RECRUITING","ACTIVE_NOT_RECRUITING","NOT_YET_RECRUITING","ENROLLING_BY_INVITATION","AVAILABLE"]);
 const PHB=[["Phase 1","var(--t0)"],["Phase 2","var(--t1)"],["Phase 3","var(--t2)"],["Phase 4","var(--t3)"],["Not applicable","var(--na)"],["Observational","var(--obs)"]];
 // phase bucket for a trial: drug phases 1-4; interventional trials without phases; observational studies
@@ -558,6 +561,8 @@ function renderLandscape(){
   barRows($("icrows"),count(T,t=>t.ic.filter(x=>x!=="none_observational")),{label:x=>cap(String(x).replace(/_/g," ").replace("pd1 pdl1","PD-1 / PD-L1").replace("egfr","EGFR")),top:9});
   barRows($("strows"),count(T,t=>t.s),{label:x=>cap(String(x).replace(/_/g," ").toLowerCase()),top:9,color:"var(--t2)"});
   barRows($("oirows"),count(T,t=>t.oi),{label:cap,top:9,color:"var(--t1)"});
+  barRows($("imrows"),count(T,t=>t.imt||[]),{label:x=>x,top:9,color:"var(--t2)"});
+  barRows($("hrrows"),count(T,t=>(t.hr||[]).concat(t.ka?["Keratoacanthoma"]:[])),{label:x=>x,top:12,color:"var(--t2)"});
   barRows($("sprows"),count(T,t=>t.sc),{label:x=>SPN[x]||x,top:7,color:"var(--t2)"});
   barRows($("cnrows"),count(T,t=>t.c),{top:10,color:"var(--t0)"});
   const EB=[["Under 50",0,50],["50–99",50,100],["100–249",100,250],["250–499",250,500],["500–999",500,1000],["1,000 or more",1000,1e12]];
@@ -600,17 +605,17 @@ function buildStageToggles(){$("lstage").innerHTML=[["","All"],...STAGES.map(s=>
 
 /* ---------- trials explorer ---------- */
 function renderTrials(){
-  const q=$("tq").value.trim().toLowerCase(),st=$("tstage").value,ic=$("tclass").value,ss=$("tstatus").value,imm=$("timm").checked,rg=$("treg").value;
-  const rows=D.trials.filter(t=>(!rg||(t.src||"ctgov")===rg)&&(!st||t.st.includes(st))&&(!ic||t.ic.includes(ic))&&(!ss||t.s===ss)&&(!imm||t.imm)&&(!agentF||(t.ag||[]).includes(agentF))&&(!q||[t.id,t.t,t.sum,(t.ag||[]).join(" "),(t.d||[]).join(" "),t.sp].join(" ").toLowerCase().includes(q)));
+  const q=$("tq").value.trim().toLowerCase(),st=$("tstage").value,ic=$("tclass").value,ss=$("tstatus").value,imm=$("timm").value,hrf=$("thr").value,rg=$("treg").value;
+  const rows=D.trials.filter(t=>(!rg||(t.src||"ctgov")===rg)&&(!st||t.st.includes(st))&&(!ic||t.ic.includes(ic))&&(!ss||t.s===ss)&&(!imm||(imm==="*"?(t.imt||[]).length:(t.imt||[]).includes(imm)))&&(!hrf||(hrf==="KA"?t.ka:(t.hr||[]).includes(hrf)))&&(!agentF||(t.ag||[]).includes(agentF))&&(!q||[t.id,t.t,t.sum,(t.ag||[]).join(" "),(t.d||[]).join(" "),t.sp].join(" ").toLowerCase().includes(q)));
   $("agpill").innerHTML=agentF?`<span class="pill">Agent: <b>${esc(cap(agentF))}</b><button aria-label="Clear agent filter" id="agx">×</button></span>`:"";
   if(agentF)$("agx").onclick=()=>{agentF="";renderTrials()};
   $("tcount").textContent=`${fmt(rows.length)} of ${fmt(D.trials.length)} trials`;
   $("tdl").onclick=()=>downloadCSV("skintrials_trials.csv",trialRows(rows));
-  $("tbody").innerHTML=rows.slice(0,shown).map(t=>`<tr><td data-l="Trial"><a href="${esc(tURL(t))}">${esc(t.id)}</a>${t.src?`<small>${esc(REG[t.src])}</small>`:""}</td><td data-l="Title">${esc(t.t)}<small>${esc((t.ag||[]).map(cap).join(", "))}${t.pl?" · placebo-controlled":""}${t.imm?" · immunosuppressed":""}</small></td><td data-l="Stages">${t.st.map(chip).join("")}</td><td data-l="Phase" class="num">${esc(t.ph==="EARLY_1"?"Early 1":t.ph==="NA"?"–":t.ph)}</td><td data-l="Status">${nice(t.s)}</td><td data-l="Start" class="num">${esc(t.y)}</td><td data-l="Papers" class="num">${t.np||""}</td></tr>`).join("")||`<tr><td colspan="7">No trials match these filters.</td></tr>`;
+  $("tbody").innerHTML=rows.slice(0,shown).map(t=>`<tr><td data-l="Trial"><a href="${esc(tURL(t))}">${esc(t.id)}</a>${t.src?`<small>${esc(REG[t.src])}</small>`:""}</td><td data-l="Title">${esc(t.t)}<small>${esc((t.ag||[]).map(cap).join(", "))}${t.pl?" · placebo-controlled":""}</small>${(t.imt||[]).length||(t.hr||[]).length||t.ka?`<small style="color:var(--teal)">${esc([...(t.imt||[]),...(t.hr||[]),...(t.ka?["Keratoacanthoma"]:[])].join(" · "))}</small>`:""}</td><td data-l="Stages">${t.st.map(chip).join("")}</td><td data-l="Phase" class="num">${esc(t.ph==="EARLY_1"?"Early 1":t.ph==="NA"?"–":t.ph)}</td><td data-l="Status">${nice(t.s)}</td><td data-l="Start" class="num">${esc(t.y)}</td><td data-l="Papers" class="num">${t.np||""}</td></tr>`).join("")||`<tr><td colspan="7">No trials match these filters.</td></tr>`;
   $("tmore").hidden=rows.length<=shown;
 }
 $("tmore").onclick=()=>{shown+=50;renderTrials()};
-["tq","tstage","tclass","tstatus","timm","treg"].forEach(id=>$(id).addEventListener("input",()=>{shown=50;if(id==="tstage"){stageFilter=$("tstage").value;drawRibbon();buildStageToggles();renderLandscape()}renderTrials()}));
+["tq","tstage","tclass","tstatus","timm","thr","treg"].forEach(id=>$(id).addEventListener("input",()=>{shown=50;if(id==="tstage"){stageFilter=$("tstage").value;drawRibbon();buildStageToggles();renderLandscape()}renderTrials()}));
 
 /* ---------- datasets ---------- */
 function syncReq(){document.querySelectorAll("#dsreq .tog").forEach(b=>b.setAttribute("aria-pressed",req.has(b.dataset.k)))}
@@ -728,8 +733,8 @@ function forest(svg,m,isSet){
   const nTests=isSet?"all signatures":"all genes";
   $("fsum").innerHTML=`${m.k>1?`Pooled over ${m.k} datasets (random effects, Hartung–Knapp CI)`:"One dataset only"}: g = <b>${f2(m.g)}</b> (95% CI ${f2(m.lo)} to ${f2(m.hi)}), ${fmtP(m.p)}${m.q!=null?`, <b>q = ${(+m.q).toPrecision(2)}</b> (Benjamini–Hochberg across ${nTests} for this comparison)`:""}, I² = ${m.i2}%${m.i2>=50?" — datasets disagree a lot, read the pooled value with care":""}. g is the difference in means in units of the SD within each dataset, with patients as the unit (several samples of one patient are averaged; when the same patients are in both groups the paired form is used, see the tooltip); |g| ≈ 0.2 small, 0.5 medium, 0.8 large.${/SD/.test(m.comparison)?" SD includes non-lesional sun-exposed skin taken next to a lesion (perilesional, marked ·peri): that skin may also carry field or tumour-adjacent changes.":""}${m.k<3?` Only ${m.k} dataset${m.k===1?"":"s"} ha${m.k===1?"s":"ve"} both groups, so treat this as a single-study estimate, not a consensus.`:""}`;
 }
-const trialRows=rows=>[["registry","trial_id","title","status","phase","study_type","start_year","first_posted","last_update","sponsor","sponsor_class","enrolment","stages","agents","combinations_in_one_arm","placebo_controlled","other_interventions","intervention_types","immunosuppressed","countries","has_results","linked_papers","on_topic","url"],
-  ...rows.map(t=>[REG[t.src||"ctgov"],t.id,t.t,t.s,t.ph,t.ty,t.y,t.fp||"",t.lu||"",t.sp,t.sc,t.n??"",t.st.join("; "),(t.ag||[]).join("; "),(t.cb||[]).map(c=>c.join(" + ")).join("; "),t.pl?"yes":"no",(t.oi||[]).join("; "),(t.it||[]).join("; "),t.imm?"yes":"no",(t.c||[]).join("; "),t.res?"yes":"no",t.np,t.rel===false?"no":"yes",tURL(t)])];
+const trialRows=rows=>[["registry","trial_id","title","status","phase","study_type","start_year","first_posted","last_update","sponsor","sponsor_class","enrolment","stages","agents","combinations_in_one_arm","placebo_controlled","other_interventions","intervention_types","immunosuppressed","countries","has_results","linked_papers","on_topic","immunosuppressed_groups","high_risk_features","keratoacanthoma","url"],
+  ...rows.map(t=>[REG[t.src||"ctgov"],t.id,t.t,t.s,t.ph,t.ty,t.y,t.fp||"",t.lu||"",t.sp,t.sc,t.n??"",t.st.join("; "),(t.ag||[]).join("; "),(t.cb||[]).map(c=>c.join(" + ")).join("; "),t.pl?"yes":"no",(t.oi||[]).join("; "),(t.it||[]).join("; "),t.imm?"yes":"no",(t.c||[]).join("; "),t.res?"yes":"no",t.np,t.rel===false?"no":"yes",(t.imt||[]).join("; "),(t.hr||[]).join("; "),t.ka?"yes":"no",tURL(t)])];
 function csvCell(v){v=v==null?"":String(v);return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v}
 // inside the Claude artifact viewer files go through its downloads capability; elsewhere (GitHub Pages) a normal link
 let DL=null;if(window.claude&&typeof window.claude.use==="function")window.claude.use("downloads").then(x=>{DL=x}).catch(()=>{});

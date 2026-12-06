@@ -10,12 +10,12 @@ import numpy as np
 from . import expression as ex
 
 ORDER = ["sun_protected", "sun_exposed", "perilesional", "normal_unspecified",
-         "actinic_keratosis", "cscc_in_situ", "cscc_invasive", "cscc_metastatic"]
+         "actinic_keratosis", "cscc_in_situ", "keratoacanthoma", "cscc_invasive", "cscc_metastatic"]
 SHORT = {"sun_protected": "SP", "sun_exposed": "SD", "perilesional": "Peri",
-         "normal_unspecified": "Normal*", "actinic_keratosis": "AK", "cscc_in_situ": "SCCis",
+         "normal_unspecified": "Normal*", "actinic_keratosis": "AK", "cscc_in_situ": "SCCis", "keratoacanthoma": "KA",
          "cscc_invasive": "cSCC", "cscc_metastatic": "Met"}
 # colour = disease tier (one-hue ordinal ramp, validated); the x-axis names the exact stage
-TIER = {s: 0 for s in ORDER[:4]} | {"actinic_keratosis": 1, "cscc_in_situ": 2, "cscc_invasive": 2,
+TIER = {s: 0 for s in ORDER[:4]} | {"actinic_keratosis": 1, "cscc_in_situ": 2, "keratoacanthoma": 2, "cscc_invasive": 2,
                                      "cscc_metastatic": 3}
 TIER_COLORS = ["#6fbdbd", "#2f9a9f", "#18727f", "#0d4a57"]  # validated one-hue ordinal ramp (light)
 TIER_NAMES = ["Non-lesional skin", "Actinic keratosis", "Primary cSCC", "Metastatic cSCC"]
@@ -39,6 +39,7 @@ COMPARISONS = [("SD vs SP", SD_STATES, {"sun_protected"}),
                ("cSCC vs AK", {"cscc_invasive"}, {"actinic_keratosis"}),
                ("cSCC vs SD", {"cscc_invasive"}, SD_STATES),
                ("cSCC vs non-lesional", {"cscc_invasive"}, NONLESIONAL),
+               ("cSCC vs KA", {"cscc_invasive"}, {"keratoacanthoma"}),
                ("Met vs cSCC", {"cscc_metastatic"}, {"cscc_invasive"})]
 
 

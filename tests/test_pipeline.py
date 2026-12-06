@@ -818,3 +818,17 @@ def test_agent_short_patterns_and_standard_of_care():
     ag, _, _ = a.trial_agents([{"name": "PDT", "type": "PROCEDURE"}], "PDT of premalignant and malignant lesions")
     assert ag == ["photodynamic therapy (unspecified)"]            # "malignant" is not MAL
     assert a.normalise("MAL cream", "DRUG")[0] == ["methyl aminolevulinate (MAL)"]
+
+
+def test_trial_features_and_ka():
+    from skintrials import features as F
+    t = F.study_text("Cemiplimab for unresectable cSCC in kidney transplant recipients", "", ["cSCC"], [],
+                     "Patients who progressed on prior anti-PD-1 therapy; perineural invasion allowed.",
+                     "Inclusion Criteria: renal transplant. Exclusion Criteria: HIV; chronic lymphocytic leukemia")
+    fx = F.classify(t)
+    assert fx["imm"] == ["Organ transplant"]                        # HIV / CLL only in exclusions
+    assert {"Perineural invasion", "Unresectable / locally advanced", "After anti-PD-1"} <= set(fx["features"])
+    assert F.classify(F.study_text("Tirbanibulin for AK", "", [], [], "",
+                                   "Exclusion Criteria: organ transplant recipients"))["imm"] == []
+    assert F.classify("Intralesional methotrexate for keratoacanthoma")["ka"]
+    assert geo.rule_state({"title": "Keratoacanthoma, patient 3", "source": "", "characteristics": {}}) == "keratoacanthoma"
