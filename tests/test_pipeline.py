@@ -29,15 +29,16 @@ def test_full_then_incremental(env):
     fake, conn = env
     pipeline.update(conn)
 
-    assert conn.execute("SELECT count(*) FROM trials").fetchone()[0] == 5
-    ct_calls = [p for u, p in fake.calls if "clinicaltrials" in u]
+    assert conn.execute("SELECT count(*) FROM trials WHERE source='ctgov'").fetchone()[0] == 5
+    assert conn.execute("SELECT count(*) FROM trials WHERE source='ctis'").fetchone()[0] == 1
+    ct_calls = [p for u, p in fake.calls if "clinicaltrials.gov" in u]
     assert len(ct_calls) == 2 and ct_calls[1]["pageToken"] == "3"           # paged
     assert "query.term" not in ct_calls[0]                                    # no restrictive AND term
     assert '"actinic keratosis"' in ct_calls[0]["query.cond"]                 # phrases quoted
     assert conn.execute("SELECT count(*) FROM papers").fetchone()[0] == 2
     links = conn.execute("SELECT nct_id, pmid FROM trial_papers ORDER BY pmid").fetchall()
     assert [tuple(r) for r in links] == [("NCT90000002", "99000001"), ("NCT90000001", "99000002")]
-    assert conn.execute("SELECT count(*) FROM tags").fetchone()[0] == 7
+    assert conn.execute("SELECT count(*) FROM tags").fetchone()[0] == 8   # 5 CT.gov + 1 CTIS trials, 2 papers
 
     first_seen = conn.execute("SELECT first_seen FROM trials WHERE nct_id='NCT90000001'").fetchone()[0]
 
@@ -88,18 +89,18 @@ def test_queries(env):
     r = queries.search_trials(tissue_state="actinic_keratosis")
     assert r["total_matches"] >= 3
     assert queries.search_trials(drug="cemiplimab")["trials"][0]["nct_id"] == "NCT90000002"
-    assert queries.search_trials(immunosuppressed=True)["trials"][0]["nct_id"] == "NCT90000003"
+    assert "NCT90000003" in [t["nct_id"] for t in queries.search_trials(immunosuppressed=True)["trials"]]
     assert queries.search_trials(status="COMPLETED")["total_matches"] == 1
     t = queries.get_trial("nct90000002")
     assert t["linked_papers"][0]["pmid"] == "99000001"
     counts = {c["value"]: c["trials"] for c in queries.trend_counts("status")["counts"]}
-    assert counts["RECRUITING"] == 3
+    assert counts["RECRUITING"] == 4   # includes the EU CTIS trial
     assert queries.trend_counts("intervention_class")["counts"]
     assert queries.search_papers(text="cemiplimab")["total_matches"] == 1
     assert queries.get_paper("99000002")["year"] == 2025
     assert queries.run_sql("DELETE FROM trials")["error"]
     assert queries.run_sql("SELECT 1; DROP TABLE trials")["error"]
-    assert queries.run_sql("SELECT count(*) AS n FROM trials")["rows"] == [[5]]
+    assert queries.run_sql("SELECT count(*) AS n FROM trials")["rows"] == [[6]]
     assert queries.database_overview()["trials"] == 5
     assert queries.live_trial_search("tirbanibulin")["trials"]
     assert queries.live_pubmed_search("cemiplimab", limit=2)["papers"][0]["nct_ids"] == ["NCT90000002"]
@@ -109,7 +110,7 @@ def test_export(env, tmp_path):
     fake, conn = env
     pipeline.update(conn)
     out = tmp_path / "x.csv"
-    assert pipeline.export_csv(conn, str(out)) == 5
+    assert pipeline.export_csv(conn, str(out)) == 6    # 5 from ClinicalTrials.gov + 1 from EU CTIS
     rows = list(csv.DictReader(open(out)))
     r = next(r for r in rows if r["nct_id"] == "NCT90000002")
     assert r["interventions"] == "Cemiplimab" and r["linked_pmids"] == "99000001"
@@ -700,3 +701,36 @@ def test_split_compartments_labelled_rows():
     assert [p.key for p in out] == ["GSE9-epidermis", "GSE9-dermis"]
     assert set(out[0].labels) == {"GSE9_row0", "GSE9_row2"} and out[0].values.shape == (2, 2)
     assert expression.split_compartments(P, {k: "dermis" for k in comp}) == [P]
+
+
+def test_ctis_and_ictrp(env, tmp_path):
+    from skintrials import registries
+    fake, conn = env
+    pipeline.update_trials(conn)
+    c = registries.update_ctis(conn, terms=["actinic keratosis", "cutaneous squamous cell carcinoma"])
+    assert c["new"] == 1 and c["duplicate"] == 1            # the cemiplimab study is already on CT.gov
+    r = conn.execute("SELECT * FROM trials WHERE nct_id='2024-512345-11-00'").fetchone()
+    assert r["source"] == "ctis" and r["status"] == "RECRUITING" and json.loads(r["phases"]) == ["PHASE3"]
+    assert json.loads(r["countries"]) == ["Denmark", "Sweden"] and r["start_date"] == "2024-03-15"
+    assert {i["name"] for i in json.loads(r["interventions"])} == {"Metvix", "Aldara"}
+    assert registries.update_ctis(conn, terms=["actinic keratosis"])["same"] == 1   # re-run: nothing changes
+    # ICTRP export (XML) with one new trial, one that is a ClinicalTrials.gov record, one cross-registered
+    d = tmp_path / "ictrp"
+    d.mkdir()
+    (d / "export.xml").write_text("""<Trials_downloaded_from_ICTRP>
+<Trial><TrialID>ACTRN12624000001</TrialID><Public_title>Nicotinamide for actinic keratosis in Queensland</Public_title>
+<Recruitment_Status>Recruiting</Recruitment_Status><Phase>Phase 3</Phase><Countries>Australia</Countries>
+<Condition>Actinic keratosis;Keratinocyte cancer</Condition><Intervention>Drug: Nicotinamide 500 mg</Intervention>
+<Date_registration>05/01/2024</Date_registration><web_address>https://anzctr.org.au/x</web_address></Trial>
+<Trial><TrialID>NCT90000001</TrialID><Public_title>dup</Public_title></Trial>
+<Trial><TrialID>ISRCTN1</TrialID><Public_title>Other title</Public_title><Secondary_IDs>NCT90000003</Secondary_IDs></Trial>
+</Trials_downloaded_from_ICTRP>""")
+    i = registries.import_ictrp(conn, d)
+    assert i["new"] == 1 and i["duplicate"] == 2
+    pipeline.tag_pending(conn, use_llm=False)
+    from skintrials import site
+    t = {x["id"]: x for x in site._trials(conn)}
+    assert t["ACTRN12624000001"]["src"] == "ictrp" and t["ACTRN12624000001"]["url"] == "https://anzctr.org.au/x"
+    assert "AK" in t["2024-512345-11-00"]["st"] and t["2024-512345-11-00"]["url"].startswith("https://euclinicaltrials.eu")
+    assert "methyl aminolevulinate (MAL)" in t["2024-512345-11-00"]["ag"] and "imiquimod" in t["2024-512345-11-00"]["ag"]
+    assert "src" not in t["NCT90000001"]

@@ -8,7 +8,7 @@ import re
 from datetime import date
 from pathlib import Path
 
-from . import agents, config, db, geneinfo, genes
+from . import agents, config, db, geneinfo, genes, registries
 
 # One shared stage axis for trials (tags) and GEO samples (labels)
 STAGES = ["SP", "SD", "AK", "SCCis", "cSCC", "ADV"]
@@ -27,7 +27,7 @@ _ON_TOPIC = re.compile(r"non[- ]?melanoma skin|\bnmsc\b|keratinocyte (carcinoma|
 def _trials(conn):
     out = []
     for r in conn.execute("""SELECT t.nct_id, t.title, t.status, t.phases, t.start_date, t.sponsor,
-            t.sponsor_class, t.countries, t.interventions, t.study_type, t.raw, t.conditions, t.last_update,
+            t.sponsor_class, t.countries, t.interventions, t.study_type, t.raw, t.conditions, t.last_update, coalesce(t.source,'ctgov') AS source,
             t.enrollment, t.has_results, g.tissue_states, g.intervention_classes, g.drugs, g.setting,
             g.immunosuppressed_population, g.one_line_summary,
             (SELECT count(*) FROM trial_papers tp WHERE tp.nct_id=t.nct_id) AS np
@@ -50,8 +50,13 @@ def _trials(conn):
                         ps.get("descriptionModule", {}).get("briefSummary", "") or ""])
         ag, oi, it = agents.trial_agents(db.loads(r["interventions"]), ctx)
         st = out[-1]["st"]
-        out[-1]["lu"] = (r["last_update"] or "")[:10]
         out[-1]["fp"] = ((ps.get("statusModule", {}).get("studyFirstPostDateStruct", {}) or {}).get("date") or "")[:10]
+        out[-1]["lu"] = (r["last_update"] or "")[:10]
+        if r["source"] != "ctgov":
+            out[-1]["src"] = r["source"]
+            out[-1]["url"] = registries.trial_url(r["nct_id"], r["source"], raw if isinstance(raw, dict) else {})
+            rd = raw if isinstance(raw, dict) else {}
+            out[-1]["fp"] = registries._iso(rd.get("decisionDate") or rd.get("dateregistration")) or ""
         out[-1]["rel"] = bool(st) or bool(_ON_TOPIC.search(" ".join([r["title"] or "", " ".join(db.loads(r["conditions"]))])))
         out[-1].update(ag=[a for a in ag if not a.startswith("placebo")], pl=any(a.startswith("placebo") for a in ag),
                        oi=oi, it=it, cb=agents.arm_combinations(raw) if isinstance(raw, dict) else [])
@@ -172,7 +177,8 @@ def export_site(conn, out_dir: str | Path = "site/data", gene_list: list[str] | 
         info = {}
     payload = {
         "generated": date.today().isoformat(), "sample": sample, "gene_info": info,
-        "counts": {"trials": len(trials), "papers": one("SELECT count(*) FROM papers"),
+        "counts": {"trials": len(trials), "by_registry": {k: sum(1 for t in trials if t.get("src", "ctgov") == k)
+                                                          for k in ("ctgov", "ctis", "ictrp")}, "papers": one("SELECT count(*) FROM papers"),
                    "datasets": len(datasets),
                    "paired_datasets": sum(1 for d in datasets if d["paired"] and not d["sub"]),
                    "samples": one("SELECT count(*) FROM geo_samples")},

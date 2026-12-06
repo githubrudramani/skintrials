@@ -208,12 +208,37 @@ class FakeResponse:
             raise requests.HTTPError(response=self)
 
 
+CTIS_RECORDS = [
+    {"ctNumber": "2024-512345-11-00", "ctTitle": "Photodynamic therapy with methyl aminolevulinate versus imiquimod "
+     "for actinic keratosis in organ transplant recipients", "ctStatus": "Ongoing, recruiting",
+     "conditions": "Actinic keratosis", "product": "Metvix, Aldara", "trialPhase": "Phase III (Therapeutic confirmatory)",
+     "sponsor": "University Hospital Copenhagen", "sponsorType": "Non-commercial", "trialCountries": ["Denmark:Authorised",
+     "Sweden:Authorised"], "totalNumberEnrolled": 120, "startDateEU": "15/03/2024", "decisionDate": "02/02/2024",
+     "lastUpdated": "20/11/2026"},
+    # same study as NCT90000002 on ClinicalTrials.gov -> skipped as a duplicate
+    {"ctNumber": "2023-509999-22-00", "ctTitle": "Neoadjuvant cemiplimab before surgery for resectable cutaneous squamous "
+     "cell carcinoma", "ctStatus": "Ongoing", "conditions": "cSCC", "product": "Libtayo", "trialPhase": "Phase II",
+     "sponsor": "Regeneron", "sponsorType": "Commercial", "trialCountries": ["Germany:Authorised"]},
+]
+
+
 class FakeSession:
     """Routes requests by URL. `studies` can be swapped between runs."""
 
     def __init__(self):
         self.studies = copy.deepcopy(STUDIES)
         self.calls = []
+        self.ctis = copy.deepcopy(CTIS_RECORDS)
+
+    def post(self, url, json=None, headers=None, timeout=None):
+        self.calls.append((url, json))
+        if "euclinicaltrials.eu" in url:
+            term = (json or {}).get("searchCriteria", {}).get("containAll", "").lower()
+            hits = [r for r in self.ctis if all(w in (r["ctTitle"] + " " + r["conditions"]).lower()
+                                                for w in term.replace("'s", "").split())]
+            return FakeResponse({"data": hits, "pagination": {"page": 1, "size": 100, "totalPages": 1,
+                                                               "nextPage": False}})
+        return FakeResponse(status=404)
 
     def get(self, url, params=None, timeout=None):
         params = dict(params or {})

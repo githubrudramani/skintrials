@@ -29,7 +29,8 @@ CREATE TABLE IF NOT EXISTS trials (
     raw               TEXT,      -- full API record
     content_hash      TEXT,
     first_seen        TEXT,
-    fetched_at        TEXT
+    fetched_at        TEXT,
+    source            TEXT DEFAULT 'ctgov'   -- ctgov | ctis | ictrp
 );
 
 CREATE TABLE IF NOT EXISTS papers (
@@ -151,6 +152,10 @@ def connect(path: str | Path) -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.executescript(SCHEMA)
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(trials)")}
+    if "source" not in cols:   # databases made before other registries were added
+        conn.execute("ALTER TABLE trials ADD COLUMN source TEXT DEFAULT 'ctgov'")
+        conn.commit()
     return conn
 
 

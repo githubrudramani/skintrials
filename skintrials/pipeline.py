@@ -151,9 +151,23 @@ def update_geo(conn, full=False, use_llm=None, max_series=None):
         _store_papers(conn, pubmed.fetch(new))
 
 
+def update_other_registries(conn) -> None:
+    """EU CTIS (live search) and WHO ICTRP (files exported by hand into imports/ictrp/)."""
+    from . import registries
+    if config.CTIS_ENABLED:
+        print("EU CTIS:")
+        try:
+            registries.update_ctis(conn)
+        except Exception as e:
+            print(f"  skipped ({type(e).__name__}: {str(e)[:200]})")
+    registries.import_ictrp(conn)
+
+
 def update(conn, full=False, max_pages=None, skip_papers=False, relink_all=False,
-           use_llm=None, tag_limit=None, skip_geo=False, max_series=None):
+           use_llm=None, tag_limit=None, skip_geo=False, max_series=None, skip_registries=False):
     changed = update_trials(conn, full=full, max_pages=max_pages)
+    if not skip_registries:
+        update_other_registries(conn)
     if not skip_papers:
         update_papers(conn, trial_ids=changed, relink_all=relink_all)
     if not skip_geo:

@@ -72,6 +72,8 @@ SITE_GENES = os.environ.get(
     "KRT17,TP53,CDKN2A,NOTCH1,MMP1,MMP10,PTHLH,SERPINB4,KRT16,S100A8,MKI67,TOP2A",
 ).split(",")
 
+# EU CTIS search (set SKINTRIALS_CTIS=0 to switch off)
+CTIS_ENABLED = os.environ.get("SKINTRIALS_CTIS", "1") != "0"
 # Hand corrections of trial stage tags (id, tissue_states separated by ';', note)
 TRIAL_LABELS_FILE = Path(os.environ.get("SKINTRIALS_TRIAL_LABELS", "trial_labels.csv"))
 # Hand-checked sample labels for GEO series whose metadata the rules can't read

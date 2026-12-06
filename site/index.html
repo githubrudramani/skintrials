@@ -175,7 +175,7 @@ h1{font-size:clamp(34px,4.4vw,52px)}
   <div class="grid4">
     <div class="card wide"><h3>Agents by stage</h3><p class="sub">Trials testing each of the top agents, by the stage they target; darker means more trials</p><div class="heat" id="heat"></div></div>
     <div class="card"><h3>Intervention class</h3><p class="sub">From the trial tags</p><div class="rows" id="icrows"></div></div>
-    <div class="card"><h3>Status</h3><p class="sub">As registered on ClinicalTrials.gov</p><div class="rows" id="strows"></div></div>
+    <div class="card"><h3>Status</h3><p class="sub">As registered; EU CTIS and WHO ICTRP wording mapped onto ClinicalTrials.gov's categories</p><div class="rows" id="strows"></div></div>
     <div class="card"><h3>Non-drug interventions</h3><p class="sub">Procedures, devices and light sources</p><div class="rows" id="oirows"></div></div>
     <div class="card"><h3>Sponsor</h3><p class="sub">Lead sponsor type</p><div class="rows" id="sprows"></div></div>
     <div class="card"><h3>Countries</h3><p class="sub">Trials with a site in each country</p><div class="rows" id="cnrows"></div></div>
@@ -228,6 +228,7 @@ td small{display:block;color:var(--ink2);margin-top:2px}
       <select id="tstage" aria-label="Stage"><option value="">Any stage</option></select>
       <select id="tclass" aria-label="Intervention class"><option value="">Any intervention</option></select>
       <select id="tstatus" aria-label="Status"><option value="">Any status</option></select>
+      <select id="treg" aria-label="Registry"><option value="">All registries</option><option value="ctgov">ClinicalTrials.gov</option><option value="ctis">EU CTIS</option><option value="ictrp">WHO ICTRP</option></select>
       <label><input type="checkbox" id="timm"> Transplant / immunosuppressed</label>
     </div>
     <div id="agpill" style="margin-bottom:10px"></div>
@@ -421,6 +422,8 @@ const SPN={INDUSTRY:"Industry",OTHER:"Academic / other",NIH:"NIH",FED:"US federa
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString();
+const tURL=t=>t.url||`https://clinicaltrials.gov/study/${t.id}`;
+const REG={ctgov:"ClinicalTrials.gov",ctis:"EU CTIS",ictrp:"WHO ICTRP"};
 const stat=s=>{s=String(s||"").replace(/_/g," ").toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)};
 const chip=s=>`<span class="chip t${TIER[s]}">${esc(s)}</span>`;
 const nice=s=>esc(String(s||"").replace(/_/g," ").toLowerCase());
@@ -592,17 +595,17 @@ function buildStageToggles(){$("lstage").innerHTML=[["","All"],...STAGES.map(s=>
 
 /* ---------- trials explorer ---------- */
 function renderTrials(){
-  const q=$("tq").value.trim().toLowerCase(),st=$("tstage").value,ic=$("tclass").value,ss=$("tstatus").value,imm=$("timm").checked;
-  const rows=D.trials.filter(t=>(!st||t.st.includes(st))&&(!ic||t.ic.includes(ic))&&(!ss||t.s===ss)&&(!imm||t.imm)&&(!agentF||(t.ag||[]).includes(agentF))&&(!q||[t.id,t.t,t.sum,(t.ag||[]).join(" "),(t.d||[]).join(" "),t.sp].join(" ").toLowerCase().includes(q)));
+  const q=$("tq").value.trim().toLowerCase(),st=$("tstage").value,ic=$("tclass").value,ss=$("tstatus").value,imm=$("timm").checked,rg=$("treg").value;
+  const rows=D.trials.filter(t=>(!rg||(t.src||"ctgov")===rg)&&(!st||t.st.includes(st))&&(!ic||t.ic.includes(ic))&&(!ss||t.s===ss)&&(!imm||t.imm)&&(!agentF||(t.ag||[]).includes(agentF))&&(!q||[t.id,t.t,t.sum,(t.ag||[]).join(" "),(t.d||[]).join(" "),t.sp].join(" ").toLowerCase().includes(q)));
   $("agpill").innerHTML=agentF?`<span class="pill">Agent: <b>${esc(cap(agentF))}</b><button aria-label="Clear agent filter" id="agx">×</button></span>`:"";
   if(agentF)$("agx").onclick=()=>{agentF="";renderTrials()};
   $("tcount").textContent=`${fmt(rows.length)} of ${fmt(D.trials.length)} trials`;
   $("tdl").onclick=()=>downloadCSV("skintrials_trials.csv",trialRows(rows));
-  $("tbody").innerHTML=rows.slice(0,shown).map(t=>`<tr><td data-l="Trial"><a href="https://clinicaltrials.gov/study/${esc(t.id)}">${esc(t.id)}</a></td><td data-l="Title">${esc(t.t)}<small>${esc((t.ag||[]).map(cap).join(", "))}${t.pl?" · placebo-controlled":""}${t.imm?" · immunosuppressed":""}</small></td><td data-l="Stages">${t.st.map(chip).join("")}</td><td data-l="Phase" class="num">${esc(t.ph==="EARLY_1"?"Early 1":t.ph==="NA"?"–":t.ph)}</td><td data-l="Status">${nice(t.s)}</td><td data-l="Start" class="num">${esc(t.y)}</td><td data-l="Papers" class="num">${t.np||""}</td></tr>`).join("")||`<tr><td colspan="7">No trials match these filters.</td></tr>`;
+  $("tbody").innerHTML=rows.slice(0,shown).map(t=>`<tr><td data-l="Trial"><a href="${esc(tURL(t))}">${esc(t.id)}</a>${t.src?`<small>${esc(REG[t.src])}</small>`:""}</td><td data-l="Title">${esc(t.t)}<small>${esc((t.ag||[]).map(cap).join(", "))}${t.pl?" · placebo-controlled":""}${t.imm?" · immunosuppressed":""}</small></td><td data-l="Stages">${t.st.map(chip).join("")}</td><td data-l="Phase" class="num">${esc(t.ph==="EARLY_1"?"Early 1":t.ph==="NA"?"–":t.ph)}</td><td data-l="Status">${nice(t.s)}</td><td data-l="Start" class="num">${esc(t.y)}</td><td data-l="Papers" class="num">${t.np||""}</td></tr>`).join("")||`<tr><td colspan="7">No trials match these filters.</td></tr>`;
   $("tmore").hidden=rows.length<=shown;
 }
 $("tmore").onclick=()=>{shown+=50;renderTrials()};
-["tq","tstage","tclass","tstatus","timm"].forEach(id=>$(id).addEventListener("input",()=>{shown=50;if(id==="tstage"){stageFilter=$("tstage").value;drawRibbon();buildStageToggles();renderLandscape()}renderTrials()}));
+["tq","tstage","tclass","tstatus","timm","treg"].forEach(id=>$(id).addEventListener("input",()=>{shown=50;if(id==="tstage"){stageFilter=$("tstage").value;drawRibbon();buildStageToggles();renderLandscape()}renderTrials()}));
 
 /* ---------- datasets ---------- */
 function syncReq(){document.querySelectorAll("#dsreq .tog").forEach(b=>b.setAttribute("aria-pressed",req.has(b.dataset.k)))}
@@ -715,8 +718,8 @@ function forest(svg,m,isSet){
   const nTests=isSet?"all signatures":"all genes";
   $("fsum").innerHTML=`Pooled over ${m.k} dataset${m.k===1?"":"s"}: g = <b>${f2(m.g)}</b> (95% CI ${f2(m.lo)} to ${f2(m.hi)}), ${fmtP(m.p)}${m.q!=null?`, <b>q = ${(+m.q).toPrecision(2)}</b> (Benjamini–Hochberg across ${nTests} for this comparison)`:""}, I² = ${m.i2}%${m.i2>=50?" — datasets disagree a lot, read the pooled value with care":""}. g is the difference in means in units of the pooled SD within each dataset; |g| ≈ 0.2 small, 0.5 medium, 0.8 large.`;
 }
-const trialRows=rows=>[["nct_id","title","status","phase","study_type","start_year","first_posted","last_update","sponsor","sponsor_class","enrolment","stages","agents","combinations_in_one_arm","placebo_controlled","other_interventions","intervention_types","immunosuppressed","countries","has_results","linked_papers","on_topic","url"],
-  ...rows.map(t=>[t.id,t.t,t.s,t.ph,t.ty,t.y,t.fp||"",t.lu||"",t.sp,t.sc,t.n??"",t.st.join("; "),(t.ag||[]).join("; "),(t.cb||[]).map(c=>c.join(" + ")).join("; "),t.pl?"yes":"no",(t.oi||[]).join("; "),(t.it||[]).join("; "),t.imm?"yes":"no",(t.c||[]).join("; "),t.res?"yes":"no",t.np,t.rel===false?"no":"yes",`https://clinicaltrials.gov/study/${t.id}`])];
+const trialRows=rows=>[["registry","trial_id","title","status","phase","study_type","start_year","first_posted","last_update","sponsor","sponsor_class","enrolment","stages","agents","combinations_in_one_arm","placebo_controlled","other_interventions","intervention_types","immunosuppressed","countries","has_results","linked_papers","on_topic","url"],
+  ...rows.map(t=>[REG[t.src||"ctgov"],t.id,t.t,t.s,t.ph,t.ty,t.y,t.fp||"",t.lu||"",t.sp,t.sc,t.n??"",t.st.join("; "),(t.ag||[]).join("; "),(t.cb||[]).map(c=>c.join(" + ")).join("; "),t.pl?"yes":"no",(t.oi||[]).join("; "),(t.it||[]).join("; "),t.imm?"yes":"no",(t.c||[]).join("; "),t.res?"yes":"no",t.np,t.rel===false?"no":"yes",tURL(t)])];
 function csvCell(v){v=v==null?"":String(v);return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v}
 function downloadCSV(name,rows){const blob=new Blob([rows.map(r=>r.map(csvCell).join(",")).join("\n")+"\n"],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function kde(v,lo,hi,n=48){const sd=Math.sqrt(v.reduce((a,b)=>a+(b-v.reduce((x,y)=>x+y,0)/v.length)**2,0)/Math.max(1,v.length-1))||(hi-lo)/10||1;const bw=Math.max(1.06*sd*Math.pow(v.length,-.2),(hi-lo)/40);
@@ -766,14 +769,14 @@ function renderNew(){
   const T=D.trials,nt=T.filter(t=>inW(t.fp)).sort((a,b)=>b.fp.localeCompare(a.fp)),ut=T.filter(t=>!inW(t.fp)&&inW(t.lu)).sort((a,b)=>b.lu.localeCompare(a.lu)),
     nd=D.datasets.filter(d=>inW(d.pd)).sort((a,b)=>b.pd.localeCompare(a.pd));
   const li=(arr,k,f)=>arr.length?arr.slice(0,newShow[k]).map(f).join("")+(arr.length>newShow[k]?`<li class="empty"><button class="tog" data-k="${k}">Show all ${arr.length}</button></li>`:""):`<li class="empty">Nothing in this window.</li>`;
-  const tr=(t,d)=>`<li><a href="https://clinicaltrials.gov/study/${esc(t.id)}">${esc(t.id)}</a> ${t.st.map(chip).join("")}<br>${esc(t.t)}<small>${esc(d)} · ${esc(stat(t.s))}${t.ph&&t.ph!=="–"?" · phase "+esc(t.ph):""}${(t.ag||[]).length?" · "+esc(t.ag.slice(0,3).map(cap).join(", ")):""}</small></li>`;
+  const tr=(t,d)=>`<li><a href="${esc(tURL(t))}">${esc(t.id)}</a> ${t.st.map(chip).join("")}<br>${esc(t.t)}<small>${esc(d)} · ${esc(stat(t.s))}${t.ph&&t.ph!=="–"?" · phase "+esc(t.ph):""}${(t.ag||[]).length?" · "+esc(t.ag.slice(0,3).map(cap).join(", ")):""}</small></li>`;
   $("nh1").textContent=`New trials · ${nt.length}`;$("nh2").textContent=`Updated trials · ${ut.length}`;$("nh3").textContent=`New GEO datasets · ${nd.length}`;
   $("nl1").innerHTML=li(nt,0,t=>tr(t,"posted "+t.fp));$("nl2").innerHTML=li(ut,1,t=>tr(t,"updated "+t.lu));
   $("nl3").innerHTML=li(nd,2,d=>`<li><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${esc(d.id)}">${esc(d.id)}</a> ${d.states.map(s=>GEO[s]).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).map(chip).join("")}<br>${esc(d.t)}<small>public ${esc(d.pd)} · ${esc(d.n)} samples${d.paired?` · ${esc(d.paired)} paired patients`:""}</small></li>`);
   $("newsub").textContent=`Trials first posted or updated on ClinicalTrials.gov, and GEO datasets made public, from ${start} to ${end.toISOString().slice(0,10)} (the last data update).`;
   document.querySelectorAll("#new .nl .tog").forEach(b=>b.onclick=()=>{newShow[+b.dataset.k]=1e9;renderNew()});
   $("ndl").onclick=()=>downloadCSV(`skintrials_new_${newDays}d.csv`,[["kind","id","title","date","status_or_samples","stages","url"],
-    ...nt.map(t=>["new trial",t.id,t.t,t.fp,t.s,t.st.join("; "),`https://clinicaltrials.gov/study/${t.id}`]),...ut.map(t=>["updated trial",t.id,t.t,t.lu,t.s,t.st.join("; "),`https://clinicaltrials.gov/study/${t.id}`]),
+    ...nt.map(t=>["new trial",t.id,t.t,t.fp,t.s,t.st.join("; "),tURL(t)]),...ut.map(t=>["updated trial",t.id,t.t,t.lu,t.s,t.st.join("; "),tURL(t)]),
     ...nd.map(d=>["new dataset",d.id,d.t,d.pd,d.n,d.states.join("; "),`https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${d.id}`])]);
 }
 document.querySelectorAll("#nwin [data-d]").forEach(b=>b.onclick=()=>{newDays=+b.dataset.d;newShow=[8,8,8];document.querySelectorAll("#nwin [data-d]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderNew()});
