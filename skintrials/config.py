@@ -118,7 +118,7 @@ TISSUE_KEYWORDS = {
 INTERVENTION_CLASSES = {
     "topical_field_therapy": [
         "fluorouracil", "5-fu", "5fu", "imiquimod", "diclofenac", "tirbanibulin",
-        "ingenol", "calcipotriene", "calcipotriol", "retino", "tretinoin",
+        "ingenol", "calcipotriene", "calcipotriol", "retinoid", "retinol", "retinoic", "tretinoin",
     ],
     "photodynamic_therapy": [
         "photodynamic", "pdt", "aminolevulin", "ala-pdt", "methyl aminolevulinate",

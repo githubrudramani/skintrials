@@ -120,9 +120,16 @@ DROP = re.compile(r"""\b\d+([.,]\d+)?\s*(%|mg/kg|mg/m2|mg|mcg|µg|ug|g|ml|iu|j/c
 DRUG_TYPES = {"DRUG", "BIOLOGICAL", "COMBINATION_PRODUCT", "DIETARY_SUPPLEMENT", "GENETIC"}
 
 
+def _pat(p: str) -> str:
+    """Patterns match at a word start; short ones ("mal", "ala", "led", "cryo") must also end at a word
+    end, so "malignant", "alanine" or "cryoglobulin" don't count."""
+    p = p.strip()
+    tail = r"(?![a-z0-9])" if len(p) <= 4 and p.replace("-", "").isalnum() else ""
+    return r"(?<![a-z0-9])" + re.escape(p) + tail
+
+
 def _compile(table):
-    return [(name, re.compile("|".join(r"(?<![a-z0-9])" + re.escape(p) for p in pats), re.I))
-            for name, pats in table.items()]
+    return [(name, re.compile("|".join(_pat(p) for p in pats), re.I)) for name, pats in table.items()]
 
 
 _SYN, _OTH = _compile(SYNONYMS), _compile(OTHER)
@@ -160,16 +167,17 @@ def normalise(name: str, itype: str | None = None, description: str | None = Non
     """Return (agents, other_interventions) found in one intervention entry. Each part of a
     combined name ("Calcipotriene + XYZ-123") is resolved on its own, so unknown partners are kept."""
     text = f"{name or ''}"
-    if PLACEBO.search(text):   # "Placebo for cemiplimab" is a placebo, not cemiplimab
-        return ["placebo / vehicle / control"], []
     is_drug = (itype or "").upper() in DRUG_TYPES or not itype
     agents, other = [], []
     # "10 mg/ml concentrate for solution for infusion": a strength, not a combination
     text = re.sub(r"\d+([.,]\d+)?\s*(mg|g|µg|ug|mcg|iu|mbq|%)\s*/\s*(ml|g|kg|m2|m²|dose|vial)\b", " ", text, flags=re.I)
     text = _PHARMFORM.sub(" ", text)
-    for part in _SPLIT.split(text) or [text]:
-        if not part.strip():
-            continue
+    parts = [x for x in (_SPLIT.split(text) or [text]) if x.strip()]
+    # "Placebo for cemiplimab" is a placebo; "Cemiplimab plus standard of care" is cemiplimab
+    real = [x for x in parts if not PLACEBO.search(x)]
+    if not real:
+        return (["placebo / vehicle / control"], []) if parts else ([], [])
+    for part in real:
         found = [n for n, rx in _SYN if rx.search(part)]
         if "aminolevulinic acid (ALA)" in found and _PS_ESTERS & set(found):   # "methyl aminolevulinate" is MAL, not ALA
             found.remove("aminolevulinic acid (ALA)")

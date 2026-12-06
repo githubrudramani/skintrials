@@ -37,7 +37,7 @@ def _hits(text: str, words) -> bool:
     return bool(_compiled(tuple(words)).search(text))
 
 
-KEYWORD_VERSION = "kw3"   # bump when the keyword rules change: keyword-tagged records are re-tagged
+KEYWORD_VERSION = "kw4"   # bump when the keyword rules change: keyword-tagged records are re-tagged
 
 
 def _sections(text: str) -> dict:

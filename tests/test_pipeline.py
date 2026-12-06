@@ -800,3 +800,12 @@ def test_column_code_rules(tmp_path, monkeypatch):
     assert expression._match_columns(["1A", "1B", "10A", "10B"], samples, "GSE7") == \
         {"1A": "G1p", "1B": "G1e", "10A": "G10p", "10B": "G10e"}
     assert geo.rule_patient({"title": "Volunteer 12, photoexposed skin, noon (T12)"}) == "12"
+
+
+def test_agent_short_patterns_and_standard_of_care():
+    from skintrials import agents as a
+    assert a.normalise("Cemiplimab plus standard of care", "DRUG")[0] == ["cemiplimab"]
+    assert a.normalise("Placebo for cemiplimab", "DRUG")[0] == ["placebo / vehicle / control"]
+    ag, _, _ = a.trial_agents([{"name": "PDT", "type": "PROCEDURE"}], "PDT of premalignant and malignant lesions")
+    assert ag == ["photodynamic therapy (unspecified)"]            # "malignant" is not MAL
+    assert a.normalise("MAL cream", "DRUG")[0] == ["methyl aminolevulinate (MAL)"]
