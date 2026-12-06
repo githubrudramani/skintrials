@@ -21,7 +21,8 @@ FDA_LABEL = "https://api.fda.gov/drug/label.json"
 FDA_DRUGSFDA = "https://api.fda.gov/drug/drugsfda.json"
 EMA_REPORT = "https://www.ema.europa.eu/en/documents/report/medicines-output-medicines-report_en.xlsx"
 TERMS = {
-    "AK": ["actinic keratosis", "actinic keratoses", "solar keratosis"],
+    "AK": ["actinic keratosis", "actinic keratoses", "solar keratosis", "solar keratoses",
+           "actinic or solar keratoses"],
     "cSCC": ["cutaneous squamous cell carcinoma", "squamous cell carcinoma of the skin", "cscc",
              "skin squamous cell carcinoma"],
 }
@@ -55,9 +56,16 @@ def _agent(name: str) -> str:
     return found[0] if found else (name or "").strip().lower()
 
 
+# a sentence that names AK/cSCC only to exclude it ("patients with actinic keratosis were excluded",
+# "safety ... has not been established") is not an indication
+_NOT_INDICATION = re.compile(r"exclud|not (been )?established|not indicated|not recommended|limitation|"
+                             r"has not been studied|were not studied|not been evaluated", re.I)
+
+
 def _snippet(text: str, rx) -> str:
-    for sentence in re.split(r"(?<=[.;])\s+", text or ""):
-        if rx.search(sentence):
+    """The first sentence that gives AK/cSCC as an indication ('' if it is only mentioned otherwise)."""
+    for sentence in re.split(r"(?<=[.;])\s+|\s(?=\d+\.\d+\s)|•", text or ""):
+        if rx.search(sentence) and not _NOT_INDICATION.search(sentence):
             return re.sub(r"\s+", " ", sentence).strip()[:400]
     return ""
 
@@ -102,7 +110,8 @@ def update_fda(conn) -> int:
         for term in terms:
             for lab in _fda_labels(term):
                 text = " ".join(lab.get("indications_and_usage") or [])
-                if not _IND[ind].search(text):
+                snip = _snippet(text, _IND[ind])
+                if not snip:
                     continue
                 o = lab.get("openfda") or {}
                 appno = (o.get("application_number") or [None])[0]
@@ -117,7 +126,7 @@ def update_fda(conn) -> int:
                     "app_type": re.match(r"[A-Z]+", appno).group(0) if re.match(r"[A-Z]+", appno) else "",
                     "url": f"https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo={re.sub(r'[^0-9]', '', appno)}"})
                 row["indications"].add(ind)
-                row["snippet"] = row["snippet"] or _snippet(text, _IND[ind])
+                row["snippet"] = row["snippet"] or snip
     if not rows:
         return 0
     for appno, row in rows.items():
@@ -147,31 +156,42 @@ def _ema_rows(data: bytes) -> list[dict]:
 
 
 def _pick(r: dict, *keys):
-    for k in r:
-        if k and any(k.lower().startswith(x.lower()) for x in keys) and r[k]:
-            return r[k]
+    """Value of the first of `keys` (in that order) that a column name starts with."""
+    for x in keys:
+        for k in r:
+            if k and k.lower().startswith(x.lower()) and r[k]:
+                return r[k]
     return None
+
+
+def _iso(d) -> str | None:
+    from .registries import _iso as iso
+    return iso(d)
 
 
 def update_ema(conn) -> int:
     data = get(EMA_REPORT, {}, timeout=180).content
     n = 0
     found = []
-    for r in _ema_rows(data):
+    rows = _ema_rows(data)
+    if rows:
+        print("  EMA report columns:", ", ".join(k for k in rows[0] if k)[:600])
+    for r in rows:
         if (_pick(r, "Category") or "Human").lower() != "human":
             continue
         cond = " ".join(x for x in (_pick(r, "Therapeutic indication", "Condition / indication"),
                                     _pick(r, "Therapeutic area")) if x)
-        inds = sorted(k for k, rx in _IND.items() if rx.search(cond))
+        inds = sorted(k for k, rx in _IND.items() if _snippet(cond, rx))
         if not inds:
             continue
         name = _pick(r, "Name of medicine", "Medicine name") or ""
         inn = _pick(r, "International non-proprietary name", "INN", "Active substance") or ""
-        date = _pick(r, "Marketing authorisation date", "European Commission decision date", "First published")
+        date = _pick(r, "Marketing authorisation date", "Date of issue of marketing authorisation",
+                     "European Commission decision date")
         found.append({"source": "EMA", "product_id": _pick(r, "EMA product number", "Product number") or name,
                       "agent": _agent(inn), "generic": inn.lower(), "brand": name, "indications": json.dumps(inds),
                       "snippet": _snippet(cond, _IND[inds[0]]), "route": "", "drug_class": _pick(r, "ATC code") or "",
-                      "app_type": "EMA", "first_approval": (str(date)[:10] if date else None),
+                      "app_type": "EMA", "first_approval": _iso(date),
                       "status": _pick(r, "Medicine status", "Authorisation status"),
                       "holder": _pick(r, "Marketing authorisation holder", "Marketing authorisation developer"),
                       "url": _pick(r, "Medicine URL", "URL") or "", "fetched_at": db.now()})
