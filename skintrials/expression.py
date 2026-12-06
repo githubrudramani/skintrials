@@ -414,7 +414,7 @@ def column_rules(gse: str) -> list[dict]:
     if not path.exists():
         return []
     with open(path, newline="") as f:
-        return [r for r in csv.DictReader(f) if r["gse"].strip() == gse]
+        return [r for r in csv.DictReader(f) if r["gse"].strip().upper() == gse.upper()]
 
 
 def _match_columns(headers: list[str], samples: list[dict], gse: str | None = None) -> dict[str, str]:
@@ -527,7 +527,7 @@ def load_supplementary_panels(gse: str, samples: list[dict]) -> list[Panel]:
     """Gene x sample table from the authors' supplementary files (counts -> log2 CPM; TPM/FPKM -> log2(x+1)).
     Spatial tables with PanCK+ and PanCK- segments come back as two panels (epidermis, dermis)."""
     import pandas as pd
-    want = [s for s in samples if s.get("state") not in ("model_system", "other_condition", "unknown")] or samples
+    want0 = [s for s in samples if s.get("state") not in ("model_system", "other_condition", "unknown")] or samples
     files = _suppl_files(gse)
     pick = [r["file"] for r in column_rules(gse) if r.get("file")]
     if pick:      # e.g. one time point of a time series, so each patient appears once per stage
@@ -536,9 +536,15 @@ def load_supplementary_panels(gse: str, samples: list[dict]) -> list[Panel]:
         raise Skip("no usable supplementary table (only raw archives or single-cell files)")
     reasons = []
     for name in files[:4]:
-        sample_comp = {}
+        sample_comp, want = {}, list(want0)          # each file starts from the full sample list
         try:
-            df = _read_table(_download(f"{GEO_FTP}/series/{_stub(gse)}/{gse}/suppl/{name}"), name)
+            data = _download(f"{GEO_FTP}/series/{_stub(gse)}/{gse}/suppl/{name}")
+        except FileNotFoundError:
+            reasons.append(f"{name}: not found")
+            continue
+        # any other download error (timeout, 5xx) propagates: it must not be cached as "unusable"
+        try:
+            df = _read_table(data, name)
         except Exception as e:
             reasons.append(f"{name}: unreadable ({type(e).__name__})")
             continue

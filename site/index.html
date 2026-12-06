@@ -125,7 +125,7 @@ h1{font-size:clamp(34px,4.4vw,52px)}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .fig2{position:relative;height:250px}.fig2>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig2 svg text{font:12.5px Inter,system-ui,sans-serif;fill:var(--ink2)}
-.heat{display:grid;gap:3px;font-size:12.5px}
+.heat{display:grid;gap:3px;font-size:12.5px;overflow-x:auto;min-width:0}
 .heat .h{color:var(--ink2);font-weight:600;text-align:center;padding-bottom:2px}
 .heat .r{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
 .heat .c{border-radius:4px;text-align:center;padding:4px 0;font-variant-numeric:tabular-nums}
@@ -154,7 +154,7 @@ h1{font-size:clamp(34px,4.4vw,52px)}
   <div class="filters" id="lfilt">
     <span class="lab">Stage</span><span id="lstage"></span>
     <span class="lab" style="margin-left:10px">Status</span>
-    <button class="tog" data-s="all" aria-pressed="true">All</button><button class="tog" data-s="active" aria-pressed="false">Active</button><button class="tog" data-s="closed" aria-pressed="false">Ended</button>
+    <button class="tog" data-s="all" aria-pressed="true">All</button><button class="tog" data-s="active" aria-pressed="false">Active</button><button class="tog" data-s="closed" aria-pressed="false" title="Completed, terminated, withdrawn, suspended or status unknown">Not active</button>
     <span class="lab" style="margin-left:10px">Scope</span>
     <button class="tog" data-scope="on" aria-pressed="true" title="Trials tagged with an SP/SD/AK/cSCC stage, or about keratinocyte / non-melanoma skin cancer">On topic</button><button class="tog" data-scope="all" aria-pressed="false" title="Also basket trials of any tumour and other skin diseases that the registry search returned">Everything matched</button>
   </div>
@@ -164,7 +164,7 @@ h1{font-size:clamp(34px,4.4vw,52px)}
       <div class="legend" id="phleg"></div><div class="rows" id="agrows"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="tog" id="agmore" hidden>Show 25 more</button><button class="tog" id="agless" hidden>Back to top 25</button></div></div>
     <div style="display:grid;gap:16px;align-content:start">
-      <div class="card"><h3>Trials started per year</h3><p class="sub">Still active vs ended, by start date</p><div class="legend" id="yrleg"></div><div class="fig2"><svg id="years" role="img" aria-label="Trials started per year"></svg></div></div>
+      <div class="card"><h3>Trials started per year</h3><p class="sub">Still active vs not active (completed, stopped or unknown), by start date</p><div class="legend" id="yrleg"></div><div class="fig2"><svg id="years" role="img" aria-label="Trials started per year"></svg></div></div>
       <div class="card"><h3>Phase</h3><p class="sub">Phase 1/2 counts with 2, 2/3 with 3. "Not applicable" is ClinicalTrials.gov's label for interventional trials outside drug phases (devices, procedures, cosmetics, behavioural); observational studies have no phase.</p><div class="rows" id="phrows"></div></div>
     </div>
   </div>
@@ -573,8 +573,8 @@ function drawYears(T){if(T)yearsData=T;const W=yrs.clientWidth,H=yrs.clientHeigh
   let s="";const step=mx>40?20:mx>15?10:5;for(let v=0;v<=mx;v+=step){s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`}
   bins.forEach((b,i)=>{const x=m.l+i*bw+1,w=Math.max(1,bw-2);s+=`<g data-i="${i}"><rect x="${x}" y="${Y(b.c)}" width="${w}" height="${Y(0)-Y(b.c)}" fill="var(--t0)" rx="2"/><rect x="${x}" y="${Y(b.c+b.a)}" width="${w}" height="${Y(b.c)-Y(b.c+b.a)}" fill="var(--t2)" rx="2"/><rect x="${x-1}" y="${m.t}" width="${bw}" height="${H-m.t-m.b}" fill="transparent"/></g>`;
     const every=W<520?10:5;if(b.y%every===0)s+=`<text x="${x+w/2}" y="${H-6}" text-anchor="middle">${b.y}</text>`});
-  yrs.innerHTML=s;yrs.querySelectorAll("g[data-i]").forEach(g=>{const b=bins[g.dataset.i];g.onpointermove=e=>showTip(e,`<b>${b.y}</b><br>${b.a+b.c} trials started<br>${b.a} still active · ${b.c} ended`);g.onpointerleave=hideTip});
-  $("yrleg").innerHTML=`<span><i style="background:var(--t2)"></i>Active</span><span><i style="background:var(--t0)"></i>Ended</span>`;
+  yrs.innerHTML=s;yrs.querySelectorAll("g[data-i]").forEach(g=>{const b=bins[g.dataset.i];g.onpointermove=e=>showTip(e,`<b>${b.y}</b><br>${b.a+b.c} trials started<br>${b.a} still active · ${b.c} not active`);g.onpointerleave=hideTip});
+  $("yrleg").innerHTML=`<span><i style="background:var(--t2)"></i>Active</span><span><i style="background:var(--t0)"></i>Not active</span>`;
 }
 const roY=new ResizeObserver(()=>drawYears());roY.observe(yrs);
 function renderAgentTable(AG){
@@ -710,7 +710,7 @@ function forest(svg,m,isSet){
   const narrow=W<560,lw=Math.min(narrow?120:210,Math.max(70,...m.studies.map(st=>String(st.key).length*7.2))+8),rw=narrow?0:120,x0=lw+8,x1=W-rw-10;
   let lo=Math.min(0,m.lo,...m.studies.map(s=>s.lo)),hi=Math.max(0,m.hi,...m.studies.map(s=>s.hi));const pd=(hi-lo)*.06||.5;lo-=pd;hi+=pd;
   const X=v=>x0+(x1-x0)*(v-lo)/(hi-lo),f2=v=>(v>0?"+":"")+v.toFixed(2);let s="";
-  const step=(hi-lo)>8?2:(hi-lo)>4?1:.5;for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){const x=X(v);s+=`<line x1="${x}" x2="${x}" y1="${top}" y2="${H-40}" stroke="var(--line)"/><text x="${x}" y="${H-24}" text-anchor="middle">${+v.toFixed(1)}</text>`}
+  const step=[.1,.2,.25,.5,1,2,5,10,20,50,100].find(t=>(x1-x0)*t/(hi-lo)>=44)||100;for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){const x=X(v);s+=`<line x1="${x}" x2="${x}" y1="${top}" y2="${H-40}" stroke="var(--line)"/><text x="${x}" y="${H-24}" text-anchor="middle">${+v.toFixed(1)}</text>`}
   s+=`<line x1="${X(0)}" x2="${X(0)}" y1="${top}" y2="${H-40}" stroke="var(--ink2)" stroke-width="1.4"/>`;
   const [a,b]=m.comparison.split(" vs ");s+=`<text x="${x1}" y="${H-3}" text-anchor="end">higher in ${esc(a)} →</text><text x="${x0}" y="${H-3}">← higher in ${esc(b)}</text>`;
   m.studies.forEach((st,i)=>{const y=top+rh*(i+.5),sz=4+Math.sqrt(st.w)*14;
@@ -744,7 +744,7 @@ function violin(svg,p){
   const dense=p.recs.length>120,R0=dense?2.6:4.2,LO=dense?.12:.28;
   const med=[];let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;const pos=[];
   states.forEach((st,i)=>{const v=p.recs.filter(r=>r[0]===st).map(r=>r[1]).sort((a,b)=>a-b),x=X(i),hw=Math.min(46,xw*.42);
-    if(v.length>=3){const k=kde(v,v[0],v[v.length-1]),dm=Math.max(...k.map(q=>q[1]));const L=k.map(([y,d])=>`${x-d/dm*hw},${Y(y)}`),R=k.map(([y,d])=>`${x+d/dm*hw},${Y(y)}`).reverse();
+    if(v.length>=8){const k=kde(v,v[0],v[v.length-1]),dm=Math.max(...k.map(q=>q[1]));const L=k.map(([y,d])=>`${x-d/dm*hw},${Y(y)}`),R=k.map(([y,d])=>`${x+d/dm*hw},${Y(y)}`).reverse();
       s+=`<path d="M${L.join(" L")} L${R.join(" L")} Z" fill="var(--t${GTIER[st]})" fill-opacity=".22" stroke="var(--t${GTIER[st]})" stroke-opacity=".55"/>`;
       v._k=k;v._dm=dm}
     const q1=qnt(v,.25),q3=qnt(v,.75),md=qnt(v,.5),iq=q3-q1,wl=Math.min(...v.filter(z=>z>=q1-1.5*iq)),wh=Math.max(...v.filter(z=>z<=q3+1.5*iq)),bw=Math.min(16,xw*.14);
@@ -791,7 +791,9 @@ function renderNew(){
     ...nd.map(d=>["new dataset",d.id,d.t,d.pd,d.n,d.states.join("; "),`https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${d.id}`])]);
 }
 document.querySelectorAll("#nwin [data-d]").forEach(b=>b.onclick=()=>{newDays=+b.dataset.d;newShow=[8,8,8];document.querySelectorAll("#nwin [data-d]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderNew()});
-function renderAll(){renderNew();drawRibbon();buildStageToggles();renderLandscape();renderTrials();renderDs()}
+function fitScrollPad(){const b=document.querySelector(".bar");if(b)document.documentElement.style.scrollPaddingTop=(getComputedStyle(b).position==="sticky"?b.getBoundingClientRect().height+12:12)+"px"}
+addEventListener("resize",fitScrollPad);
+function renderAll(){fitScrollPad();renderNew();drawRibbon();buildStageToggles();renderLandscape();renderTrials();renderDs()}
 function boot(d){
   D=d;D.trials.forEach(t=>{t.ag=t.ag||[];t.oi=t.oi||[];t.c=t.c||[]});D.allTrials=D.trials;applyScope();const c=d.counts;
   $("figs").innerHTML=[["trials",D.trials.length],["papers",c.papers],["GEO datasets",D.datasets.length],["with paired patients",c.paired_datasets]].map(([l,v])=>`<div><b>${fmt(v)}</b><span>${l}</span></div>`).join("");

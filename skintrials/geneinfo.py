@@ -94,6 +94,8 @@ def fetch(conn, symbols: list[str], refresh: bool = False) -> dict:
                                           "fetched_at": db.now()}, ["symbol"])
     conn.commit()
     out = {}
+    if not symbols:
+        return out
     for r in conn.execute(f"SELECT * FROM gene_info WHERE symbol IN ({','.join('?' * len(symbols))})", symbols):
         out[r["symbol"]] = {"id": r["gene_id"], "name": r["name"] or "", "desc": r["short"] or ""}
     return out

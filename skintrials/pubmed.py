@@ -73,7 +73,9 @@ def parse_xml(xml: str) -> list[dict]:
     papers = []
     for art in root.iter("PubmedArticle"):
         mc = art.find("MedlineCitation")
-        a = mc.find("Article")
+        a = mc.find("Article") if mc is not None else None
+        if a is None:        # malformed record: skip it rather than stop the run
+            continue
         pmid = _text(mc.find("PMID"))
         title = _text(a.find("ArticleTitle"))
         parts = []

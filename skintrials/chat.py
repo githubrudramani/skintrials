@@ -52,7 +52,11 @@ def call_tool(name: str, args: dict) -> str:
     if fn is None:
         return json.dumps({"error": f"unknown tool {name}"})
     try:
-        return json.dumps(fn(**args), default=str)[:60000]
+        out = json.dumps(fn(**args), default=str)
+        if len(out) > 60000:   # keep the tool result valid JSON when it is too long
+            out = json.dumps({"truncated": True, "note": "result too long; narrow the query",
+                              "start": out[:55000]})
+        return out
     except Exception as e:
         return json.dumps({"error": f"{type(e).__name__}: {e}"})
 

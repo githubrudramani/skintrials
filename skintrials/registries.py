@@ -297,9 +297,8 @@ def import_ictrp(conn, folder: str | Path | None = None) -> dict:
             row = parse_ictrp(rec)
             if not row:
                 continue
-            if NCT.fullmatch(row["nct_id"]) or (EUCT.search(row["nct_id"]) and row["nct_id"] in known_ids and
-                                               conn.execute("SELECT source FROM trials WHERE nct_id=?",
-                                                            (row["nct_id"],)).fetchone()[0] != "ictrp"):
+            held = conn.execute("SELECT source FROM trials WHERE nct_id=?", (row["nct_id"],)).fetchone()
+            if NCT.fullmatch(row["nct_id"]) or (EUCT.search(row["nct_id"]) and held and held[0] != "ictrp"):
                 counts["duplicate"] += 1      # already fetched straight from ClinicalTrials.gov / CTIS
                 continue
             ids_in = set(NCT.findall(row["raw"])) | set(EUCT.findall(row["raw"]))

@@ -207,6 +207,7 @@ def apply_trial_overrides(conn, path=None) -> int:
                 raise ValueError(f"trial_labels.csv: unknown stage {bad} for {r['id']}; allowed {sorted(allowed)}")
             n += conn.execute("UPDATE tags SET tissue_states=?, tagger=tagger || CASE WHEN tagger LIKE '%+manual' "
                               "THEN '' ELSE '+manual' END WHERE entity_type='trial' AND entity_id=?",
-                              (json.dumps(states), r["id"].strip())).rowcount
+                              (json.dumps(states), r["id"].strip().upper() if r["id"].strip().upper().startswith("NCT")
+                               else r["id"].strip())).rowcount
     conn.commit()
     return n
