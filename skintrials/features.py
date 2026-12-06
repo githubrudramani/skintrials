@@ -65,3 +65,54 @@ def classify(text, immunosuppressed_tag: bool = False) -> dict:
     both = about + " \n " + inclusion
     return {"imm": imm, "features": [k for k, rx in _FEAT.items() if rx.search(both)],
             "ka": bool(_KA.search(about))}
+
+
+# --------------------------------------------------------------------------- posted results
+def _num(x):
+    try:
+        f = float(x)
+        return f"{f:.3g}" if abs(f) < 1e4 else f"{f:,.0f}"
+    except (TypeError, ValueError):
+        return str(x or "").strip()
+
+
+def primary_results(raw: dict, max_outcomes: int = 3) -> list[dict]:
+    """Primary outcome results per arm from a ClinicalTrials.gov record (resultsSection), compactly:
+    [{"title", "time", "unit", "param", "groups": [{"arm", "n", "value"}], "p"}]."""
+    rs = (raw or {}).get("resultsSection") or {}
+    out = []
+    for om in (rs.get("outcomeMeasuresModule") or {}).get("outcomeMeasures") or []:
+        if om.get("type") != "PRIMARY":
+            continue
+        groups = {g.get("id"): (g.get("title") or "")[:70] for g in om.get("groups") or []}
+        denom = {}
+        for d in om.get("denoms") or []:
+            for c in d.get("counts") or []:
+                denom.setdefault(c.get("groupId"), c.get("value"))
+        vals: dict = {}
+        for cl in om.get("classes") or []:
+            for cat in cl.get("categories") or []:
+                label = " · ".join(x for x in ((cl.get("title") or ""), (cat.get("title") or "")) if x)[:40]
+                for m in cat.get("measurements") or []:
+                    v = _num(m.get("value"))
+                    if m.get("spread") not in (None, ""):
+                        v += f" ± {_num(m.get('spread'))}" if om.get("dispersionType", "").startswith("STANDARD") \
+                            else f" ({_num(m.get('spread'))})"
+                    elif m.get("lowerLimit") not in (None, "") and m.get("upperLimit") not in (None, ""):
+                        v += f" ({_num(m.get('lowerLimit'))}–{_num(m.get('upperLimit'))})"
+                    vals.setdefault(m.get("groupId"), []).append(f"{label}: {v}" if label else v)
+        if not vals:
+            continue
+        p = None
+        for a in om.get("analyses") or []:
+            if a.get("pValue"):
+                p = str(a["pValue"])[:20]
+                break
+        out.append({"title": (om.get("title") or "")[:180], "time": (om.get("timeFrame") or "")[:100],
+                    "unit": (om.get("unitOfMeasure") or "")[:60], "param": (om.get("paramType") or "").replace("_", " ").lower(),
+                    "groups": [{"arm": groups.get(g, g), "n": denom.get(g), "value": "; ".join(v[:3])}
+                               for g, v in vals.items()][:8],
+                    "p": p})
+        if len(out) >= max_outcomes:
+            break
+    return out

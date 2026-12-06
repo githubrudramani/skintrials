@@ -891,3 +891,19 @@ def test_approved_therapies(env):
     assert by["imiquimod"]["generics"] == 1 and by["imiquimod"]["marketed"]
     assert by["cemiplimab"]["fda"][0]["date"] == "2018-09-28" and by["cemiplimab"]["ema"][0]["name"] == "Libtayo"
     assert by["cemiplimab"]["trials"] >= 1                         # the fixture has a cemiplimab trial
+
+
+def test_primary_results():
+    from skintrials import features as F
+    raw = {"resultsSection": {"outcomeMeasuresModule": {"outcomeMeasures": [
+        {"type": "PRIMARY", "title": "Complete clearance of AK lesions at week 8", "timeFrame": "Week 8",
+         "paramType": "COUNT_OF_PARTICIPANTS", "unitOfMeasure": "Participants",
+         "groups": [{"id": "OG000", "title": "Tirbanibulin"}, {"id": "OG001", "title": "Vehicle"}],
+         "denoms": [{"units": "Participants", "counts": [{"groupId": "OG000", "value": "175"}, {"groupId": "OG001", "value": "176"}]}],
+         "classes": [{"categories": [{"measurements": [{"groupId": "OG000", "value": "77"}, {"groupId": "OG001", "value": "22"}]}]}],
+         "analyses": [{"groupIds": ["OG000", "OG001"], "pValue": "<0.001"}]},
+        {"type": "SECONDARY", "title": "ignored"}]}}}
+    r = F.primary_results(raw)
+    assert len(r) == 1 and r[0]["p"] == "<0.001" and r[0]["param"] == "count of participants"
+    assert r[0]["groups"] == [{"arm": "Tirbanibulin", "n": "175", "value": "77"}, {"arm": "Vehicle", "n": "176", "value": "22"}]
+    assert F.primary_results({}) == []

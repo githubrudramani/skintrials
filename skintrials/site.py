@@ -76,6 +76,10 @@ def _trials(conn):
         if hr == ["none"]:
             hr = []
         out[-1].update(imt=imt, hr=hr, ka=fx["ka"], imm=bool(imt))
+        if r["has_results"] and r["source"] == "ctgov":
+            res = features.primary_results(raw if isinstance(raw, dict) else {})
+            if res:
+                out[-1]["rs"] = res
         if r["source"] != "ctgov":
             out[-1]["src"] = r["source"]
             out[-1]["url"] = registries.trial_url(r["nct_id"], r["source"], raw if isinstance(raw, dict) else {})

@@ -268,7 +268,8 @@ def by_agent(conn, trials: list[dict] | None = None) -> list[dict]:
                     "settings": [k for k in SETTINGS if k in a.get("settings", set())],
                     "marketed": bool(marketed or a["generics"]),
                     "first": min((x["date"] for x in a["fda"] + a["ema"] if x["date"]), default=None),
-                    "trials": len(t), "active": sum(1 for x in t if x.get("s") in
+                    "trials": len(t), "withResults": sum(1 for x in t if x.get("res")),
+                    "active": sum(1 for x in t if x.get("s") in
                                                     ("RECRUITING", "NOT_YET_RECRUITING", "ACTIVE_NOT_RECRUITING",
                                                      "ENROLLING_BY_INVITATION"))})
     return sorted(out, key=lambda a: (a["indications"], a["first"] or "9999"))
