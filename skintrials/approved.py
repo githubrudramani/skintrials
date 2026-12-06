@@ -58,7 +58,7 @@ def _agent(name: str) -> str:
 
 # a sentence that names AK/cSCC only to exclude it ("patients with actinic keratosis were excluded",
 # "safety ... has not been established") is not an indication
-_NOT_INDICATION = re.compile(r"exclud|not (been )?established|not indicated|not recommended|limitation|"
+_NOT_INDICATION = re.compile(r"exclud|not (been )?established|\bneither\b|\bno evidence\b|not indicated|not recommended|limitation|"
                              r"has not been studied|were not studied|not been evaluated", re.I)
 
 
