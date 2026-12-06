@@ -912,3 +912,27 @@ def test_primary_results():
     assert len(r) == 1 and r[0]["p"] == "<0.001" and r[0]["param"] == "count of participants"
     assert r[0]["groups"] == [{"arm": "Tirbanibulin", "n": "175", "value": "77"}, {"arm": "Vehicle", "n": "176", "value": "22"}]
     assert F.primary_results({}) == []
+
+
+def test_audit_draw(geo_env, monkeypatch):
+    """The audit sample is reproducible, one row per sample, weights add up to the stratum sizes."""
+    import csv
+    import importlib.util
+    import random
+    fake, conn, tmp = geo_env
+    pipeline.update_trials(conn)
+    pipeline.tag_pending(conn, use_llm=False)
+    spec = importlib.util.spec_from_file_location("audit_draw", Path(__file__).parent.parent / "scripts" / "audit_draw.py")
+    draw = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(draw)
+    t1, tsz = draw.draw_trials(conn, 6, random.Random(1))
+    t2, _ = draw.draw_trials(conn, 6, random.Random(1))
+    assert [r["id"] for r in t1] == [r["id"] for r in t2] and len(t1) <= 6
+    for h, n in tsz.items():
+        got = [r["weight"] for r in t1 if r["stratum"] == h]
+        assert not got or abs(sum(got) - n) < 1e-6
+    s, ssz = draw.draw_samples(conn, 10, random.Random(1))
+    assert len({r["gsm"] for r in s}) == len(s) and s
+    draw.write(tmp / "a" / "samples_audit.csv", draw.SAMPLE_COLS, s, random.Random(1))
+    rows = list(csv.DictReader(open(tmp / "a" / "samples_audit.csv")))
+    assert rows[0]["row"] == "1" and rows[0]["link"].startswith("https://www.ncbi.nlm.nih.gov/geo/")

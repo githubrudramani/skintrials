@@ -501,6 +501,25 @@ The 31 tests run fully offline against fake ClinicalTrials.gov, PubMed, GEO, NCB
 
 `skintrials/geneinfo.py` looks up every gene in `gene_sets.csv` in NCBI Gene and caches the result in the database's `gene_info` table, so later runs only ask about new genes. It keeps the official full name and the first sentence of the RefSeq summary, with the "This gene encodes…" lead-in removed and a 170-character limit.
 
+## Accuracy audit
+
+Stage tags, agents, populations and sample labels come from rules, so their accuracy has to be measured by hand.
+
+1. **Draw** a reproducible stratified sample from the live database: run the *Draw accuracy audit sample*
+   workflow (Actions tab), or locally `PYTHONPATH=. python scripts/audit_draw.py --trials 100 --samples 200`.
+   It writes `audit/trials_audit.csv`, `audit/samples_audit.csv` and `audit/strata.json`.
+   - Trials are stratified by their most advanced stage tag, plus "on topic, no stage" and "off topic".
+   - GEO samples are stratified by the tissue state the rules gave them; manually labelled samples are left out,
+     and no series contributes more than 3 samples to a stratum.
+   - Rows are shuffled so reviewers do not see the strata in blocks.
+2. **Review** each row: in every `ok_*` column put **Y** (right) or **N** (wrong, and type the right value in the
+   matching `true_*` column); leave it blank if you cannot tell. Two independent reviewers are better than one;
+   record initials in `reviewer`.
+3. **Score**: `PYTHONPATH=. python scripts/audit_score.py audit/trials_audit.csv audit/samples_audit.csv`
+   (or a reviewed `.xlsx` with sheets *Trials* and *Samples*). It writes `audit/report.md` with accuracy per field,
+   precision and recall per stage, accuracy per sample label with Wilson 95% CIs, the commonest mislabels, and
+   patient-pairing accuracy. Whole-database estimates weight each stratum by its size (stratified estimator).
+
 ## How to cite
 
 Pokhrel R. *skintrials: an open, daily-updated atlas of clinical trials and gene expression from sun-protected skin to cutaneous squamous cell carcinoma.* Biostatistics and Bioinformatics Shared Resource, University of Arizona Cancer Center, The University of Arizona, Tucson. https://github.com/githubrudramani/skintrials
