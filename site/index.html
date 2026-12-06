@@ -153,7 +153,7 @@ h1{font-size:clamp(34px,4.4vw,52px)}
   <div class="sec-h"><div><h2>Approved therapies</h2><p id="apsub">Medicines whose regulator-approved label names actinic keratosis or cutaneous SCC, from openFDA / Drugs@FDA and the EMA medicines report, refreshed daily. Procedures (surgery, cryotherapy, radiotherapy) and off-label use are not listed.</p></div></div>
   <div class="filters" id="apf"><span class="lab">For</span><button class="tog" data-i="" aria-pressed="true">All</button><button class="tog" data-i="AK" aria-pressed="false">Actinic keratosis</button><button class="tog" data-i="cSCC" aria-pressed="false">Cutaneous SCC</button> <button class="btn" id="apdl">Download (CSV)</button></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Agent</th><th>For</th><th>FDA</th><th>EMA (EU-wide)</th><th>Class</th><th class="num">Trials here</th></tr></thead><tbody id="apbody"></tbody></table></div>
-  <p class="meta">Dates are when each product was first approved, for any use: Keytruda's 2014 date is its first (melanoma) approval, not the cSCC one. Hover or tap a product for the label sentence naming AK or cSCC. "Discontinued" means no longer marketed in the US; greyed rows have no marketed product. Generic versions are counted, not listed. Medicines authorised only nationally in EU countries (several topical AK products) are not in the EMA report. This is a record of labels, not treatment advice: indications, lines of therapy and restrictions are in each label.</p>
+  <p class="meta">Dates are when each product was first approved, for any use: Keytruda's 2014 date is its first (melanoma) approval, not the cSCC one. Hover or tap a product for the label sentence naming AK or cSCC. "Discontinued" means no longer marketed in the US; greyed rows have no marketed product. Generic versions are counted, not listed. Medicines authorised only nationally in EU countries (several topical AK products) are not in the EMA report. The setting under each cSCC drug is read from its label sentences: these drugs are approved for cSCC that is locally advanced, recurrent or metastatic and not curable by surgery or radiation, and (cemiplimab, FDA, since October 2025) as adjuvant treatment after surgery and radiation when the risk of recurrence is high; none is approved for early cSCC that surgery alone cures. This is a record of labels, not treatment advice: indications, lines of therapy and restrictions are in each label.</p>
 </div></section>
 <section class="band" id="landscape"><div class="wrap">
   <div class="sec-h"><div><h2>Trial landscape</h2><p>The agents being tested, how far trials have got and where they run. Every chart follows the filters; click an agent to see its trials.</p></div></div>
@@ -434,9 +434,9 @@ const $=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString();
 const tURL=t=>t.url||`https://clinicaltrials.gov/study/${t.id}`;
 const REG={ctgov:"ClinicalTrials.gov",ctis:"EU CTIS",ictrp:"WHO ICTRP"};
-const stat=s=>{s=String(s||"").replace(/_/g," ").toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)};
+const stat=s=>{if(s==="UNKNOWN")return "Not verified 2+ yrs";s=String(s||"").replace(/_/g," ").toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)};
 const chip=s=>`<span class="chip t${TIER[s]}">${esc(s)}</span>`;
-const nice=s=>esc(String(s||"").replace(/_/g," ").toLowerCase());
+const nice=s=>s==="UNKNOWN"?`<span title="ClinicalTrials.gov marks a study 'unknown' when its status has not been verified for more than 2 years">status not verified (2+ yrs)</span>`:esc(String(s||"").replace(/_/g," ").toLowerCase());
 const cap=s=>{s=String(s||"");return s.charAt(0).toUpperCase()+s.slice(1)};
 let D=null,scopeAll=false,stageFilter="",statusF="all",agentF="",shown=50,req=new Set(),aShown=30,aSort={k:"n",d:-1},agShown=25;
 const tip=$("tip");
@@ -565,7 +565,7 @@ function renderLandscape(){
   barRows($("phrows"),PHB.map((p,i)=>[p[0],T.filter(t=>phb(t)===i).length]),{color:"var(--t1)",top:6});
   $("phrows").querySelectorAll(".row").forEach((r,i)=>r.querySelector(".tr i").style.background=PHB[i][1]);
   barRows($("icrows"),count(T,t=>t.ic.filter(x=>x!=="none_observational")),{label:x=>cap(String(x).replace(/_/g," ").replace("pd1 pdl1","PD-1 / PD-L1").replace("egfr","EGFR")),top:9});
-  barRows($("strows"),count(T,t=>t.s),{label:x=>cap(String(x).replace(/_/g," ").toLowerCase()),top:9,color:"var(--t2)"});
+  barRows($("strows"),count(T,t=>t.s),{label:stat,top:9,color:"var(--t2)"});
   barRows($("oirows"),count(T,t=>t.oi),{label:cap,top:9,color:"var(--t1)"});
   barRows($("imrows"),count(T,t=>t.imt||[]),{label:x=>x,top:9,color:"var(--t2)"});
   barRows($("hrrows"),count(T,t=>(t.hr||[]).concat(t.ka?["Keratoacanthoma"]:[])),{label:x=>x,top:12,color:"var(--t2)"});
@@ -772,7 +772,7 @@ function violin(svg,p){
     const q1=qnt(v,.25),q3=qnt(v,.75),md=qnt(v,.5),iq=q3-q1,wl=Math.min(...v.filter(z=>z>=q1-1.5*iq)),wh=Math.max(...v.filter(z=>z<=q3+1.5*iq)),bw=Math.min(16,xw*.14);
     s+=`<line x1="${x}" x2="${x}" y1="${Y(wh)}" y2="${Y(wl)}" stroke="var(--ink2)"/><rect x="${x-bw/2}" y="${Y(q3)}" width="${bw}" height="${Math.max(2,Y(q1)-Y(q3))}" rx="4" fill="var(--t${GTIER[st]})"/>`;
     med.push([x,Y(md)]);
-    s+=`<text x="${x}" y="${H-m.b+20}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${SHORT[st]}</text><text x="${x}" y="${H-m.b+36}" text-anchor="middle">n=${v.length}</text>`;
+    s+=`<text x="${x}" y="${H-m.b+20}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${SHORT[st]}</text><text x="${x}" y="${H-m.b+36}" text-anchor="middle"${v.length<2?` style="fill:var(--coral)"`:""}>n=${v.length}${v.length<2?" ·not tested":""}</text>`;
     pos[i]={x,hw,k:v._k,dm:v._dm}});
   // patient lines
   const byP={};p.recs.forEach((r,j)=>{if(r[2]){(byP[r[2]]??={})[r[0]]??=[];byP[r[2]][r[0]].push(r[1])}});
@@ -800,7 +800,7 @@ let apInd="";
 function renderApproved(){const A=(D.approved||[]).filter(a=>!apInd||a.indications.includes(apInd));
   const yr=d=>d?String(d).slice(0,4):"";
   const prod=(list,kind)=>list.length?list.map(x=>`<div><a href="${esc(/^https:/.test(x.url||"")?x.url:"#")}" title="${esc(x.text||"")}">${esc(x.name)}</a> <small style="display:inline;margin:0">${esc(yr(x.date))}${x.status?" · "+esc(x.status):""}</small></div>`).join(""):`<small style="margin:0">–</small>`;
-  $("apbody").innerHTML=A.map(a=>`<tr${a.marketed?"":` style="opacity:.6"`}><td data-l="Agent"><b>${esc(cap(a.agent))}</b>${a.route?`<small>${esc(a.route)}</small>`:""}${a.generics?`<small>${a.generics} generic version${a.generics>1?"s":""} (FDA)</small>`:""}</td><td data-l="For">${a.indications.map(chip).join("")}</td><td data-l="FDA">${prod(a.fda)}</td><td data-l="EMA">${prod(a.ema)}</td><td data-l="Class"><small style="margin:0">${esc(a.class||"")}</small></td><td data-l="Trials here" class="num">${a.trials?`<a href="#explore" data-ag="${esc(a.agent)}">${a.trials}</a>${a.active?`<small style="margin:0">${a.active} active</small>`:""}`:"0"}</td></tr>`).join("")||`<tr><td colspan="6">No approved products found yet (the regulator lists are fetched on the next data update).</td></tr>`;
+  $("apbody").innerHTML=A.map(a=>`<tr${a.marketed?"":` style="opacity:.6"`}><td data-l="Agent"><b>${esc(cap(a.agent))}</b>${a.route?`<small>${esc(a.route)}</small>`:""}${a.generics?`<small>${a.generics} generic version${a.generics>1?"s":""} (FDA)</small>`:""}</td><td data-l="For">${a.indications.map(chip).join("")}${(a.settings||[]).length?`<small style="margin-top:4px">${esc(a.settings.join(" · "))}</small>`:""}</td><td data-l="FDA">${prod(a.fda)}</td><td data-l="EMA">${prod(a.ema)}</td><td data-l="Class"><small style="margin:0">${esc(a.class||"")}</small></td><td data-l="Trials here" class="num">${a.trials?`<a href="#explore" data-ag="${esc(a.agent)}">${a.trials}</a>${a.active?`<small style="margin:0">${a.active} active</small>`:""}`:"0"}</td></tr>`).join("")||`<tr><td colspan="6">No approved products found yet (the regulator lists are fetched on the next data update).</td></tr>`;
   $("apbody").querySelectorAll("a[data-ag]").forEach(x=>x.onclick=e=>{e.preventDefault();goAgent(x.dataset.ag)});
   $("apdl").onclick=()=>downloadCSV("skintrials_approved_therapies.csv",[["agent","indications","regulator","product","first_approval","status","holder","application","label_text","trials_in_atlas"],
     ...A.flatMap(a=>[...a.fda.map(x=>[a.agent,a.indications.join("; "),"FDA",x.name,x.date||"",x.status||"",x.holder||"",x.id,x.text||"",a.trials]),...a.ema.map(x=>[a.agent,a.indications.join("; "),"EMA",x.name,x.date||"",x.status||"",x.holder||"",x.id,x.text||"",a.trials])])]);

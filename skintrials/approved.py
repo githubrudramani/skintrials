@@ -62,12 +62,31 @@ _NOT_INDICATION = re.compile(r"exclud|not (been )?established|\bneither\b|\bno e
                              r"has not been studied|were not studied|not been evaluated", re.I)
 
 
-def _snippet(text: str, rx) -> str:
-    """The first sentence that gives AK/cSCC as an indication ('' if it is only mentioned otherwise)."""
+def _sentences(text: str, rx) -> list[str]:
+    """Every sentence / bullet that gives AK or cSCC as an indication (not ones that only exclude it)."""
+    out = []
     for sentence in re.split(r"(?<=[.;])\s+|\s(?=\d+\.\d+\s)|•", text or ""):
         if rx.search(sentence) and not _NOT_INDICATION.search(sentence):
-            return re.sub(r"\s+", " ", sentence).strip()[:400]
-    return ""
+            out.append(re.sub(r"\s+", " ", sentence).strip())
+    return out
+
+
+def _snippet(text: str, rx) -> str:
+    return " … ".join(_sentences(text, rx))[:700]
+
+
+# the clinical setting of a cSCC indication, read from the label sentences that name cSCC
+SETTINGS = {
+    "adjuvant (after surgery and radiation)": r"\badjuvant\b",
+    "locally advanced": r"locally advanced",
+    "metastatic": r"metasta",
+    "recurrent": r"\brecurrent\b",
+    "not candidates for curative surgery / radiation": r"not candidates? for curative",
+}
+
+
+def settings_of(snippet: str) -> list[str]:
+    return [k for k, rx in SETTINGS.items() if re.search(rx, snippet or "", re.I)]
 
 
 # --------------------------------------------------------------------------- FDA
@@ -232,6 +251,8 @@ def by_agent(conn, trials: list[dict] | None = None) -> list[dict]:
         if r["source"] == "FDA" and r["app_type"] == "ANDA":
             a["generics"] += 1
             continue
+        if "cSCC" in json.loads(r["indications"] or "[]"):
+            a.setdefault("settings", set()).update(settings_of(r["snippet"]))
         item = {"name": r["brand"] or r["generic"], "id": r["product_id"], "date": r["first_approval"],
                 "status": r["status"], "holder": r["holder"], "url": r["url"], "text": r["snippet"],
                 "ind": json.loads(r["indications"] or "[]")}
@@ -244,6 +265,7 @@ def by_agent(conn, trials: list[dict] | None = None) -> list[dict]:
         marketed = [x for x in a["fda"] if x["status"] and "Prescription" in x["status"]] + \
                    [x for x in a["ema"] if (x["status"] or "").lower().startswith("authori")]
         out.append({**a, "indications": sorted(a["indications"]), "route": ", ".join(sorted(a["route"])),
+                    "settings": [k for k in SETTINGS if k in a.get("settings", set())],
                     "marketed": bool(marketed or a["generics"]),
                     "first": min((x["date"] for x in a["fda"] + a["ema"] if x["date"]), default=None),
                     "trials": len(t), "active": sum(1 for x in t if x.get("s") in

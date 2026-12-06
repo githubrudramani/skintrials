@@ -225,7 +225,8 @@ def collect_set(conn, genes: list[str], gses=None, states=None, fetch=True, min_
     """Signature score per sample = mean of the genes' z-scores (z within each dataset panel,
     over its labelled samples). A panel needs at least min_genes of the genes (default: 3, or all if fewer)."""
     genes = list(dict.fromkeys(g.strip().upper() for g in genes if g.strip()))
-    need = min_genes or min(3, len(genes))
+    # a dataset must measure at least half of a signature's genes (and at least 3, or all of a smaller set)
+    need = min_genes or max(min(3, len(genes)), math.ceil(len(genes) / 2))
     panels, skipped = [], []
     for r, p, labels in _iter_panels(conn, gses, fetch, skipped):
         cols = _labelled(p, labels, states)
