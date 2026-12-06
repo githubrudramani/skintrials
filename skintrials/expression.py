@@ -32,7 +32,7 @@ SINGLE_CELL = re.compile(r"single[- ]cell|scRNA|snRNA|10x genomics|chromium|drop
 DNA_MOLECULE = re.compile(r"genomic dna|\bdna\b", re.I)
 
 
-EXPR_VERSION = 9   # bump when loaders improve: datasets skipped by an older version are retried
+EXPR_VERSION = 10   # bump when loaders improve: datasets skipped by an older version are retried
 
 
 class Skip(Exception):
@@ -600,7 +600,11 @@ def load_supplementary_panels(gse: str, samples: list[dict]) -> list[Panel]:
         named = [c for c in txt if _norm_key(c) in ("genename", "symbol", "genesymbol", "externalgenename", "gene", "hgncsymbol")]
         idcol = named[0] if named else txt[0]
         colmap = _match_columns([str(c) for c in num], want, gse)
-        if len(colmap) < max(2, len(want) // 2):
+        # with geo_columns.csv rules the file may hold only part of the series (e.g. one time point):
+        # then every column must be matched instead of half of all samples
+        coded = [c for c in num if any(re.fullmatch(r["column"], str(c).strip()) for r in column_rules(gse))]
+        need = len(coded) if pick and coded else max(2, len(want) // 2)
+        if len(colmap) < max(2, need):
             ex_h = ", ".join(str(c) for c in num[:3])
             ex_t = ", ".join(s.get("title", "") for s in want[:3])
             reasons.append(f"{name}: columns could not be matched to samples ({len(colmap)} of {len(want)}; "
