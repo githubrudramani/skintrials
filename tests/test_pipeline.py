@@ -998,3 +998,14 @@ def test_non_metastatic_is_not_metastatic():
     st = lambda t: geo.rule_state({"title": t, "source": "", "characteristics": {}})  # noqa: E731
     assert st("non-metastatic primary cSCC") == "cscc_invasive"
     assert st("cSCC lymph node metastasis") == "cscc_metastatic"
+
+
+def test_label_review_runs(geo_env, monkeypatch):
+    import importlib.util
+    fake, conn, tmp = geo_env
+    monkeypatch.chdir(tmp)
+    spec = importlib.util.spec_from_file_location("label_review", Path(__file__).parent.parent / "scripts" / "label_review.py")
+    lr = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(lr)
+    lr.main()
+    assert (tmp / "audit" / "label_review_series.csv").exists()

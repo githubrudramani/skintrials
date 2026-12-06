@@ -25,6 +25,8 @@ jobs:
           key: skintrials-audit-${{ github.run_id }}
           restore-keys: skintrials-
       - run: PYTHONPATH=. python scripts/audit_draw.py --trials ${{ inputs.trials }} --samples ${{ inputs.samples }} --seed ${{ inputs.seed }}
+      - name: List series whose labels need a hand check
+        run: PYTHONPATH=. python scripts/label_review.py
       - name: Commit the sample
         run: |
           git config user.name "github-actions[bot]"
