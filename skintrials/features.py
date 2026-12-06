@@ -12,8 +12,10 @@ import re
 IMM_TYPES = {
     "Organ transplant": r"(organ|kidney|renal|heart|cardiac|lung|liver|solid[- ]organ)[- ]transplant|"
                         r"transplant(ed)? (recipient|patient)s?|\bs?otrs?\b",
-    "Blood cancer (CLL, lymphoma)": r"chronic lymphocytic leuk|\bcll\b|lymphoma|haematologic(al)? malig|"
-                                    r"hematologic(al)? malig|leuka?emia",
+    # CLL and other haematologic malignancies as the population (basket trials of "solid tumours or
+    # lymphoma" are not about immunosuppressed skin-cancer patients, so plain "lymphoma" doesn't count)
+    "Blood cancer (CLL, lymphoma)": r"chronic lymphocytic leuk|\bcll\b|haematologic(al)? (malig|cancer)|"
+                                    r"hematologic(al)? (malig|cancer)|blood cancer",
     "HIV": r"\bhiv\b|human immunodeficiency virus|\baids\b",
     "Immunosuppressive drugs": r"immunosuppressive (therapy|treatment|medication|drug|agent)s?|"
                                r"(on|receiving|taking) (chronic )?immunosuppress|iatrogenic(ally)? immunosuppress",
