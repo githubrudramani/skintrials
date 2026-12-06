@@ -17,7 +17,9 @@ SYNONYMS = {
     "durvalumab": ["durvalumab", "imfinzi"],
     "retifanlimab": ["retifanlimab", "incmga00012"],
     "tislelizumab": ["tislelizumab"],
-    "ipilimumab": ["ipilimumab", "yervoy"],
+    "ipilimumab": ["ipilimumab", "ipilumimab", "yervoy"],
+    "anti-PD-1 (unspecified)": ["anti-pd-1", "anti pd-1", "anti-pd1", "pd-1 inhibitor", "checkpoint blockade",
+                                "checkpoint inhibitor", "immune checkpoint"],
     "relatlimab": ["relatlimab"],
     "cetuximab": ["cetuximab", "erbitux"],
     "panitumumab": ["panitumumab", "vectibix"],
@@ -25,22 +27,25 @@ SYNONYMS = {
     "erlotinib": ["erlotinib", "tarceva"],
     "vusolimogene oderparepvec (RP1)": ["vusolimogene", "rp1"],
     "talimogene laherparepvec": ["talimogene", "t-vec", "imlygic"],
-    "fluorouracil": ["fluorouracil", "5-fluorouracil", "5fluorouracil", "5-fu", "5fu", "efudex", "carac", "fluoroplex", "tolak"],
+    "fluorouracil": ["fluorouracil", "5-fluorouracil", "5-fluoruracil", "fluoruracil", "5fluorouracil", "5-fu", "5fu", "efudex", "carac", "fluoroplex", "tolak"],
     "calcipotriol": ["calcipotriol", "calcipotriene", "dovonex"],
     "imiquimod": ["imiquimod", "aldara", "zyclara"],
     "diclofenac": ["diclofenac", "solaraze"],
     "tirbanibulin": ["tirbanibulin", "klisyri", "kx2-391", "kx-01"],
-    "ingenol mebutate": ["ingenol", "picato", "pep005"],
+    "ingenol mebutate": ["ingenol", "inggenol", "picato", "pep005"],
     "ingenol disoxate (LEO 43204)": ["ingenol disoxate", "leo 43204", "leo43204"],
-    "aminolevulinic acid (ALA)": ["aminolevulinic", "aminolaevulinic", "5-ala", "ala-pdt", "levulan", "ameluz",
-                                  "bf-200", "alacare", "5-aminolevulinic", "ala"],
     "methyl aminolevulinate (MAL)": ["methyl aminolevulinate", "methyl-aminolevulinate", "methylaminolevulinate",
-                                     "metvix", "metvixia", "mal-pdt", "luxerm", "mal"],
-    "hexyl aminolevulinate": ["hexyl aminolevulinate", "hexaminolevulinate"],
+                                     "methyl aminolaevulinate", "methylaminolaevulinate", "methyl 5-aminolevulinate",
+                                     "methyl-5-aminolevulinate", "methyl 5-aminolaevulinate", "metvix", "metvixia",
+                                     "mal-pdt", "luxerm", "mal"],
+    "hexyl aminolevulinate": ["hexyl aminolevulinate", "hexaminolevulinate", "hexylaminolevulinate",
+                              "hexyl aminolaevulinate", "hexylaminolaevulinate"],
+    "aminolevulinic acid (ALA)": ["aminolevulinate", "aminolevulinic", "aminolaevulinic", "5-ala", "ala-pdt", "levulan", "ameluz",
+                                  "bf-200", "alacare", "5-aminolevulinic", "ala"],
     "tretinoin": ["tretinoin", "all-trans retinoic"],
     "acitretin": ["acitretin", "soriatane"],
     "isotretinoin": ["isotretinoin"],
-    "tazarotene": ["tazarotene"],
+    "tazarotene": ["tazarotene", "tazorac"],
     "adapalene": ["adapalene"],
     "nicotinamide": ["nicotinamide", "niacinamide"],
     "capecitabine": ["capecitabine", "xeloda"],
@@ -52,9 +57,24 @@ SYNONYMS = {
     "interferon alfa": ["interferon alfa", "interferon alpha", "ifn-alpha", "ifn alpha"],
     "sirolimus": ["sirolimus", "rapamycin"],
     "everolimus": ["everolimus"],
-    "difluoromethylornithine (DFMO)": ["eflornithine", "difluoromethylornithine", "dfmo"],
+    "difluoromethylornithine (DFMO)": ["eflornithine", "difluoromethylornithine", "dfmo", "vaniqa"],
     "polypodium leucotomos": ["polypodium", "heliocare", "fernblock"],
-    "sunscreen": ["sunscreen", "sun screen", "spf", "sun protection factor", "photoprotect"],
+    "sunscreen": ["sunscreen", "sun screen", "spf", "sun protection factor", "photoprotect", "zinc oxide",
+                  "avobenzone", "mexoryl", "uv filter"],
+    "vitamin C": ["vitamin c", "ascorbic acid", "ce ferulic", "l-ascorbic"],
+    "green tea extract": ["green tea", "egcg", "polyphenon", "sinecatechins", "veregen"],
+    "pomegranate extract": ["pomegranate", "pomanox"],
+    "nigella sativa": ["nigella sativa"],
+    "poly-ICLC": ["poly-iclc", "poly iclc", "hiltonol"],
+    "interleukin-2": ["interleukin-2", "il-2", "aldesleukin", "proleukin"],
+    "interleukin-15": ["interleukin-15", "il-15"],
+    "botulinum toxin": ["botulinum", "botulism toxin", "botox", "dysport", "xeomin"],
+    "indocyanine green": ["indocyanine", "icg"],
+    "lidocaine-prilocaine (EMLA)": ["lidocaine-prilocaine", "emla", "eutectic mixture"],
+    "rimegepant": ["rimegepant", "nurtec"],
+    "spesolimab": ["spesolimab"],
+    "dupilumab": ["dupilumab", "dupixent"],
+    "tacrolimus": ["tacrolimus", "protopic"],
     "celecoxib": ["celecoxib", "celebrex"],
     "metformin": ["metformin"],
     "vitamin D": ["vitamin d", "cholecalciferol", "calcitriol"],
@@ -75,11 +95,13 @@ OTHER = {
     "surgery / excision": ["surgery", "surgical", "excision", "resection", "mohs", "curettage"],
     "radiotherapy": ["radiotherapy", "radiation", "brachytherapy", "irradiation", "imrt", "electron beam"],
     "laser": ["laser", "ablative fractional", "fractional", "erbium", "er:yag", "yag", "afl", "co2", "pulsed dye"],
-    "chemical peel": ["chemical peel", "trichloroacetic", "tca peel", "peel"],
+    "chemical peel": ["chemical peel", "trichloroacetic", "tca", "peel"],
     "daylight / light source": ["daylight", "blue light", "red light", "light-emitting", "led ", "illumination",
                                 "blu-u", "bluu", "intense pulsed light", "ipl"],
     "skin care / emollient": ["moisturizer", "moisturiser", "cleanser", "vaseline", "petrolatum", "emollient"],
-    "assessment / sampling (non-therapeutic)": ["biospecimen", "tomography", "questionnaire", "assessment", "biomarker",
+    "assessment / sampling (non-therapeutic)": ["biospecimen", "microarray", "genomic hybridization", "proteomic",
+                                                 "blotting", "polymerase chain", "immunohistochem", "swab", "samples",
+                                                 "biobank", "genotyping", "blood draw", "telomere", "sequencing", "tomography", "questionnaire", "assessment", "biomarker",
                                                  "survey", "interview", "laboratory", "pharmacological study", "lesion count",
                                                  "echocardiograph", "audiometric", "fluorescence intensity",
                                                  "expression analysis", "educational", "magnetic resonance", "mri",
@@ -104,13 +126,26 @@ def _compile(table):
 
 
 _SYN, _OTH = _compile(SYNONYMS), _compile(OTHER)
+_PS_ESTERS = {"methyl aminolevulinate (MAL)", "hexyl aminolevulinate"}
 _SPLIT = re.compile(r"\s*(?:\+|/|\bplus\b|\band\b|&|;|\bfollowed by\b|\bcombined with\b|\bin combination with\b)\s*", re.I)
+
+
+# words that are not an agent on their own ("Experimental", "Combination", "SOC")
+JUNK = {"investigational", "control", "combination", "experimental", "active comparator", "systemic", "cutaneous",
+        "procedure", "cell", "aqueous", "soc", "adjuvant definitive", "standard conservative", "immunotherapy",
+        "chemotheraphy", "chemotherapy", "reduced intensity of io", "comparator", "active", "study", "intervention"}
+# salt forms, schedules and packaging after a drug name: "imatinib mesylate", "KM-001 12 weeks", "QRX003 - BID"
+_TAIL = re.compile(r"\s+(?:hydrochloride|hcl|dimaleate|maleate|sulfate|sulphate|mesylate|ditartrate|tartrate|"
+                   r"sodium|citrate|acetate)\b|\b\d+\s*weeks?\b|\b(?:o d|b i d|bid|qd|qam|tid|prefilled syringe|"
+                   r"suspension|for infusion|extended release|intratumoral|dermal)\b|\s-\s*for\b.*$", re.I)
 
 
 def _clean(part: str) -> str:
     s = re.sub(r"\(.*?\)", " ", part)
     s = DROP.sub(" ", s)
     s = re.sub(r"[^A-Za-z0-9\- ]+", " ", s)
+    s = re.sub(r"\s+", " ", s)
+    s = _TAIL.sub(" ", s)
     s = re.sub(r"\s+", " ", s).strip(" -").lower()
     return s
 
@@ -127,6 +162,8 @@ def normalise(name: str, itype: str | None = None, description: str | None = Non
         if not part.strip():
             continue
         found = [n for n, rx in _SYN if rx.search(part)]
+        if "aminolevulinic acid (ALA)" in found and _PS_ESTERS & set(found):   # "methyl aminolevulinate" is MAL, not ALA
+            found.remove("aminolevulinic acid (ALA)")
         oth = [n for n, rx in _OTH if rx.search(part)]
         if found:
             agents += found
@@ -135,9 +172,11 @@ def normalise(name: str, itype: str | None = None, description: str | None = Non
             other += oth
         else:
             c = _clean(part)
-            if len(c) >= 3 and not c.isdigit():
+            if len(c) >= 3 and not c.isdigit() and c not in JUNK:
                 (agents if is_drug else other).append(c)
     agents = list(dict.fromkeys(agents))
+    if agents == ["photodynamic therapy (unspecified)"] and description:
+        agents = _ps_from(description) or agents
     named_ps = {"aminolevulinic acid (ALA)", "methyl aminolevulinate (MAL)", "hexyl aminolevulinate"}
     if "photodynamic therapy (unspecified)" in agents and (named_ps & set(agents) or len(agents) > 1):
         agents.remove("photodynamic therapy (unspecified)")
@@ -149,6 +188,14 @@ def normalise(name: str, itype: str | None = None, description: str | None = Non
 _PS = {"aminolevulinic acid (ALA)", "methyl aminolevulinate (MAL)", "hexyl aminolevulinate"}
 
 
+def _ps_from(text: str) -> list[str]:
+    """Photosensitisers named in free text (intervention description, title, summary)."""
+    found = [n for n, rx in _SYN if n in _PS and rx.search(text or "")]
+    if "aminolevulinic acid (ALA)" in found and _PS_ESTERS & set(found):
+        found.remove("aminolevulinic acid (ALA)")
+    return found
+
+
 def _tidy(agents: list[str]) -> list[str]:
     """PDT is how ALA/MAL are given: when a photosensitiser is named, drop 'photodynamic therapy (unspecified)'."""
     if "photodynamic therapy (unspecified)" in agents and _PS & set(agents):
@@ -156,8 +203,9 @@ def _tidy(agents: list[str]) -> list[str]:
     return agents
 
 
-def trial_agents(interventions: list[dict]) -> tuple[list[str], list[str], list[str]]:
-    """-> (agents, other interventions, intervention types) for one trial."""
+def trial_agents(interventions: list[dict], context: str = "") -> tuple[list[str], list[str], list[str]]:
+    """-> (agents, other interventions, intervention types) for one trial. `context` (title and summary)
+    is used only to name the photosensitiser when an intervention just says 'photodynamic therapy'."""
     agents, other, types = [], [], []
     for i in interventions or []:
         a, o = normalise(i.get("name"), i.get("type"), i.get("description"))
@@ -165,7 +213,13 @@ def trial_agents(interventions: list[dict]) -> tuple[list[str], list[str], list[
         other += o
         if i.get("type"):
             types.append(i["type"].replace("_", " ").lower())
-    return _tidy(list(dict.fromkeys(agents))), list(dict.fromkeys(other)), sorted(set(types))
+    agents = list(dict.fromkeys(agents))
+    if "photodynamic therapy (unspecified)" in agents and not _PS & set(agents):
+        text = " ".join([context] + [f"{i.get('name') or ''} {i.get('description') or ''}" for i in interventions or []])
+        ps = _ps_from(text)
+        if ps:
+            agents = [a for a in agents if a != "photodynamic therapy (unspecified)"] + [p for p in ps if p not in agents]
+    return _tidy(agents), list(dict.fromkeys(other)), sorted(set(types))
 
 
 def arm_combinations(study: dict) -> list[list[str]]:

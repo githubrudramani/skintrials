@@ -659,3 +659,15 @@ def test_trial_label_overrides(env, tmp_path, monkeypatch):
     f.write_text("id,tissue_states,note\nNCT90000005,elbow,\n")
     with pytest.raises(ValueError):
         tagger.apply_trial_overrides(conn)
+
+
+def test_agent_cleanup():
+    from skintrials import agents as a
+    assert a.normalise("Methyl aminolaevulinate", "DRUG")[0] == ["methyl aminolevulinate (MAL)"]
+    assert a.normalise("Photodynamic therapy", "PROCEDURE", "MAL cream for 3 h, then red light")[0] == ["methyl aminolevulinate (MAL)"]
+    assert a.normalise("Imatinib mesylate", "DRUG")[0] == ["imatinib"]
+    assert a.normalise("LAS41007 b.i.d", "DRUG")[0] == ["las41007"]
+    assert a.normalise("Experimental", "DRUG")[0] == []
+    assert a.normalise("Microarray analysis", "OTHER")[1] == ["assessment / sampling (non-therapeutic)"]
+    ag, _, _ = a.trial_agents([{"name": "PDT", "type": "PROCEDURE"}], "Daylight PDT with Ameluz for actinic keratosis")
+    assert ag == ["aminolevulinic acid (ALA)"]

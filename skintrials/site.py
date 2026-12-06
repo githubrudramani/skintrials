@@ -44,8 +44,11 @@ def _trials(conn):
             "imm": bool(r["immunosuppressed_population"]), "sum": r["one_line_summary"],
             "sc": r["sponsor_class"], "c": db.loads(r["countries"]), "ty": r["study_type"],
         })
-        ag, oi, it = agents.trial_agents(db.loads(r["interventions"]))
         raw = db.loads(r["raw"], {}) if r["raw"] else {}
+        ps = raw.get("protocolSection", {}) if isinstance(raw, dict) else {}
+        ctx = " ".join([r["title"] or "", ps.get("identificationModule", {}).get("officialTitle", "") or "",
+                        ps.get("descriptionModule", {}).get("briefSummary", "") or ""])
+        ag, oi, it = agents.trial_agents(db.loads(r["interventions"]), ctx)
         st = out[-1]["st"]
         out[-1]["rel"] = bool(st) or bool(_ON_TOPIC.search(" ".join([r["title"] or "", " ".join(db.loads(r["conditions"]))])))
         out[-1].update(ag=[a for a in ag if not a.startswith("placebo")], pl=any(a.startswith("placebo") for a in ag),
