@@ -521,6 +521,10 @@ Stage tags, agents, populations and sample labels come from rules, so their accu
    precision and recall per stage, accuracy per sample label with Wilson 95% CIs, the commonest mislabels, and
    patient-pairing accuracy. Whole-database estimates weight each stratum by its size (stratified estimator).
 
+**Known-biology check.** `python scripts/known_biology.py` tests whether the pooled results recover
+well-established changes (proliferation genes and laminin-332 up in cSCC, late-differentiation keratin KRT2
+down, MKI67 up in AK, …) and writes `audit/known_biology.md`.
+
 ## How to cite
 
 Pokhrel R. *skintrials: an open, daily-updated atlas of clinical trials and gene expression from sun-protected skin to cutaneous squamous cell carcinoma.* Biostatistics and Bioinformatics Shared Resource, University of Arizona Cancer Center, The University of Arizona, Tucson. https://github.com/githubrudramani/skintrials

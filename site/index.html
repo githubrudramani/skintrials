@@ -145,8 +145,8 @@ h1{font-size:clamp(34px,4.4vw,52px)}
 .stg{margin:0}.stg img{width:100%;height:auto;display:block;border-radius:14px}
 .stg figcaption{margin-top:8px;font-size:13.5px;color:var(--ink2);line-height:1.45}.stg figcaption b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
 .byline{margin:4px 0 14px;color:var(--ink2);font-size:14.5px;max-width:70ch}
-.mini{font:600 12px/1 Inter,sans-serif;padding:5px 8px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--teal);cursor:pointer;min-height:28px}
-.mini:hover{border-color:var(--teal)}
+.figbtn{font:600 12px/1 Inter,sans-serif;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--teal);cursor:pointer;min-height:28px;width:auto}
+.figbtn:hover{border-color:var(--teal)}
 .figbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}
 .ribleg{display:none;font-size:12.5px;color:var(--ink2);margin:4px 0 0}
 @media(max-width:620px){.ribleg{display:block}}
@@ -821,7 +821,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-fig]
   const f=figSVG(svg,b.dataset.title||""),name=(b.dataset.name||"figure").replace(/[^A-Za-z0-9._ -]+/g,"_");
   if(b.dataset.kind==="png"){try{saveFile(name+".png",await figPNG(f),"image/png")}catch(err){saveFile(name+".svg",f.text,"image/svg+xml")}}
   else saveFile(name+".svg",f.text,"image/svg+xml")});
-const figBtns=(id,name,title)=>`<span class="figbar"><button class="mini" data-fig="${id}" data-kind="svg" data-name="${esc(name)}" data-title="${esc(title)}">SVG</button><button class="mini" data-fig="${id}" data-kind="png" data-name="${esc(name)}" data-title="${esc(title)}">PNG</button></span>`;
+const figBtns=(id,name,title)=>`<span class="figbar"><button class="figbtn" data-fig="${id}" data-kind="svg" data-name="${esc(name)}" data-title="${esc(title)}">SVG</button><button class="figbtn" data-fig="${id}" data-kind="png" data-name="${esc(name)}" data-title="${esc(title)}">PNG</button></span>`;
 function downloadCSV(name,rows){const text=rows.map(r=>r.map(csvCell).join(",")).join("\n")+"\n";
   if(DL){DL.save({filename:name,data:text}).catch(()=>{});return}
   const blob=new Blob([text],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
