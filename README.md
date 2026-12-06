@@ -17,11 +17,11 @@ GEO series + samples ──┘   (skintrials.db)       ├─ terminal chat (Cla
 
 | | |
 |---|---|
-| **Collects** | Every ClinicalTrials.gov study on AK, cSCC, Bowen's disease, field cancerization and photodamage. Every page of results is fetched, and after the first run only records that changed. PubMed trials, RCTs, reviews and meta-analyses on the topic, plus any paper that cites a stored NCT id. Human GEO series on these tissues, with every sample's metadata. |
+| **Collects** | Every ClinicalTrials.gov study on AK, cSCC, Bowen's disease, field cancerization and photodamage. Every page of results is fetched, and after the first run only records that changed. EU CTIS trials not on ClinicalTrials.gov are added each run, and WHO ICTRP exports you drop into `imports/ictrp/` are imported. PubMed trials, RCTs, reviews and meta-analyses on the topic, plus any paper that cites a stored NCT id. Human GEO series on these tissues, with every sample's metadata. |
 | **Labels** | Trials and papers get schema-validated tags: stage, intervention class, drugs, setting, immunosuppressed population, and whether the study compares sun-protected with sun-damaged skin. Each GEO sample gets a stage and a patient id; rules handle most samples and Claude labels the series the rules can't. |
 | **Pairs** | For each dataset, records which stages each patient contributed, then counts paired patients and the combinations found, e.g. "SP + SD + AK + cSCC: 3 patients". |
 | **Maps the agents** | Normalises every intervention name into an agent ("Libtayo", "REGN2810" and "cemiplimab 350 mg IV" all count as cemiplimab), splits combinations, and keeps placebo, vehicle and procedures apart. The website charts agent frequency by phase, drug combinations (agents given in the same arm), agents by stage, trials per year, phase, status, sponsor, country and enrolment. |
-| **Plots** | Any gene by stage across every labelled dataset: box plots, same-patient lines, Kruskal–Wallis and paired Wilcoxon tests, CSV of all values. |
+| **Plots** | Any gene by stage across every labelled dataset: box plots, same-patient lines, Kruskal–Wallis and paired Wilcoxon tests, CSV of all values. A forest plot pools each comparison (e.g. AK vs SP) across datasets with a random-effects model, with Benjamini–Hochberg q-values across all genes. Spatial (GeoMx) data is split into epidermis and dermis; single-cell data is pseudo-bulked. |
 | **Scores** | Signature scores by stage for the gene sets in `gene_sets.csv`: RET, STAT1, PD-L1 (CD274), HDAC1/2 and TP63, keratinocyte state, immune checkpoint and TLR4. Every gene gets its official name and a one-line description from NCBI Gene. |
 | **Answers** | Claude chat over the database (retrieval-augmented generation) with 16 tools, citing NCT ids, PMIDs and GSE ids. |
 | **Publishes** | A daily GitHub Actions run refreshes everything and redeploys the interactive website. |
@@ -111,6 +111,10 @@ All commands accept `--db PATH` (default `skintrials.db`).
 | [PubMed E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25501/) | Free; key optional (10 req/s vs 3) | Topic query (MeSH + title/abstract, filtered to trial/RCT/review/meta-analysis types) and NCT-id search in the databank (`[si]`) and title/abstract fields |
 | [GEO](https://www.ncbi.nlm.nih.gov/geo/) | Free | Series search (`db=gds`, human, `gse`), sample metadata (SOFT text), series matrices, platform annotation tables |
 | [NCBI GEO RNA-seq counts](https://www.ncbi.nlm.nih.gov/geo/info/rnaseqcounts.html) | Free | Uniformly re-processed TPM (GRCh38) for human RNA-seq series |
+| [EU CTIS](https://euclinicaltrials.eu/) | Free, no key | Public search API, one query per term in `registries.CTIS_TERMS`; trials already on ClinicalTrials.gov (same NCT id or title) are skipped. Turn off with `SKINTRIALS_CTIS=0` |
+| [WHO ICTRP](https://trialsearch.who.int/) | Manual export | The ICTRP web service is for partner organisations only, so export results from the search portal (XML or CSV) into `imports/ictrp/`; each run imports records not already held (by NCT id, EU CT number or title) |
+
+Trials from all registries share one table (`trials.source` = `ctgov`, `ctis` or `ictrp`). CTIS and ICTRP statuses and phases are mapped onto ClinicalTrials.gov's categories; the original record is kept in `raw`.
 
 Search terms live in `skintrials/config.py` (`CTGOV_CONDITION_QUERY`, `PUBMED_TOPIC_QUERY`, `GEO_QUERY`).
 
@@ -133,8 +137,10 @@ Every record is tagged with this schema (`skintrials/schema.py`):
 How tagging works:
 
 - **With `ANTHROPIC_API_KEY` set:** Claude (default `claude-haiku-5-5`) fills the schema through forced tool use. Output is validated with Pydantic, and invalid output is retried once with the error fed back.
-- **Without a key:** a keyword tagger fills the same fields, matching at word starts and requiring whole words for short terms.
-- **Re-tagging:** a record is re-tagged only when its content hash changes.
+- **Without a key:** a keyword tagger fills the same fields, matching at word starts and requiring whole words for short terms. Stages come from the title, conditions, keywords and interventions (the summary only if those name none), never from eligibility criteria, so "Exclusion: history of cSCC" doesn't make an AK trial a cSCC trial. "Squamous cell carcinoma" counts as cutaneous only next to skin/cutaneous, and "metastatic" or "locally advanced" count as advanced cSCC only in studies about cSCC.
+- **Re-tagging:** a record is re-tagged when its content hash or the keyword rules (`tagger.KEYWORD_VERSION`) change.
+- **Hand corrections (`trial_labels.csv`):** one row per trial (`id,tissue_states,note`, stages separated by `;`). They are applied after every tagging run and marked `+manual`.
+- **On-topic scope:** the website shows by default trials with an SP/SD/AK/cSCC stage or about keratinocyte / non-melanoma skin cancer. "Everything matched" adds the rest the registry search returned (basket trials of any tumour, other skin diseases).
 
 ### GEO samples
 
@@ -208,7 +214,7 @@ python -m skintrials gene TP53 --stages sun_protected,sun_exposed,actinic_kerato
 
 ### Which datasets are used
 
-A dataset is used when it has at least 2 labelled stages, contains expression data, and is neither single-cell nor a SuperSeries. Every skipped dataset is reported with its reason.
+A dataset is used when it has at least 2 labelled stages, contains expression data and is not a SuperSeries. Every skipped dataset is reported with its reason.
 
 ### Where the values come from
 
@@ -218,7 +224,9 @@ A dataset is used when it has at least 2 labelled stages, contains expression da
   - When several probes measure a gene, the probe with the highest mean is kept.
   - Multi-platform series become one panel per platform.
 - **Bulk RNA-seq:** NCBI's TPM table, shown as log2(TPM+1). NCBI aliases are resolved, so P53 finds TP53.
-- **RNA-seq without NCBI counts:** the authors' supplementary gene × sample table is used if one can be read. Its columns are matched to samples by GSM id, title or field values, and gene ids (symbols, Ensembl or Entrez) are mapped to symbols. Raw counts become log2 CPM, TPM/FPKM become log2(x+1). Archives of per-sample files and single-cell matrices are not read.
+- **RNA-seq without NCBI counts:** the authors' supplementary gene × sample table is used if one can be read. Its columns are matched to samples by GSM id, title or field values, and gene ids (symbols, Ensembl or Entrez) are mapped to symbols. Raw counts become log2 CPM, TPM/FPKM become log2(x+1).
+- **Spatial (GeoMx) tables** with PanCK+ and PanCK− segments become two panels, `GSE…-epidermis` (PanCK+ epithelium) and `GSE…-dermis` (PanCK− stroma), so a region's value isn't just a measure of how much epithelium it contains.
+- **Single-cell / single-nucleus series** (`skintrials/singlecell.py`): all cells of each labelled sample are summed gene by gene (pseudo-bulk) and shown as log2 CPM. Read from each sample's 10x HDF5, Matrix Market trio or count table, or from the series' `_RAW.tar` (streamed). Files over 2 GB, or series over 6 GB in total, are skipped. A pseudo-bulk difference between stages can reflect a change in cell composition as well as a change inside cells.
 - **Microarrays listing only RefSeq accessions** (e.g. Affymetrix HuGene 2.0 GPL16686, Clariom S GPL23159): probes are mapped to genes through NCBI's GRCh38 RefSeq annotation.
 - **Excluded samples:** DNA samples, model systems and other conditions.
 
@@ -230,6 +238,8 @@ A dataset is used when it has at least 2 labelled stages, contains expression da
   - per stage: n, median and IQR
   - per dataset: Kruskal–Wallis p
   - same-patient comparisons (SD vs SP, AK vs SD, AK vs SP, cSCC vs AK, cSCC vs SD, cSCC vs SP, cSCC vs perilesional, cSCC vs SCCis, metastatic vs cSCC): median paired difference, plus a Wilcoxon signed-rank p when at least 5 patients are paired
+  - **consistency across datasets:** for SD vs SP, AK vs SP, AK vs SD, AK vs non-lesional, cSCC vs AK, cSCC vs non-lesional and Met vs cSCC, Hedges' g (standardised mean difference) in every dataset with at least 2 samples in each group, pooled with a DerSimonian–Laird random-effects model (95% CI, p, I²). Samples are treated as independent here.
+  - **multiple testing:** Benjamini–Hochberg q-values across all genes (and separately across all signatures) within each comparison.
 
 Matrices are cached in `expr_cache/` as compressed `.npz` files, so repeat lookups don't download anything.
 
@@ -333,9 +343,11 @@ Example questions:
 
 - **Progression ribbon:** counts for each stage, drawn as a skin section; click a stage to filter the whole page.
 - **Trial landscape:** the most-tested agents split by phase, the most common drug combinations and a partner heatmap, an agent × stage heatmap, trials started per year (active vs ended), and phase, status, intervention class, non-drug interventions, sponsor, country and enrolment-size charts. There's also a searchable, sortable table of every agent. All of it follows the stage and status filters, and clicking an agent lists its trials.
-- **Trial explorer:** search, stage, intervention class, status and immunosuppressed filters.
+- **What's new:** trials first posted or updated, and GEO datasets made public, in the last 7, 30 or 90 days before the latest update.
+- **Trial explorer:** search, stage, intervention class, status, registry and immunosuppressed filters.
 - **Dataset explorer:** pick the stages the same patient must have, and it shows datasets with matching patients.
-- **Genes and signatures:** pick a gene group from one dropdown. You get one pooled score plot per signature, the genes used in each score (measured and not measured), and a table of every gene with its NCBI name and a one-line description. Open a signature or gene to see each dataset as a violin and box plot, with a stage-median line and same-patient lines (hover a point to follow that patient) for every gene and signature score in `gene_sets.csv`, grouped by project, with search.
+- **Genes and signatures:** pick a gene group from one dropdown. You get one pooled score plot per signature, the genes used in each score (measured and not measured), and a table of every gene with its NCBI name and a one-line description. Open a signature or gene to see each dataset as a violin and box plot, with a stage-median line and same-patient lines (hover a point to follow that patient) for every gene and signature score in `gene_sets.csv`. Each gene or signature also has a forest plot per comparison, and the gene table shows pooled g and q for the comparison you pick (sortable by q).
+- **Downloads:** CSV buttons for the trial list (as filtered), the agent table, the dataset list, the gene table, each gene's effect sizes and sample values, and the "What's new" lists.
 - **Documentation:** the reference sections from this README.
 
 The page loads `site/data/site.json` (written by `export-site`). If that file is missing, it falls back to `site/data/sample.json`, which is built from the offline test fixtures and clearly labelled as sample data.
@@ -382,6 +394,8 @@ The database stays out of git because it grows past GitHub's file-size limits. I
 | `SKINTRIALS_CHAT_MODEL` | `claude-sonnet-5-5` | Terminal chat model |
 | `SKINTRIALS_GENE_SETS` | `gene_sets.csv` | Genes and signatures for the website and `geneset` |
 | `SKINTRIALS_SITE_GENES` | KRT17, TP53, … | Fallback website genes if `gene_sets.csv` is missing |
+| `SKINTRIALS_TRIAL_LABELS` | `trial_labels.csv` | Hand corrections of trial stage tags |
+| `SKINTRIALS_CTIS` | `1` | `0` turns the EU CTIS search off |
 | `ANTHROPIC_API_KEY` | – | Claude tagging, labelling, chat |
 | `NCBI_EMAIL`, `NCBI_API_KEY` | – | NCBI etiquette / higher rate limit |
 
@@ -460,7 +474,8 @@ The 31 tests run fully offline against fake ClinicalTrials.gov, PubMed, GEO, NCB
 `skintrials/agents.py` turns each ClinicalTrials.gov intervention into one or more agents:
 
 - **Synonyms:** brand names and code names map to one generic name (e.g. Keytruda / MK-3475 → pembrolizumab; Ameluz / BF-200 / ALA → aminolevulinic acid). The list covers the main topical, PDT, checkpoint, EGFR, chemo and chemoprevention agents for this field. Add more to `SYNONYMS`.
-- **Cleaning:** doses, units and formulation words are removed (e.g. "Lenvatinib pill" → lenvatinib).
+- **Cleaning:** doses, units, formulation words, salt forms and schedules are removed (e.g. "Lenvatinib pill" → lenvatinib, "imatinib mesylate" → imatinib, "LAS41007 b.i.d." → las41007). Words that aren't agents ("Experimental", "Combination") are dropped.
+- **Photodynamic therapy** named without its photosensitiser is resolved from the intervention description, then the title and summary (MAL, ALA or hexyl aminolevulinate); only if none is named does it stay "photodynamic therapy (unspecified)".
 - **Combinations** are split on `+`, `/`, "and", "plus", "with", "followed by".
 - **Placebo, vehicle, sham and control** arms are kept apart; the website leaves them out of the agent charts but marks trials as placebo-controlled.
 - **Non-drug interventions** (procedures, devices, radiation, behavioural, diagnostic and "other" types) are grouped: cryotherapy, surgery / excision, radiotherapy, laser, light source, microneedling, chemical peel, skin care, assessment / sampling.
@@ -474,9 +489,9 @@ The 31 tests run fully offline against fake ClinicalTrials.gov, PubMed, GEO, NCB
 ## Limitations
 
 - **Machine labels.** Stages and patient ids come from metadata typed in by the people who uploaded the data. Check the GEO page before analysing a dataset.
-- **Keyword fallback.** It over-tags; for example, "follow-up for cSCC" counts as a cSCC study. Use an API key for better tags.
-- **Exploratory statistics.** P-values are not corrected for multiple testing. Each dataset keeps its own scale, and the pooled panel can shift with stage composition.
-- **Skipped data.** RNA-seq series without NCBI-computed counts, and single-cell series, are skipped.
+- **Keyword fallback.** Still cruder than an LLM; correct clear mistakes in `trial_labels.csv`.
+- **Exploratory statistics.** Kruskal–Wallis and Wilcoxon p-values per dataset are not corrected; the pooled effect sizes have Benjamini–Hochberg q-values. Effect sizes ignore patient pairing, and few datasets per comparison make random-effects estimates unstable (check k and I²).
+- **Skipped data.** RNA-seq series without NCBI counts or a readable authors' table, and single-cell series in formats other than 10x HDF5 / Matrix Market / count tables (e.g. h5ad, RDS, loom), are skipped.
 - **Controlled access.** Raw human sequencing data is often controlled-access (dbGaP / EGA).
-- **Other registries.** Trials registered only outside ClinicalTrials.gov (EU CTIS, WHO ICTRP) are not yet included.
+- **Other registries.** EU CTIS is searched by keyword and its API is unofficial, so field names may change (the run log prints the fields it received). ICTRP needs manual exports; trials in other national registries are only included through them.
 - **Not medical advice.** This is a research tool.
