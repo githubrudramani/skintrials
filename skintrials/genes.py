@@ -30,11 +30,14 @@ PAIRS = [("sun_protected", "sun_exposed"), ("sun_exposed", "actinic_keratosis"),
 
 NONLESIONAL = {"sun_protected", "sun_exposed", "perilesional", "normal_unspecified"}
 # (label, higher stage, reference) for the cross-dataset meta-analysis
-COMPARISONS = [("SD vs SP", {"sun_exposed"}, {"sun_protected"}),
+# SD = chronically sun-exposed skin, including non-lesional sun-exposed skin next to a lesion (perilesional)
+SD_STATES = {"sun_exposed", "perilesional"}
+COMPARISONS = [("SD vs SP", SD_STATES, {"sun_protected"}),
                ("AK vs SP", {"actinic_keratosis"}, {"sun_protected"}),
-               ("AK vs SD", {"actinic_keratosis"}, {"sun_exposed"}),
+               ("AK vs SD", {"actinic_keratosis"}, SD_STATES),
                ("AK vs non-lesional", {"actinic_keratosis"}, NONLESIONAL),
                ("cSCC vs AK", {"cscc_invasive"}, {"actinic_keratosis"}),
+               ("cSCC vs SD", {"cscc_invasive"}, SD_STATES),
                ("cSCC vs non-lesional", {"cscc_invasive"}, NONLESIONAL),
                ("Met vs cSCC", {"cscc_metastatic"}, {"cscc_invasive"})]
 

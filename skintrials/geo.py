@@ -149,7 +149,7 @@ _RULES: list[tuple[str, re.Pattern]] = [
                                    r"(?: tissue)?(?= \||$)", re.I)),
     ("other_condition", re.compile(r"basal cell|(?<![A-Za-z])BCC(?![A-Za-z])|melanoma|\bnaevus|\bnevus|"
                                    r"psoria|eczema|atopic|wound|keloid|\bscar\b|lupus|keratoacanthoma|"
-                                   r"merkel|seborrh?eic", re.I)),
+                                   r"merkel|seborrh?eic|lentig|age spot|melasma|vitiligo", re.I)),
     ("perilesional", re.compile(r"peri[- ]?lesion|peri-?tumou?r|non[- ]?lesion|uninvolved|"
                                 r"(?:tumou?r|lesion)[- ]adjacent|adjacent (?:normal|skin|non)|"
                                 r"normal[- ]adjacent|tumou?r margin", re.I)),
@@ -291,7 +291,7 @@ def label_with_llm(series: dict, samples: list[dict], client=None, model: str | 
 
 
 # --------------------------------------------------------------------------- manual overrides
-LABEL_VERSION = 2   # bump when the rules change: stored series are relabelled locally on the next run
+LABEL_VERSION = 3   # bump when the rules change: stored series are relabelled locally on the next run
 
 
 def load_overrides(path=None) -> dict:

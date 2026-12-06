@@ -238,7 +238,7 @@ A dataset is used when it has at least 2 labelled stages, contains expression da
   - per stage: n, median and IQR
   - per dataset: Kruskal–Wallis p
   - same-patient comparisons (SD vs SP, AK vs SD, AK vs SP, cSCC vs AK, cSCC vs SD, cSCC vs SP, cSCC vs perilesional, cSCC vs SCCis, metastatic vs cSCC): median paired difference, plus a Wilcoxon signed-rank p when at least 5 patients are paired
-  - **consistency across datasets:** for SD vs SP, AK vs SP, AK vs SD, AK vs non-lesional, cSCC vs AK, cSCC vs non-lesional and Met vs cSCC, Hedges' g (standardised mean difference) in every dataset with at least 2 samples in each group, pooled with a DerSimonian–Laird random-effects model (95% CI, p, I²). Samples are treated as independent here.
+  - **consistency across datasets:** for SD vs SP, AK vs SP, AK vs SD, AK vs non-lesional, cSCC vs AK, cSCC vs SD, cSCC vs non-lesional and Met vs cSCC (SD includes perilesional sun-exposed skin), Hedges' g (standardised mean difference) in every dataset with at least 2 samples in each group, pooled with a DerSimonian–Laird random-effects model (95% CI, p, I²). Samples are treated as independent here.
   - **multiple testing:** Benjamini–Hochberg q-values across all genes (and separately across all signatures) within each comparison.
 
 Matrices are cached in `expr_cache/` as compressed `.npz` files, so repeat lookups don't download anything.

@@ -784,3 +784,7 @@ def test_dataset_on_topic():
     assert site._dataset_on_topic([], "Convergent roles of ATF3 and CSL in CAF activation",
                                   "Dermal fibroblasts from skin squamous cell carcinoma")
     assert site._dataset_on_topic(["actinic_keratosis", "sun_protected"], "Anything", "")
+
+
+def test_lentigo_is_not_ak():
+    assert geo.rule_state({"title": "Actinic lentigo, volunteer 3", "source": "", "characteristics": {}}) == "other_condition"
