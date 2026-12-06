@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use skintrials, please cite it as below. Cite a dated release (with its Zenodo DOI) because the data are updated daily."
+title: "skintrials: an open, daily-updated atlas of clinical trials and gene expression from sun-protected skin to cutaneous squamous cell carcinoma"
+type: software
+authors:
+  - family-names: Pokhrel
+    given-names: Rudramani
+    affiliation: "Biostatistics and Bioinformatics Shared Resource (BBSR), University of Arizona Cancer Center (UACC), The University of Arizona, Tucson, AZ, USA"
+repository-code: "https://github.com/githubrudramani/skintrials"
+url: "https://githubrudramani.github.io/skintrials/"
+abstract: >-
+  An automated pipeline and website that collects clinical trials (ClinicalTrials.gov, EU CTIS),
+  publications (PubMed), approved therapies (openFDA, EMA) and GEO gene-expression datasets on
+  sun-protected skin, chronically sun-damaged skin, actinic keratosis and cutaneous squamous cell
+  carcinoma, labels samples by stage, pairs samples from the same patient and summarises genes and
+  signatures by stage with random-effects meta-analysis.
+keywords:
+  - actinic keratosis
+  - cutaneous squamous cell carcinoma
+  - sun-damaged skin
+  - clinical trials
+  - gene expression
+  - GEO
+  - meta-analysis
+  - bioinformatics

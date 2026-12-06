@@ -4,6 +4,8 @@
 
 **Clinical trials, papers and paired GEO datasets across sun-protected skin, sun-damaged skin, actinic keratosis and cutaneous squamous cell carcinoma, with gene-by-stage box plots and a Claude chat interface.**
 
+**Author:** Dr. Rudramani Pokhrel · Biostatistics and Bioinformatics Shared Resource (BBSR), University of Arizona Cancer Center (UACC), The University of Arizona, Tucson, AZ, USA
+
 🌐 **Website:** <https://githubrudramani.github.io/skintrials/> (live after the first workflow run, see [GitHub automation](#github-automation))
 
 ```
@@ -356,6 +358,10 @@ Example questions:
 - **Trial explorer:** search, stage, intervention class, status, registry and immunosuppressed filters.
 - **Dataset explorer:** pick the stages the same patient must have, and it shows datasets with matching patients.
 - **Genes and signatures:** pick a gene group from one dropdown. You get one pooled score plot per signature, the genes used in each score (measured and not measured), and a table of every gene with its NCBI name and a one-line description. Open a signature or gene to see each dataset as a violin and box plot, with a stage-median line and same-patient lines (hover a point to follow that patient) for every gene and signature score in `gene_sets.csv`. Each gene or signature also has a forest plot per comparison, and the gene table shows pooled g and q for the comparison you pick (sortable by q).
+- **Shareable links:** the address updates with what you are looking at (`#/?gene=CD274&cmp=AK%20vs%20SP`, `#/?set=<signature>`, `#/?group=2`, `#/?trials=cemiplimab&stage=cSCC`); "Copy link" on a gene or signature copies the public link.
+- **Figures:** every violin and forest plot has SVG and PNG buttons (PNG at 2× resolution, title included).
+- **Stages illustrated:** six schematic skin sections drawn for the site (`scripts/draw_stages.py` → `site/assets/stages/`).
+- **Phones:** landscape charts fold to their titles (tap to open); the stage ribbon shows T/D/S counts with a legend.
 - **Downloads:** CSV buttons for the trial list (as filtered), the agent table, the dataset list, the gene table, each gene's effect sizes and sample values, and the "What's new" lists.
 - **Documentation:** the reference sections from this README.
 
@@ -494,6 +500,22 @@ The 31 tests run fully offline against fake ClinicalTrials.gov, PubMed, GEO, NCB
 ## Gene descriptions
 
 `skintrials/geneinfo.py` looks up every gene in `gene_sets.csv` in NCBI Gene and caches the result in the database's `gene_info` table, so later runs only ask about new genes. It keeps the official full name and the first sentence of the RefSeq summary, with the "This gene encodes…" lead-in removed and a 170-character limit.
+
+## How to cite
+
+Pokhrel R. *skintrials: an open, daily-updated atlas of clinical trials and gene expression from sun-protected skin to cutaneous squamous cell carcinoma.* Biostatistics and Bioinformatics Shared Resource, University of Arizona Cancer Center, The University of Arizona, Tucson. https://github.com/githubrudramani/skintrials
+
+GitHub's **"Cite this repository"** button (from `CITATION.cff`) gives the same in APA and BibTeX. Because the data change daily, cite a dated release, which gets a DOI through Zenodo (see below), and give the access date for the website.
+
+**Getting a DOI (one-time setup, needs the repository owner):**
+1. Sign in at <https://zenodo.org> with your GitHub account.
+2. Open <https://zenodo.org/account/settings/github/>, find `githubrudramani/skintrials` and switch it **on**.
+3. Create a release on GitHub (Releases → Draft a new release → tag e.g. `v1.0.0` → Publish). Zenodo archives that release and mints a DOI within minutes; `.zenodo.json` supplies the title, author, affiliation and keywords.
+4. Add the DOI badge Zenodo shows to the top of this README, and the DOI to `CITATION.cff` (`doi:`).
+
+Each later release gets its own version DOI, plus one "concept" DOI that always points to the newest.
+
+Source data come from ClinicalTrials.gov, EU CTIS, PubMed, NCBI GEO, openFDA / Drugs@FDA and the EMA; cite the original datasets (GEO accessions) and trials (NCT / EU CT numbers) you use.
 
 ## Limitations
 

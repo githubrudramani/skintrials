@@ -1,0 +1,28 @@
+{
+  "title": "skintrials: an open, daily-updated atlas of clinical trials and gene expression from sun-protected skin to cutaneous squamous cell carcinoma",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Pokhrel, Rudramani",
+      "affiliation": "Biostatistics and Bioinformatics Shared Resource (BBSR), University of Arizona Cancer Center (UACC), The University of Arizona, Tucson, AZ, USA"
+    }
+  ],
+  "description": "Automated pipeline and website collecting clinical trials (ClinicalTrials.gov, EU CTIS), publications (PubMed), approved therapies (openFDA, EMA) and GEO gene-expression datasets on sun-protected skin, chronically sun-damaged skin, actinic keratosis and cutaneous squamous cell carcinoma, with stage labelling, patient pairing and random-effects meta-analysis of genes and signatures by stage. Website: https://githubrudramani.github.io/skintrials/",
+  "keywords": [
+    "actinic keratosis",
+    "cutaneous squamous cell carcinoma",
+    "sun-damaged skin",
+    "clinical trials",
+    "gene expression",
+    "GEO",
+    "meta-analysis",
+    "bioinformatics"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://githubrudramani.github.io/skintrials/",
+      "relation": "isDocumentedBy",
+      "resource_type": "other"
+    }
+  ]
+}
