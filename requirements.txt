@@ -7,4 +7,5 @@ scipy>=1.11
 matplotlib>=3.8
 pandas>=2.0
 openpyxl>=3.1
+h5py>=3.9   # 10x HDF5 files (single-cell pseudo-bulk)
 pytest>=8   # tests only

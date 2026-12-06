@@ -735,3 +735,41 @@ def test_ctis_and_ictrp(env, tmp_path):
     assert "AK" in t["2024-512345-11-00"]["st"] and t["2024-512345-11-00"]["url"].startswith("https://euclinicaltrials.eu")
     assert "methyl aminolevulinate (MAL)" in t["2024-512345-11-00"]["ag"] and "imiquimod" in t["2024-512345-11-00"]["ag"]
     assert "src" not in t["NCT90000001"]
+
+
+def test_singlecell_pseudobulk(monkeypatch, tmp_path):
+    import gzip as gz
+    import h5py
+    import numpy as np
+    from skintrials import singlecell
+    monkeypatch.setattr(expression, "CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setattr(expression, "SUPPL_MIN_GENES", 2)
+    annot = "GeneID\tSymbol\tSynonyms\tEnsemblGeneID\n3872\tKRT17\t\tENSG00000128422\n7157\tTP53\t\tENSG00000141510\n"
+    monkeypatch.setattr(expression, "_download", lambda url, params=None: annot.encode())
+    src = tmp_path / "src"
+    src.mkdir()
+    # sample 1: Matrix Market trio (3 genes x 2 cells; third feature is an antibody tag and is ignored)
+    (src / "GSM1_features.tsv.gz").write_bytes(gz.compress(
+        b"ENSG00000128422\tKRT17\tGene Expression\nENSG00000141510\tTP53\tGene Expression\nAB1\tCD3_TotalSeqB\tAntibody Capture\n"))
+    (src / "GSM1_matrix.mtx.gz").write_bytes(gz.compress(
+        b"%%MatrixMarket matrix coordinate integer general\n%\n3 2 4\n1 1 30\n1 2 10\n2 2 60\n3 1 999\n"))
+    (src / "GSM1_barcodes.tsv.gz").write_bytes(gz.compress(b"AAAC-1\nAAAG-1\n"))
+    # sample 2: 10x HDF5 (Cell Ranger v3 layout): KRT17 = 5, TP53 = 95
+    with h5py.File(src / "GSM2_filtered_feature_bc_matrix.h5", "w") as h:
+        m = h.create_group("matrix")
+        m["data"], m["indices"], m["indptr"], m["shape"] = np.array([5, 50, 45]), np.array([0, 1, 1]), np.array([0, 2, 3]), np.array([2, 2])
+        f = m.create_group("features")
+        f["name"], f["feature_type"] = np.array([b"KRT17", b"TP53"]), np.array([b"Gene Expression", b"Gene Expression"])
+    # sample 3: dense gene x cell table
+    (src / "GSM3_counts.csv").write_text("gene,c1,c2\nKRT17,20,20\nTP53,30,30\n")
+    files = {g: sorted(src.glob(f"{g}_*")) for g in ("GSM1", "GSM2", "GSM3")}
+    monkeypatch.setattr(singlecell, "_per_sample_files", lambda gsm, d, budget: files[gsm])
+    monkeypatch.setattr(singlecell, "_from_raw_tar", lambda *a: {})
+    samples = [{"gsm": "GSM1", "state": "sun_exposed"}, {"gsm": "GSM2", "state": "sun_protected"},
+               {"gsm": "GSM3", "state": "sun_protected"}]
+    p = singlecell.load_pseudobulk_panel("GSE5", samples)
+    assert list(p.genes) == ["KRT17", "TP53"] and list(p.samples) == ["GSM1", "GSM2", "GSM3"]
+    cpm = 2 ** p.values - 1
+    assert np.allclose(cpm[:, 0], [4e5, 6e5], rtol=1e-4)      # 40 of 100 counts (antibody tag ignored)
+    assert np.allclose(cpm[:, 1], [5e4, 9.5e5], rtol=1e-4) and np.allclose(cpm[:, 2], [4e5, 6e5], rtol=1e-4)
+    assert "pseudo-bulk" in p.platform and p.kind == "singlecell"

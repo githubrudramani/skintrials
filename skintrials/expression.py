@@ -638,7 +638,8 @@ def _load_cached(gse: str) -> list[Panel] | None:
 _MEMO: dict[str, list[Panel]] = {}
 
 
-def panels_for(gse: str, data_type: str, fetch: bool = True, samples: list[dict] | None = None) -> list[Panel]:
+def panels_for(gse: str, data_type: str, fetch: bool = True, samples: list[dict] | None = None,
+               single_cell: bool = False) -> list[Panel]:
     key = f"{CACHE_DIR}|{gse}"
     if key in _MEMO:
         return _MEMO[key]
@@ -650,7 +651,12 @@ def panels_for(gse: str, data_type: str, fetch: bool = True, samples: list[dict]
         raise Skip("not downloaded yet (run `python -m skintrials expr-prefetch`)")
     try:
         dt = (data_type or "").lower()
-        if "by array" in dt:
+        if single_cell:
+            from .singlecell import load_pseudobulk_panel
+            if samples is None:
+                raise Skip("single-cell dataset: sample list needed for pseudo-bulking")
+            panels = [load_pseudobulk_panel(gse, samples)]
+        elif "by array" in dt:
             panels = load_array_panels(gse)
         elif "sequencing" in dt:
             try:
@@ -687,7 +693,8 @@ def _mostly_single_cell(conn, gse: str) -> bool:
 
 
 def eligible_series(conn, gses: list[str] | None = None) -> tuple[list, list]:
-    """Series worth plotting: >= 2 labelled states, expression data, not single-cell, not a SuperSeries."""
+    """Series worth plotting: >= 2 labelled states, expression data, not a SuperSeries.
+    Single-cell series are kept with r["single_cell"] = True; they are pseudo-bulked (singlecell.py)."""
     rows = conn.execute("SELECT * FROM geo_series ORDER BY n_paired_patients DESC, n_samples DESC").fetchall()
     keep, skipped = [], []
     for r in rows:
@@ -700,8 +707,9 @@ def eligible_series(conn, gses: list[str] | None = None) -> tuple[list, list]:
             why = f"SuperSeries (uses {', '.join(db.loads(r['subseries']))} instead)"
         elif "expression profiling" not in (r["data_type"] or "").lower():
             why = f"not expression data ({r['data_type']})"
-        elif SINGLE_CELL.search(f"{r['title']} {r['summary']}") or _mostly_single_cell(conn, r["gse"]):
-            why = "single-cell dataset (needs pseudo-bulking; not supported)"
+        r = dict(r)
+        r["single_cell"] = not why and bool(SINGLE_CELL.search(f"{r['title']} {r['summary']}")
+                                            or _mostly_single_cell(conn, r["gse"]))
         (skipped.append({"gse": r["gse"], "reason": why}) if why else keep.append(r))
     return keep, skipped
 
@@ -735,7 +743,8 @@ def prefetch(conn, gses: list[str] | None = None, retry_skipped: bool = False) -
     ok = []
     for r in keep:
         try:
-            ok += [p.key for p in panels_for(r["gse"], r["data_type"], fetch=True, samples=sample_meta(conn, r["gse"]))]
+            ok += [p.key for p in panels_for(r["gse"], r["data_type"], fetch=True, samples=sample_meta(conn, r["gse"]),
+                                             single_cell=r["single_cell"])]
             print(f"  {r['gse']}: cached")
         except Skip as e:
             skipped.append({"gse": r["gse"], "reason": str(e)})
