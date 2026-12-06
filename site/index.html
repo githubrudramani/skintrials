@@ -244,6 +244,7 @@ td small{display:block;color:var(--ink2);margin-top:2px}
       <label><input type="checkbox" id="dpaired"> Paired patients only</label>
       <label><input type="checkbox" id="dsuper" checked> Hide SuperSeries</label>
     </div>
+    <p class="meta" id="dscope" style="margin:0 0 6px"></p>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><p class="meta" id="dcount" style="margin:0"></p><button class="btn" id="ddl">Download these datasets (CSV)</button></div>
     <div class="scroll"><table class="stack"><thead><tr><th>Dataset</th><th>Title</th><th>Stages present</th><th class="num">Samples</th><th class="num">Matching patients</th><th>Combinations</th></tr></thead><tbody id="dbody"></tbody></table></div>
   </div>
@@ -610,6 +611,10 @@ $("tmore").onclick=()=>{shown+=50;renderTrials()};
 /* ---------- datasets ---------- */
 function syncReq(){document.querySelectorAll("#dsreq .tog").forEach(b=>b.setAttribute("aria-pressed",req.has(b.dataset.k)))}
 function renderDs(){
+  const hidden=(D.allDatasets||D.datasets).length-D.datasets.length;
+  $("dscope").innerHTML=scopeAll?`Showing everything the GEO search returned. <button class="tog" id="dsc">Skin-related only</button>`:
+    (hidden?`Showing skin-related datasets. ${hidden} others the GEO keyword search also returned (other organs, e.g. cervical or lung) are hidden. <button class="tog" id="dsc">Show them</button>`:"");
+  if($("dsc"))$("dsc").onclick=()=>{scopeAll=!scopeAll;applyScope();renderAll()};
   const q=$("dq").value.trim().toLowerCase(),po=$("dpaired").checked,hs=$("dsuper").checked,need=[...req],rows=[];
   for(const d of D.datasets){if(hs&&d.sub&&d.sub.length)continue;if(po&&!d.paired)continue;if(q&&!(d.id+" "+d.t).toLowerCase().includes(q))continue;
     const present=new Set(d.states.map(s=>GEO[s]).filter(Boolean));let match=null;
@@ -766,6 +771,7 @@ function violin(svg,p){
 
 /* ---------- boot ---------- */
 function applyScope(){D.trials=scopeAll?D.allTrials:D.allTrials.filter(t=>t.rel!==false);
+  D.allDatasets=D.allDatasets||D.datasets;D.datasets=scopeAll?D.allDatasets:D.allDatasets.filter(d=>d.rel!==false);
   document.querySelectorAll("[data-scope]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.scope==="all")===scopeAll)))}
 document.querySelectorAll("[data-scope]").forEach(b=>b.onclick=()=>{scopeAll=b.dataset.scope==="all";applyScope();shown=50;aShown=30;agShown=25;renderAll()});
 let newDays=7,newShow=[8,8,8];
@@ -788,7 +794,7 @@ document.querySelectorAll("#nwin [data-d]").forEach(b=>b.onclick=()=>{newDays=+b
 function renderAll(){renderNew();drawRibbon();buildStageToggles();renderLandscape();renderTrials();renderDs()}
 function boot(d){
   D=d;D.trials.forEach(t=>{t.ag=t.ag||[];t.oi=t.oi||[];t.c=t.c||[]});D.allTrials=D.trials;applyScope();const c=d.counts;
-  $("figs").innerHTML=[["trials",c.trials],["papers",c.papers],["GEO datasets",c.datasets],["with paired patients",c.paired_datasets]].map(([l,v])=>`<div><b>${fmt(v)}</b><span>${l}</span></div>`).join("");
+  $("figs").innerHTML=[["trials",D.trials.length],["papers",c.papers],["GEO datasets",D.datasets.length],["with paired patients",c.paired_datasets]].map(([l,v])=>`<div><b>${fmt(v)}</b><span>${l}</span></div>`).join("");
   if(d.sample){$("banner").hidden=false;$("banner").textContent="Showing sample data from the offline test fixtures (made-up NCT and GSE ids, simulated expression). Real data replaces it after the GitHub workflow's first run."}
   $("synced").textContent=d.sample?"Sample data.":`Updated ${d.generated} · trials synced ${d.last_sync.ctgov_last_sync||"–"} · GEO synced ${d.last_sync.geo_last_sync||"–"}`;
   $("tstage").innerHTML=`<option value="">Any stage</option>`+STAGES.map(k=>`<option value="${k}">${esc(NAME[k])}</option>`).join("");

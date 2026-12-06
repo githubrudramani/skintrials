@@ -64,6 +64,25 @@ def _trials(conn):
     return out
 
 
+# A GEO series is on topic when its samples carry an SP/SD/AK/cSCC stage, or it is about skin. The GEO
+# full-text search also returns studies of other organs (e.g. "cSCC" also abbreviates cervical SCC).
+_SKIN_DS = re.compile(r"\bskin\b|cut[a-z]{0,3}neous|keratinocyte|epiderm|\bderm(al|is)\b|actinic|solar kerat|photo ?ag|"
+                      r"photodamag|sun[- ]?(exposed|protected|damaged)|bowen|xeroderma|\bcscc\b|\bA431\b", re.I)
+_OTHER_ORGAN = re.compile(r"cervi[cx]|\blung\b|melanoma|\boral\b|esophag|oesophag|head and neck|\bhnscc\b|"
+                          r"colorectal|breast|gastric|hepat|pancrea|prostat|bladder|renal|glioma", re.I)
+
+
+def _dataset_on_topic(states, title, summary) -> bool:
+    if set(states) & set(GEO_STAGE):
+        return True
+    title, summary = title or "", summary or ""
+    if _OTHER_ORGAN.search(title) and not _SKIN_DS.search(title):
+        return False
+    if _OTHER_ORGAN.search(summary) and not _SKIN_DS.search(title) and len(_SKIN_DS.findall(summary)) < 2:
+        return False
+    return bool(_SKIN_DS.search(title) or _SKIN_DS.search(summary))
+
+
 def _datasets(conn):
     out = []
     for r in conn.execute("SELECT * FROM geo_series ORDER BY n_paired_patients DESC, max_states_per_patient DESC"):
@@ -75,6 +94,7 @@ def _datasets(conn):
             "pp": {p: s for p, s in patients.items() if len(s) >= 2},   # paired patients only, for matching
             "sub": db.loads(r["subseries"]), "note": r["design_note"] or "", "pm": db.loads(r["pubmed_ids"]),
             "pd": (r["pub_date"] or "").replace("/", "-")[:10],
+            "rel": _dataset_on_topic(db.loads(r["states_present"]), r["title"], r["summary"]),
         })
     return out
 

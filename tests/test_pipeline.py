@@ -773,3 +773,14 @@ def test_singlecell_pseudobulk(monkeypatch, tmp_path):
     assert np.allclose(cpm[:, 0], [4e5, 6e5], rtol=1e-4)      # 40 of 100 counts (antibody tag ignored)
     assert np.allclose(cpm[:, 1], [5e4, 9.5e5], rtol=1e-4) and np.allclose(cpm[:, 2], [4e5, 6e5], rtol=1e-4)
     assert "pseudo-bulk" in p.platform and p.kind == "singlecell"
+
+
+def test_dataset_on_topic():
+    from skintrials import site
+    assert not site._dataset_on_topic([], "The cellular origin of invasive mucinous adenocarcinoma of lung",
+                                      "Lung adenocarcinoma ... cSCC-like squamous transition")
+    assert not site._dataset_on_topic([], "MUC1 promotes cervical squamous cell carcinoma", "CSCC = cervical SCC")
+    assert site._dataset_on_topic([], "SRCAP mutation promotes cutatneous squamous cell carcinoma invasion", "")
+    assert site._dataset_on_topic([], "Convergent roles of ATF3 and CSL in CAF activation",
+                                  "Dermal fibroblasts from skin squamous cell carcinoma")
+    assert site._dataset_on_topic(["actinic_keratosis", "sun_protected"], "Anything", "")
