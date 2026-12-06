@@ -455,6 +455,21 @@ def list_gene_sets() -> dict:
                        for g in G.load_gene_sets(config.GENE_SETS_FILE)["groups"]]}
 
 
-ALL_TOOLS = [database_overview, search_trials, get_trial, trend_counts, recent_changes,
+def approved_therapies(indication: str | None = None) -> dict:
+    """Medicines with an FDA label or EMA authorisation for actinic keratosis (indication='AK') or cutaneous
+    SCC ('cSCC'), from openFDA / Drugs@FDA and the EMA medicines report, with first approval date, whether
+    still marketed, and how many stored trials test each agent. Does not cover national-only EU approvals."""
+    from . import approved
+    from . import agents
+    with _conn() as c:
+        trials = [{"ag": agents.trial_agents(db.loads(r["interventions"]))[0], "s": r["status"]}
+                  for r in c.execute("SELECT interventions, status FROM trials")]
+        rows = approved.by_agent(c, trials)
+    if indication:
+        rows = [a for a in rows if indication.lower() in [x.lower() for x in a["indications"]]]
+    return {"agents": rows, "sources": ["openFDA drug labels + Drugs@FDA", "EMA medicines report"]}
+
+
+ALL_TOOLS = [database_overview, approved_therapies, search_trials, get_trial, trend_counts, recent_changes,
              search_papers, get_paper, search_datasets, find_matched_sets, get_dataset,
              gene_expression, gene_set_score, list_gene_sets, live_trial_search, live_pubmed_search, run_sql]

@@ -41,7 +41,7 @@ button,select,input{font:inherit;color:inherit}
 </style>
 <div class="bar">
   <a class="brand" href="#top"><img src="assets/mark.png" alt="" width="40" height="40">skintrials</a>
-  <nav><a href="#new">What's new</a><a href="#landscape">Trial landscape</a><a href="#explore">Explore</a><a href="#start">Quick start</a><a href="#how">How it works</a><a href="#chat">Chat</a><a href="#methods">Methods</a><a href="https://github.com/githubrudramani/skintrials">GitHub</a></nav>
+  <nav><a href="#new">What's new</a><a href="#approved">Approved</a><a href="#landscape">Trial landscape</a><a href="#explore">Explore</a><a href="#start">Quick start</a><a href="#how">How it works</a><a href="#chat">Chat</a><a href="#methods">Methods</a><a href="https://github.com/githubrudramani/skintrials">GitHub</a></nav>
 </div>
 
 <style>
@@ -148,6 +148,12 @@ h1{font-size:clamp(34px,4.4vw,52px)}
     <div class="card"><h3 id="nh2">Updated trials</h3><p class="sub">Record changed in the window (status, results, dates…)</p><ul class="nl" id="nl2"></ul></div>
     <div class="card"><h3 id="nh3">New GEO datasets</h3><p class="sub">Made public in the window</p><ul class="nl" id="nl3"></ul></div>
   </div>
+</div></section>
+<section class="band" id="approved"><div class="wrap">
+  <div class="sec-h"><div><h2>Approved therapies</h2><p id="apsub">Medicines whose regulator-approved label names actinic keratosis or cutaneous SCC, from openFDA / Drugs@FDA and the EMA medicines report, refreshed daily. Procedures (surgery, cryotherapy, radiotherapy) and off-label use are not listed.</p></div></div>
+  <div class="filters" id="apf"><span class="lab">For</span><button class="tog" data-i="" aria-pressed="true">All</button><button class="tog" data-i="AK" aria-pressed="false">Actinic keratosis</button><button class="tog" data-i="cSCC" aria-pressed="false">Cutaneous SCC</button> <button class="btn" id="apdl">Download (CSV)</button></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Agent</th><th>For</th><th>FDA</th><th>EMA (EU-wide)</th><th>Class</th><th class="num">Trials here</th></tr></thead><tbody id="apbody"></tbody></table></div>
+  <p class="meta">FDA dates are the first approval of each application; "Discontinued" means no longer marketed in the US. Generic versions are counted, not listed. Medicines authorised only nationally in EU countries (several topical AK products) are not in the EMA report. This is a record of labels, not treatment advice: indications, lines of therapy and restrictions are in each label.</p>
 </div></section>
 <section class="band" id="landscape"><div class="wrap">
   <div class="sec-h"><div><h2>Trial landscape</h2><p>The agents being tested, how far trials have got and where they run. Every chart follows the filters; click an agent to see its trials.</p></div></div>
@@ -586,13 +592,14 @@ function drawYears(T){if(T)yearsData=T;const W=yrs.clientWidth,H=yrs.clientHeigh
   $("yrleg").innerHTML=`<span><i style="background:var(--t2)"></i>Active</span><span><i style="background:var(--t0)"></i>Not active</span>`;
 }
 const roY=new ResizeObserver(()=>drawYears());roY.observe(yrs);
-function renderAgentTable(AG){
+const APPROVED=new Set();
+function renderAgentTable(AG){if(!APPROVED.size)(D.approved||[]).forEach(a=>APPROVED.add(a.agent));
   const q=$("aq").value.trim().toLowerCase();let rows=AG.filter(o=>!q||o.a.includes(q));
   rows.sort((a,b)=>{const k=aSort.k;const va=k==="a"?a.a:a[k],vb=k==="a"?b.a:b[k];return (va>vb?1:va<vb?-1:0)*aSort.d});
   $("adl").onclick=()=>downloadCSV("skintrials_agents.csv",[["agent","trials","active","in_combination","top_partners",...PHB.map(p=>p[0]),...STAGES.map(s=>"stage "+s),"first_start_year","last_start_year","with_results"],
     ...rows.map(o=>[o.a,o.n,o.act,o.cmb||0,topPartners(o).join("; "),...o.ph,...STAGES.map(s=>o.st[s]||0),o.y0<9999?o.y0:"",o.y1||"",o.res])]);
   $("atsub").textContent=`${fmt(rows.length)} agents · brands and code names merged · click a row to list its trials`;
-  $("abody").innerHTML=rows.slice(0,aShown).map(o=>`<tr data-k="${esc(o.a)}" style="cursor:pointer"><td data-l="Agent"><b>${esc(cap(o.a))}</b>${o.cmb?`<small>with ${esc(topPartners(o).join(", "))}</small>`:""}</td><td data-l="Trials" class="num">${o.n}</td><td data-l="Active" class="num">${o.act||""}</td><td data-l="In combination" class="num">${o.cmb||""}</td><td data-l="Phase mix"><span class="mini" title="${PHB.map((p,i)=>`${p[0]}: ${o.ph[i]}`).join(", ")}">${o.ph.map((v,i)=>v?`<i style="width:${v/o.n*100}%;background:${PHB[i][1]}"></i>`:"").join("")}</span></td><td data-l="Stages">${STAGES.filter(s=>o.st[s]).map(chip).join("")}</td><td data-l="Years" class="num">${o.y0<9999?(o.y0===o.y1?o.y0:`${o.y0}–${o.y1}`):"–"}</td><td data-l="Results" class="num">${o.res||""}</td></tr>`).join("")||`<tr><td colspan="8">No agents match.</td></tr>`;
+  $("abody").innerHTML=rows.slice(0,aShown).map(o=>`<tr data-k="${esc(o.a)}" style="cursor:pointer"><td data-l="Agent"><b>${esc(cap(o.a))}</b>${APPROVED.has(o.a)?` <span class="tag" title="Has an FDA label or EMA authorisation for AK or cSCC">approved</span>`:""}${o.cmb?`<small>with ${esc(topPartners(o).join(", "))}</small>`:""}</td><td data-l="Trials" class="num">${o.n}</td><td data-l="Active" class="num">${o.act||""}</td><td data-l="In combination" class="num">${o.cmb||""}</td><td data-l="Phase mix"><span class="mini" title="${PHB.map((p,i)=>`${p[0]}: ${o.ph[i]}`).join(", ")}">${o.ph.map((v,i)=>v?`<i style="width:${v/o.n*100}%;background:${PHB[i][1]}"></i>`:"").join("")}</span></td><td data-l="Stages">${STAGES.filter(s=>o.st[s]).map(chip).join("")}</td><td data-l="Years" class="num">${o.y0<9999?(o.y0===o.y1?o.y0:`${o.y0}–${o.y1}`):"–"}</td><td data-l="Results" class="num">${o.res||""}</td></tr>`).join("")||`<tr><td colspan="8">No agents match.</td></tr>`;
   $("abody").querySelectorAll("tr[data-k]").forEach(r=>r.onclick=()=>goAgent(r.dataset.k));
   $("amore").hidden=rows.length<=aShown;
 }
@@ -789,6 +796,16 @@ function applyScope(){D.trials=scopeAll?D.allTrials:D.allTrials.filter(t=>t.rel!
   D.allDatasets=D.allDatasets||D.datasets;D.datasets=scopeAll?D.allDatasets:D.allDatasets.filter(d=>d.rel!==false);
   document.querySelectorAll("[data-scope]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.scope==="all")===scopeAll)))}
 document.querySelectorAll("[data-scope]").forEach(b=>b.onclick=()=>{scopeAll=b.dataset.scope==="all";applyScope();shown=50;aShown=30;agShown=25;renderAll()});
+let apInd="";
+function renderApproved(){const A=(D.approved||[]).filter(a=>!apInd||a.indications.includes(apInd));
+  const yr=d=>d?String(d).slice(0,4):"";
+  const prod=(list,kind)=>list.length?list.map(x=>`<div><a href="${esc(/^https:/.test(x.url||"")?x.url:"#")}">${esc(x.name)}</a> <small style="display:inline;margin:0">${esc(yr(x.date))}${x.status?" · "+esc(x.status):""}</small></div>`).join(""):`<small style="margin:0">–</small>`;
+  $("apbody").innerHTML=A.map(a=>`<tr${a.marketed?"":` style="opacity:.6"`}><td data-l="Agent"><b>${esc(cap(a.agent))}</b>${a.route?`<small>${esc(a.route)}</small>`:""}${a.generics?`<small>${a.generics} generic version${a.generics>1?"s":""} (FDA)</small>`:""}</td><td data-l="For">${a.indications.map(chip).join("")}</td><td data-l="FDA">${prod(a.fda)}</td><td data-l="EMA">${prod(a.ema)}</td><td data-l="Class"><small style="margin:0">${esc(a.class||"")}</small></td><td data-l="Trials here" class="num">${a.trials?`<a href="#explore" data-ag="${esc(a.agent)}">${a.trials}</a>${a.active?`<small style="margin:0">${a.active} active</small>`:""}`:"0"}</td></tr>`).join("")||`<tr><td colspan="6">No approved products found yet (the regulator lists are fetched on the next data update).</td></tr>`;
+  $("apbody").querySelectorAll("a[data-ag]").forEach(x=>x.onclick=e=>{e.preventDefault();goAgent(x.dataset.ag)});
+  $("apdl").onclick=()=>downloadCSV("skintrials_approved_therapies.csv",[["agent","indications","regulator","product","first_approval","status","holder","application","label_text","trials_in_atlas"],
+    ...A.flatMap(a=>[...a.fda.map(x=>[a.agent,a.indications.join("; "),"FDA",x.name,x.date||"",x.status||"",x.holder||"",x.id,x.text||"",a.trials]),...a.ema.map(x=>[a.agent,a.indications.join("; "),"EMA",x.name,x.date||"",x.status||"",x.holder||"",x.id,x.text||"",a.trials])])]);
+}
+document.querySelectorAll("#apf [data-i]").forEach(b=>b.onclick=()=>{apInd=b.dataset.i;document.querySelectorAll("#apf [data-i]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderApproved()});
 let newDays=7,newShow=[8,8,8];
 function renderNew(){
   const end=new Date((D.last_sync&&D.last_sync.ctgov_last_sync||D.generated||"").slice(0,10)||Date.now()),start=new Date(end-newDays*864e5).toISOString().slice(0,10),inW=d=>d&&d>=start;
@@ -808,7 +825,7 @@ function renderNew(){
 document.querySelectorAll("#nwin [data-d]").forEach(b=>b.onclick=()=>{newDays=+b.dataset.d;newShow=[8,8,8];document.querySelectorAll("#nwin [data-d]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderNew()});
 function fitScrollPad(){const b=document.querySelector(".bar");if(b)document.documentElement.style.scrollPaddingTop=(getComputedStyle(b).position==="sticky"?b.getBoundingClientRect().height+12:12)+"px"}
 addEventListener("resize",fitScrollPad);
-function renderAll(){fitScrollPad();renderNew();drawRibbon();buildStageToggles();renderLandscape();renderTrials();renderDs()}
+function renderAll(){fitScrollPad();renderNew();renderApproved();drawRibbon();buildStageToggles();renderLandscape();renderTrials();renderDs()}
 function boot(d){
   D=d;D.trials.forEach(t=>{t.ag=t.ag||[];t.oi=t.oi||[];t.c=t.c||[]});D.allTrials=D.trials;applyScope();const c=d.counts;
   $("figs").innerHTML=[["trials",D.trials.length],["papers",c.papers],["GEO datasets",D.datasets.length],["with paired patients",c.paired_datasets]].map(([l,v])=>`<div><b>${fmt(v)}</b><span>${l}</span></div>`).join("");

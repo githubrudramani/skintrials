@@ -8,7 +8,7 @@ import re
 from datetime import date
 from pathlib import Path
 
-from . import agents, config, db, features, geneinfo, genes, registries
+from . import agents, approved, config, db, features, geneinfo, genes, registries
 
 # One shared stage axis for trials (tags) and GEO samples (labels)
 STAGES = ["SP", "SD", "AK", "SCCis", "cSCC", "ADV"]
@@ -258,6 +258,7 @@ def export_site(conn, out_dir: str | Path = "site/data", gene_list: list[str] | 
         "last_sync": {k: db.get_state(conn, k) for k in ("ctgov_last_sync", "pubmed_last_sync", "geo_last_sync")},
         "stage_counts": _stage_counts(trials, datasets, conn),
         "trials": trials, "datasets": datasets,
+        "approved": approved.by_agent(conn, [t for t in trials if t.get("rel") is not False]),
         "genes": [g for g, ok in measured.items() if ok], "groups": out_groups,
         "meta": {"comparisons": [c[0] for c in genes.COMPARISONS], "genes": gene_meta, "sets": set_meta},
     }

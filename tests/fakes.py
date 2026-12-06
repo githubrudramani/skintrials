@@ -195,6 +195,56 @@ GPL570_ANNOT = ("^Annotation\n!Annotation_platform = GPL570\n!platform_table_beg
                 "".join(f"{i}_at\tfiller\tGENE{i}\t{i}\n" for i in range(1200)) + "!platform_table_end\n")
 
 
+FDA_LABELS = [
+    {"indications_and_usage": ["KLISYRI is a microtubule inhibitor indicated for the topical treatment of actinic "
+                               "keratosis of the face or scalp."],
+     "openfda": {"application_number": ["NDA213189"], "brand_name": ["Klisyri"], "generic_name": ["TIRBANIBULIN"],
+                 "route": ["TOPICAL"], "pharm_class_epc": ["Microtubule Inhibitor [EPC]"]}},
+    {"indications_and_usage": ["LIBTAYO is a programmed death receptor-1 (PD-1) blocking antibody indicated for the "
+                               "treatment of patients with metastatic or locally advanced cutaneous squamous cell "
+                               "carcinoma (CSCC) who are not candidates for curative surgery. It is also indicated for "
+                               "non-small cell lung cancer."],
+     "openfda": {"application_number": ["BLA761097"], "brand_name": ["Libtayo"], "generic_name": ["CEMIPLIMAB-RWLC"],
+                 "route": ["INTRAVENOUS"], "pharm_class_epc": ["Programmed Death Receptor-1 Blocking Antibody [EPC]"]}},
+    {"indications_and_usage": ["Imiquimod cream is indicated for the topical treatment of clinically typical, "
+                               "nonhyperkeratotic, nonhypertrophic actinic keratoses on the face or scalp."],
+     "openfda": {"application_number": ["ANDA078548"], "brand_name": ["Imiquimod"], "generic_name": ["IMIQUIMOD"],
+                 "route": ["TOPICAL"], "pharm_class_epc": []}},
+]
+FDA_APPS = {
+    "NDA213189": {"sponsor_name": "ALMIRALL", "products": [{"marketing_status": "Prescription"}],
+                  "submissions": [{"submission_type": "ORIG", "submission_status": "AP", "submission_status_date": "20201214"},
+                                  {"submission_type": "SUPPL", "submission_status": "AP", "submission_status_date": "20240607"}]},
+    "BLA761097": {"sponsor_name": "REGENERON", "products": [{"marketing_status": "Prescription"}],
+                  "submissions": [{"submission_type": "ORIG", "submission_status": "AP", "submission_status_date": "20180928"}]},
+}
+
+
+def ema_report() -> bytes:
+    import io
+    from openpyxl import Workbook
+    wb = Workbook()
+    ws = wb.active
+    ws.append(["Medicines output: medicines report"])
+    ws.append([])
+    ws.append(["Category", "Name of medicine", "EMA product number", "Medicine status",
+               "International non-proprietary name (INN) / common name", "Therapeutic area (MeSH)",
+               "Therapeutic indication", "Marketing authorisation holder/company name", "Marketing authorisation date",
+               "Medicine URL"])
+    ws.append(["Human", "Libtayo", "EMEA/H/C/004844", "Authorised", "cemiplimab", "Carcinoma, Squamous Cell",
+               "Libtayo as monotherapy is indicated for the treatment of adult patients with metastatic or locally "
+               "advanced cutaneous squamous cell carcinoma (mCSCC or laCSCC) who are not candidates for curative surgery.",
+               "Regeneron Ireland", "2019-06-28", "https://www.ema.europa.eu/en/medicines/human/EPAR/libtayo"])
+    ws.append(["Human", "Ameluz", "EMEA/H/C/002204", "Authorised", "5-aminolevulinic acid", "Keratosis, Actinic",
+               "Treatment of actinic keratosis of mild to moderate severity on the face and scalp.", "Biofrontera",
+               "2011-12-14", "https://www.ema.europa.eu/en/medicines/human/EPAR/ameluz"])
+    ws.append(["Human", "Otherdrug", "EMEA/H/C/000001", "Authorised", "otherumab", "Psoriasis", "Plaque psoriasis.",
+               "X", "2015-01-01", "https://www.ema.europa.eu/x"])
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
 class FakeResponse:
     def __init__(self, json_data=None, text="", content=None, status=200):
         self._json, self.text, self.status_code = json_data, text, status
@@ -243,6 +293,15 @@ class FakeSession:
     def get(self, url, params=None, timeout=None):
         params = dict(params or {})
         self.calls.append((url, params))
+        if "api.fda.gov/drug/label" in url:
+            term = params["search"].split('"')[1].lower()
+            hits = [l for l in FDA_LABELS if term in " ".join(l["indications_and_usage"]).lower()]
+            return FakeResponse({"results": hits}) if hits else FakeResponse(status=404)
+        if "api.fda.gov/drug/drugsfda" in url:
+            app = params["search"].split('"')[1]
+            return FakeResponse({"results": [FDA_APPS[app]]}) if app in FDA_APPS else FakeResponse(status=404)
+        if "ema.europa.eu" in url:
+            return FakeResponse(content=ema_report())
         if "clinicaltrials.gov" in url:
             items = self.studies
             if "filter.advanced" in params:  # incremental: only records updated on/after date

@@ -168,6 +168,9 @@ def update(conn, full=False, max_pages=None, skip_papers=False, relink_all=False
     changed = update_trials(conn, full=full, max_pages=max_pages)
     if not skip_registries:
         update_other_registries(conn)
+        from . import approved
+        print("Approved therapies:")
+        approved.update(conn)
     if not skip_papers:
         update_papers(conn, trial_ids=changed, relink_all=relink_all)
     if not skip_geo:

@@ -114,6 +114,9 @@ All commands accept `--db PATH` (default `skintrials.db`).
 | [EU CTIS](https://euclinicaltrials.eu/) | Free, no key | Public search API, one query per term in `registries.CTIS_TERMS`; trials already on ClinicalTrials.gov (same NCT id or title) are skipped. Turn off with `SKINTRIALS_CTIS=0` |
 | [WHO ICTRP](https://trialsearch.who.int/) | Manual export | The ICTRP web service is for partner organisations only, so export results from the search portal (XML or CSV) into `imports/ictrp/`; each run imports records not already held (by NCT id, EU CT number or title) |
 
+| [openFDA](https://open.fda.gov/apis/drug/) | Free, no key | Drug labels whose INDICATIONS section names actinic keratosis or cutaneous SCC, and Drugs@FDA for each NDA/BLA: first approval date and marketing status (Prescription / Discontinued). Generic (ANDA) labels are counted |
+| [EMA medicines report](https://www.ema.europa.eu/en/medicines/download-medicine-data) | Free | Centrally authorised EU medicines whose indication names AK or cSCC (national-only EU approvals are not in it) |
+
 Trials from all registries share one table (`trials.source` = `ctgov`, `ctis` or `ictrp`). CTIS and ICTRP statuses and phases are mapped onto ClinicalTrials.gov's categories; the original record is kept in `raw`.
 
 Search terms live in `skintrials/config.py` (`CTGOV_CONDITION_QUERY`, `PUBMED_TOPIC_QUERY`, `GEO_QUERY`).
@@ -346,6 +349,7 @@ Example questions:
 
 - **Progression ribbon:** counts for each stage, drawn as a skin section; click a stage to filter the whole page.
 - **Trial landscape:** the most-tested agents split by phase, the most common drug combinations and a partner heatmap, an agent × stage heatmap, trials started per year (active vs ended), and phase, status, intervention class, non-drug interventions, sponsor, country and enrolment-size charts. There's also a searchable, sortable table of every agent. All of it follows the stage and status filters, and clicking an agent lists its trials.
+- **Approved therapies:** every medicine whose FDA label or EMA authorisation names AK or cSCC, with first approval, whether still marketed, drug class, the label sentence, and how many trials in the atlas test it; agents in the agent table carry an "approved" tag. This is a record of labels, not treatment advice. Chat: `approved_therapies(indication="AK" | "cSCC")`.
 - **What's new:** trials first posted or updated, and GEO datasets made public, in the last 7, 30 or 90 days before the latest update.
 - **Trial explorer:** search, stage, intervention class, status, registry and immunosuppressed filters.
 - **Dataset explorer:** pick the stages the same patient must have, and it shows datasets with matching patients.

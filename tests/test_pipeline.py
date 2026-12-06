@@ -874,3 +874,20 @@ def test_singlecell_cell_types(monkeypatch, tmp_path):
     k = ps[1]
     kp = dict(zip(k.samples, 2 ** k.row("TP53") - 1))
     assert abs(kp["GSM2"] - kp["GSM1"]) < 1                  # keratinocytes unchanged
+
+
+def test_approved_therapies(env):
+    from skintrials import approved, site
+    fake, conn = env
+    pipeline.update_trials(conn)
+    approved.update(conn)
+    rows = {r["product_id"]: dict(r) for r in conn.execute("SELECT * FROM approved_products")}
+    assert rows["NDA213189"]["agent"] == "tirbanibulin" and rows["NDA213189"]["first_approval"] == "2020-12-14"
+    assert rows["BLA761097"]["agent"] == "cemiplimab" and json.loads(rows["BLA761097"]["indications"]) == ["cSCC"]
+    assert "cutaneous squamous cell carcinoma" in rows["BLA761097"]["snippet"].lower()
+    assert rows["ANDA078548"]["app_type"] == "ANDA"
+    assert rows["EMEA/H/C/002204"]["agent"] == "aminolevulinic acid (ALA)" and "EMEA/H/C/000001" not in rows
+    by = {a["agent"]: a for a in approved.by_agent(conn, site._trials(conn))}
+    assert by["imiquimod"]["generics"] == 1 and by["imiquimod"]["marketed"]
+    assert by["cemiplimab"]["fda"][0]["date"] == "2018-09-28" and by["cemiplimab"]["ema"][0]["name"] == "Libtayo"
+    assert by["cemiplimab"]["trials"] >= 1                         # the fixture has a cemiplimab trial
