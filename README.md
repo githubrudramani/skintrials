@@ -24,7 +24,7 @@ GEO series + samples ──┘   (skintrials.db)       ├─ terminal chat (Cla
 | **Pairs** | For each dataset, records which stages each patient contributed, then counts paired patients and the combinations found, e.g. "SP + SD + AK + cSCC: 3 patients". |
 | **Maps the agents** | Normalises every intervention name into an agent ("Libtayo", "REGN2810" and "cemiplimab 350 mg IV" all count as cemiplimab), splits combinations, and keeps placebo, vehicle and procedures apart. The website charts agent frequency by phase, drug combinations (agents given in the same arm), agents by stage, trials per year, phase, status, sponsor, country and enrolment. |
 | **Plots** | Any gene by stage across every labelled dataset: box plots, same-patient lines, Kruskal–Wallis and paired Wilcoxon tests, CSV of all values. A forest plot pools each comparison (e.g. AK vs SP) across datasets with a random-effects model, with Benjamini–Hochberg q-values across all genes. Spatial (GeoMx) data is split into epidermis and dermis; single-cell data is pseudo-bulked. |
-| **Scores** | Signature scores by stage for the gene sets in `gene_sets.csv`: RET, STAT1, PD-L1 (CD274), HDAC1/2 and TP63, keratinocyte state, immune checkpoint and TLR4. Every gene gets its official name and a one-line description from NCBI Gene. |
+| **Scores** | Signature scores by stage for the gene sets in `gene_sets.csv`: RET, STAT1, PD-L1 (CD274), HDAC1/2 and TP63, keratinocyte state, immune checkpoint and TLR4, and immune and stromal cell types. Every gene gets its official name and a one-line description from NCBI Gene. |
 | **Answers** | Claude chat over the database (retrieval-augmented generation) with 16 tools, citing NCT ids, PMIDs and GSE ids. |
 | **Publishes** | A daily GitHub Actions run refreshes everything and redeploys the interactive website. |
 
@@ -273,6 +273,12 @@ Gene lookup also follows NCBI aliases (P53 → TP53, IL8 → CXCL8) in both dire
 
 - RET, STAT1, PD-L1 (CD274), HDAC1/2 and TP63: targets with their partner genes, and the nine signatures from the analysis config.
 - Keratinocyte state: basal, differentiated and proliferating.
+- Immune and stromal cells: T cells, CD8 and CD4 T cells, cytotoxic cells, exhausted CD8 T cells, NK and CD56dim NK
+  cells, B cells, plasma cells, macrophages, monocytes / myeloid cells, dendritic, plasmacytoid dendritic and Langerhans
+  cells, neutrophils, mast cells, fibroblasts, endothelial cells and melanocytes. The immune sets are the validated
+  markers of Danaher et al. 2017 (*J Immunother Cancer* 5:18); the others (and CD4 T cells, for which Danaher et al.
+  found no specific markers) are marked provisional. A cell-type score estimates how much of that cell type a bulk
+  sample contains; in spatial PanCK+ (epithelium-only) panels most immune and stromal markers are low by design.
 - Immune checkpoint and TLR4: a 16-gene shortlist, plus the PD-L1 and TLR4 pathway lists split into their commented sub-groups.
 
 **Symbol conversion:** mouse symbols were converted to human, mostly by upper-casing. The exceptions:

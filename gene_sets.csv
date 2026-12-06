@@ -311,3 +311,100 @@ Immune checkpoint and TLR4,TLR4: negative regulators,signature,TOLLIP,TOLLIP,
 Immune checkpoint and TLR4,TLR4: negative regulators,signature,SIGIRR,SIGIRR,
 Immune checkpoint and TLR4,TLR4: negative regulators,signature,SOCS1,SOCS1,
 Immune checkpoint and TLR4,TLR4: negative regulators,signature,SOCS3,SOCS3,
+Immune and stromal cells,,note,,,"Cell-type scores estimate how much of each cell type a sample contains (bulk RNA), not what the cells are doing. In spatial PanCK+ (epithelium-only) panels most immune and stromal markers are low by design. Immune sets follow Danaher et al. 2017; sets marked provisional use well-known markers."
+Immune and stromal cells,T cells (all),signature,CD3D,CD3D,"Danaher et al. 2017 (J Immunother Cancer 5:18), markers validated by co-expression in TCGA"
+Immune and stromal cells,T cells (all),signature,CD3E,CD3E,
+Immune and stromal cells,T cells (all),signature,CD3G,CD3G,
+Immune and stromal cells,T cells (all),signature,CD6,CD6,
+Immune and stromal cells,T cells (all),signature,SH2D1A,SH2D1A,
+Immune and stromal cells,T cells (all),signature,TRAT1,TRAT1,
+Immune and stromal cells,CD8 T cells,signature,CD8A,CD8A,"Danaher et al. 2017 (J Immunother Cancer 5:18), markers validated by co-expression in TCGA"
+Immune and stromal cells,CD8 T cells,signature,CD8B,CD8B,
+Immune and stromal cells,CD4 T cells,signature,CD4,CD4,Provisional: Danaher et al. found no CD4 markers specific enough; CD4 is also on macrophages and IL7R on other lymphocytes
+Immune and stromal cells,CD4 T cells,signature,CD40LG,CD40LG,
+Immune and stromal cells,CD4 T cells,signature,IL7R,IL7R,
+Immune and stromal cells,Cytotoxic cells (CD8 T and NK),signature,PRF1,PRF1,"Danaher et al. 2017 (J Immunother Cancer 5:18), markers validated by co-expression in TCGA"
+Immune and stromal cells,Cytotoxic cells (CD8 T and NK),signature,GZMA,GZMA,
+Immune and stromal cells,Cytotoxic cells (CD8 T and NK),signature,GZMB,GZMB,
+Immune and stromal cells,Cytotoxic cells (CD8 T and NK),signature,NKG7,NKG7,
+Immune and stromal cells,Cytotoxic cells (CD8 T and NK),signature,GZMH,GZMH,
+Immune and stromal cells,Cytotoxic cells (CD8 T and NK),signature,KLRK1,KLRK1,
+Immune and stromal cells,Cytotoxic cells (CD8 T and NK),signature,KLRB1,KLRB1,
+Immune and stromal cells,Cytotoxic cells (CD8 T and NK),signature,KLRD1,KLRD1,
+Immune and stromal cells,Cytotoxic cells (CD8 T and NK),signature,CTSW,CTSW,
+Immune and stromal cells,Cytotoxic cells (CD8 T and NK),signature,GNLY,GNLY,
+Immune and stromal cells,Exhausted CD8 T cells,signature,LAG3,LAG3,"Danaher et al. 2017 (J Immunother Cancer 5:18), markers validated by co-expression in TCGA"
+Immune and stromal cells,Exhausted CD8 T cells,signature,CD244,CD244,
+Immune and stromal cells,Exhausted CD8 T cells,signature,EOMES,EOMES,
+Immune and stromal cells,Exhausted CD8 T cells,signature,PTGER4,PTGER4,
+Immune and stromal cells,NK cells,signature,XCL1,XCL1,"Danaher et al. 2017 (J Immunother Cancer 5:18), markers validated by co-expression in TCGA"
+Immune and stromal cells,NK cells,signature,XCL2,XCL2,
+Immune and stromal cells,NK cells,signature,NCR1,NCR1,
+Immune and stromal cells,NK CD56dim cells,signature,KIR2DL3,KIR2DL3,"Danaher et al. 2017 (J Immunother Cancer 5:18), markers validated by co-expression in TCGA"
+Immune and stromal cells,NK CD56dim cells,signature,KIR3DL1,KIR3DL1,
+Immune and stromal cells,NK CD56dim cells,signature,KIR3DL2,KIR3DL2,
+Immune and stromal cells,NK CD56dim cells,signature,IL21R,IL21R,
+Immune and stromal cells,B cells,signature,BLK,BLK,"Danaher et al. 2017 (J Immunother Cancer 5:18), markers validated by co-expression in TCGA; FAM30A is the current name of KIAA0125"
+Immune and stromal cells,B cells,signature,CD19,CD19,
+Immune and stromal cells,B cells,signature,FCRL2,FCRL2,
+Immune and stromal cells,B cells,signature,MS4A1,MS4A1,
+Immune and stromal cells,B cells,signature,FAM30A,FAM30A,
+Immune and stromal cells,B cells,signature,TNFRSF17,TNFRSF17,
+Immune and stromal cells,B cells,signature,TCL1A,TCL1A,
+Immune and stromal cells,B cells,signature,SPIB,SPIB,
+Immune and stromal cells,B cells,signature,PNOC,PNOC,
+Immune and stromal cells,Plasma cells,signature,MZB1,MZB1,"Provisional: well-known markers, not from a validated panel"
+Immune and stromal cells,Plasma cells,signature,JCHAIN,JCHAIN,
+Immune and stromal cells,Plasma cells,signature,TNFRSF17,TNFRSF17,
+Immune and stromal cells,Macrophages,signature,CD68,CD68,"Danaher et al. 2017 (J Immunother Cancer 5:18), markers validated by co-expression in TCGA"
+Immune and stromal cells,Macrophages,signature,CD84,CD84,
+Immune and stromal cells,Macrophages,signature,CD163,CD163,
+Immune and stromal cells,Macrophages,signature,MS4A4A,MS4A4A,
+Immune and stromal cells,Monocytes / myeloid,signature,CD14,CD14,"Provisional: well-known markers, not from a validated panel"
+Immune and stromal cells,Monocytes / myeloid,signature,LYZ,LYZ,
+Immune and stromal cells,Monocytes / myeloid,signature,CSF1R,CSF1R,
+Immune and stromal cells,Monocytes / myeloid,signature,FCN1,FCN1,
+Immune and stromal cells,Dendritic cells,signature,CCL13,CCL13,"Danaher et al. 2017 (J Immunother Cancer 5:18), markers validated by co-expression in TCGA"
+Immune and stromal cells,Dendritic cells,signature,CD209,CD209,
+Immune and stromal cells,Dendritic cells,signature,HSD11B1,HSD11B1,
+Immune and stromal cells,Plasmacytoid dendritic cells,signature,LILRA4,LILRA4,"Provisional: well-known markers, not from a validated panel"
+Immune and stromal cells,Plasmacytoid dendritic cells,signature,CLEC4C,CLEC4C,
+Immune and stromal cells,Langerhans cells,signature,CD207,CD207,"Provisional: well-known markers, not from a validated panel (epidermal dendritic cells)"
+Immune and stromal cells,Langerhans cells,signature,CD1A,CD1A,
+Immune and stromal cells,Neutrophils,signature,FPR1,FPR1,"Danaher et al. 2017 (J Immunother Cancer 5:18), markers validated by co-expression in TCGA"
+Immune and stromal cells,Neutrophils,signature,SIGLEC5,SIGLEC5,
+Immune and stromal cells,Neutrophils,signature,CSF3R,CSF3R,
+Immune and stromal cells,Neutrophils,signature,FCAR,FCAR,
+Immune and stromal cells,Neutrophils,signature,FCGR3B,FCGR3B,
+Immune and stromal cells,Neutrophils,signature,CEACAM3,CEACAM3,
+Immune and stromal cells,Neutrophils,signature,S100A12,S100A12,
+Immune and stromal cells,Mast cells,signature,TPSB2,TPSB2,"Danaher et al. 2017 (J Immunother Cancer 5:18), markers validated by co-expression in TCGA"
+Immune and stromal cells,Mast cells,signature,TPSAB1,TPSAB1,
+Immune and stromal cells,Mast cells,signature,CPA3,CPA3,
+Immune and stromal cells,Mast cells,signature,MS4A2,MS4A2,
+Immune and stromal cells,Mast cells,signature,HDC,HDC,
+Immune and stromal cells,Fibroblasts,signature,COL1A1,COL1A1,"Provisional: well-known markers, not from a validated panel"
+Immune and stromal cells,Fibroblasts,signature,COL1A2,COL1A2,
+Immune and stromal cells,Fibroblasts,signature,DCN,DCN,
+Immune and stromal cells,Fibroblasts,signature,LUM,LUM,
+Immune and stromal cells,Fibroblasts,signature,PDGFRA,PDGFRA,
+Immune and stromal cells,Endothelial cells,signature,PECAM1,PECAM1,"Provisional: well-known markers, not from a validated panel"
+Immune and stromal cells,Endothelial cells,signature,VWF,VWF,
+Immune and stromal cells,Endothelial cells,signature,CDH5,CDH5,
+Immune and stromal cells,Endothelial cells,signature,CLDN5,CLDN5,
+Immune and stromal cells,Melanocytes,signature,PMEL,PMEL,"Provisional: well-known markers, not from a validated panel"
+Immune and stromal cells,Melanocytes,signature,MLANA,MLANA,
+Immune and stromal cells,Melanocytes,signature,TYR,TYR,
+Immune and stromal cells,Melanocytes,signature,DCT,DCT,
+Immune and stromal cells,Key cell-type markers,genes,PTPRC,PTPRC,"PTPRC = CD45, all immune cells"
+Immune and stromal cells,Key cell-type markers,genes,CD3E,CD3E,
+Immune and stromal cells,Key cell-type markers,genes,CD4,CD4,
+Immune and stromal cells,Key cell-type markers,genes,CD8A,CD8A,
+Immune and stromal cells,Key cell-type markers,genes,FOXP3,FOXP3,
+Immune and stromal cells,Key cell-type markers,genes,MS4A1,MS4A1,
+Immune and stromal cells,Key cell-type markers,genes,CD68,CD68,
+Immune and stromal cells,Key cell-type markers,genes,CD163,CD163,
+Immune and stromal cells,Key cell-type markers,genes,CD207,CD207,
+Immune and stromal cells,Key cell-type markers,genes,TPSAB1,TPSAB1,
+Immune and stromal cells,Key cell-type markers,genes,COL1A1,COL1A1,
+Immune and stromal cells,Key cell-type markers,genes,PECAM1,PECAM1,
