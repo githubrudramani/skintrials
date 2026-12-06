@@ -7,7 +7,7 @@ import re
 import sqlite3
 from contextlib import closing
 
-from . import config, ctgov, db, geo, pubmed
+from . import config, ctgov, db, geo, pubmed, registries
 
 TISSUE_STATES = list(config.TISSUE_KEYWORDS)
 INTERVENTION_CLASSES = list(config.INTERVENTION_CLASSES) + ["other", "none_observational"]
@@ -80,7 +80,9 @@ def _trial_brief(r) -> dict:
         "interventions": [i.get("name") for i in db.loads(r["interventions"])],
         "tissue_states": db.loads(r["tissue_states"]), "setting": r["setting"],
         "summary": r["one_line_summary"], "has_results": bool(r["has_results"]),
-        "url": f"https://clinicaltrials.gov/study/{r['nct_id']}",
+        "registry": r["source"] if "source" in r.keys() and r["source"] else "ctgov",
+        "url": registries.trial_url(r["nct_id"], r["source"] if "source" in r.keys() else None,
+                                    db.loads(r["raw"], {}) if "raw" in r.keys() and r["raw"] else {}),
     }
 
 
@@ -253,10 +255,12 @@ def database_overview() -> dict:
         one = lambda q: c.execute(q).fetchone()[0]
         return {
             "trials": one("SELECT count(*) FROM trials"),
+            "trials_by_registry": {r[0]: r[1] for r in c.execute(
+                "SELECT coalesce(source,'ctgov'), count(*) FROM trials GROUP BY 1")},
             "papers": one("SELECT count(*) FROM papers"),
             "trial_paper_links": one("SELECT count(*) FROM trial_papers"),
             "tagged_by_llm": one("SELECT count(*) FROM tags WHERE tagger LIKE 'llm:%'"),
-            "tagged_by_keywords": one("SELECT count(*) FROM tags WHERE tagger='keywords'"),
+            "tagged_by_keywords": one("SELECT count(*) FROM tags WHERE tagger LIKE 'keywords%'"),
             "last_trial_sync": (c.execute("SELECT value FROM state WHERE key='ctgov_last_sync'").fetchone() or [None])[0],
             "last_paper_sync": (c.execute("SELECT value FROM state WHERE key='pubmed_last_sync'").fetchone() or [None])[0],
             "geo_datasets": one("SELECT count(*) FROM geo_series"),

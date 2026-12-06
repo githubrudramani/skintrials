@@ -101,7 +101,8 @@ def test_queries(env):
     assert queries.run_sql("DELETE FROM trials")["error"]
     assert queries.run_sql("SELECT 1; DROP TABLE trials")["error"]
     assert queries.run_sql("SELECT count(*) AS n FROM trials")["rows"] == [[6]]
-    assert queries.database_overview()["trials"] == 5
+    assert queries.database_overview()["trials"] == 6
+    assert queries.database_overview()["trials_by_registry"] == {"ctgov": 5, "ctis": 1}
     assert queries.live_trial_search("tirbanibulin")["trials"]
     assert queries.live_pubmed_search("cemiplimab", limit=2)["papers"][0]["nct_ids"] == ["NCT90000002"]
 
