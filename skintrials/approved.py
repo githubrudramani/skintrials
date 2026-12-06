@@ -224,7 +224,11 @@ def by_agent(conn, trials: list[dict] | None = None) -> list[dict]:
         a["indications"] |= set(json.loads(r["indications"] or "[]"))
         if r["route"]:
             a["route"] |= {x.strip() for x in r["route"].split(",") if x.strip()}
-        a["class"] = a["class"] or r["drug_class"]
+        cls = r["drug_class"] or ""
+        if re.fullmatch(r"[A-Z]\d\d[A-Z]{0,2}\d{0,2}", cls):    # EMA gives an ATC code, FDA a class name
+            a["atc"] = cls
+        elif cls and not a["class"]:
+            a["class"] = cls
         if r["source"] == "FDA" and r["app_type"] == "ANDA":
             a["generics"] += 1
             continue
@@ -234,6 +238,8 @@ def by_agent(conn, trials: list[dict] | None = None) -> list[dict]:
         a["fda" if r["source"] == "FDA" else "ema"].append(item)
     out = []
     for a in agents_.values():
+        if not a["class"] and a.get("atc"):
+            a["class"] = f"ATC {a['atc']}"
         t = [x for x in (trials or []) if a["agent"] in (x.get("ag") or [])]
         marketed = [x for x in a["fda"] if x["status"] and "Prescription" in x["status"]] + \
                    [x for x in a["ema"] if (x["status"] or "").lower().startswith("authori")]
