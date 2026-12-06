@@ -992,3 +992,9 @@ def test_audit_fixes_samples():
     assert st("KA-1", "FFPE pathology block", tissue="Skin") == "keratoacanthoma"
     assert st("L75P1", "Lung ADC") == "other_condition"
     assert st("STT5682", "Fetal normal bowel 13wks", tissue="bowel") == "other_condition"
+
+
+def test_non_metastatic_is_not_metastatic():
+    st = lambda t: geo.rule_state({"title": t, "source": "", "characteristics": {}})  # noqa: E731
+    assert st("non-metastatic primary cSCC") == "cscc_invasive"
+    assert st("cSCC lymph node metastasis") == "cscc_metastatic"

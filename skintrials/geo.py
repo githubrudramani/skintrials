@@ -159,7 +159,7 @@ _RULES: list[tuple[str, re.Pattern]] = [
     ("perilesional", re.compile(r"peri[- ]?lesion|peri-?tumou?r|non[- ]?lesion|uninvolved|unaffected|non-?affected|"
                                 r"(?:tumou?r|lesion)[- ]adjacent|adjacent (?:normal|skin|non)|"
                                 r"normal[- ]adjacent|tumou?r margin", re.I)),
-    ("cscc_metastatic", re.compile(r"metasta|lymph node|nodal", re.I)),
+    ("cscc_metastatic", re.compile(r"(?<!non-)(?<!non )(?<!non)metasta|lymph node|(?<!non-)(?<!non)\bnodal", re.I)),
     ("cscc_in_situ", re.compile(r"in[ -]situ|bowen|\bsccis\b|\bscc-?is\b|intra-?epidermal carcinoma", re.I)),
     ("actinic_keratosis", re.compile(r"actinic|solar keratos|(?<![A-Za-z0-9])AKs?(?![A-Za-z]|\d{3,})")),
     ("cscc_invasive", re.compile(r"squamous cell carcinoma|(?<![A-Za-z])c?u?SCCs?(?![A-Za-z])|"
@@ -313,7 +313,7 @@ def label_with_llm(series: dict, samples: list[dict], client=None, model: str | 
 
 
 # --------------------------------------------------------------------------- manual overrides
-LABEL_VERSION = 7   # bump when the rules change: stored series are relabelled locally on the next run
+LABEL_VERSION = 8   # bump when the rules change: stored series are relabelled locally on the next run
 
 
 def load_overrides(path=None) -> dict:
