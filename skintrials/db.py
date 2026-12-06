@@ -161,7 +161,7 @@ def connect(path: str | Path) -> sqlite3.Connection:
 
 def connect_readonly(path: str | Path) -> sqlite3.Connection:
     """Read-only connection for the chat layer, so chat queries can never write."""
-    conn = sqlite3.connect(f"file:{Path(path).resolve()}?mode=ro", uri=True)
+    conn = sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)   # as_uri escapes # and ?
     conn.row_factory = sqlite3.Row
     return conn
 

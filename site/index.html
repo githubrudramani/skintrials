@@ -432,7 +432,11 @@ const cap=s=>{s=String(s||"");return s.charAt(0).toUpperCase()+s.slice(1)};
 let D=null,scopeAll=false,stageFilter="",statusF="all",agentF="",shown=50,req=new Set(),aShown=30,aSort={k:"n",d:-1},agShown=25;
 const tip=$("tip");
 const showTip=(e,html)=>{tip.innerHTML=html;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+14,innerWidth-290)+"px";tip.style.top=(e.clientY+14)+"px"};
-const hideTip=()=>tip.style.opacity=0;
+// on touch screens a tap shows the tooltip and it stays until the next tap elsewhere or a scroll
+let touchAt=0;
+addEventListener("pointerdown",e=>{if(e.pointerType==="touch"){touchAt=Date.now();if(!e.target.closest("svg,.heat"))tip.style.opacity=0}},true);
+addEventListener("scroll",()=>{tip.style.opacity=0},{passive:true});
+const hideTip=()=>{if(Date.now()-touchAt<5000)return;tip.style.opacity=0};
 
 /* hero waves: the logo's flowing lines */
 {const w=$("waves");let s="";for(let i=0;i<9;i++){const y=60+i*34,a=10+i*2,dash=i%3===1?' stroke-dasharray="26 14"':"";const col=i%3===0?"#0c2454":i%3===1?"#16807f":"#8fcfd0";
