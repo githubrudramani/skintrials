@@ -1,0 +1,22 @@
+name: Check a cached dataset
+on:
+  workflow_dispatch:
+    inputs:
+      gse: {description: "GEO series", required: true, default: "GSE326530"}
+      genes: {description: "Genes (space separated)", required: true, default: "CD274 HOXC10 HOXA10 HOXB13 HOXA13 MMP1 KRT17 TLR4"}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            skintrials.db
+            expr_cache
+          key: skintrials-check-${{ github.run_id }}
+          restore-keys: skintrials-
+      - run: python scripts/check_panel.py ${{ inputs.gse }} ${{ inputs.genes }}
