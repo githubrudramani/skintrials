@@ -788,3 +788,15 @@ def test_dataset_on_topic():
 
 def test_lentigo_is_not_ak():
     assert geo.rule_state({"title": "Actinic lentigo, volunteer 3", "source": "", "characteristics": {}}) == "other_condition"
+
+
+def test_column_code_rules(tmp_path, monkeypatch):
+    f = tmp_path / "geo_columns.csv"
+    f.write_text('gse,file,column,title,note\nGSE7,T12,(\\d+)A,"^Volunteer \\1, photoprotected skin, noon",\n'
+                 'GSE7,T12,(\\d+)B,"^Volunteer \\1, photoexposed skin, noon",\n')
+    monkeypatch.setattr(config, "GEO_COLUMNS_FILE", f)
+    samples = [{"gsm": f"G{v}{s[0]}", "title": f"Volunteer {v}, photo{s} skin, noon (T12)"}
+               for v in (1, 10) for s in ("protected", "exposed")]
+    assert expression._match_columns(["1A", "1B", "10A", "10B"], samples, "GSE7") == \
+        {"1A": "G1p", "1B": "G1e", "10A": "G10p", "10B": "G10e"}
+    assert geo.rule_patient({"title": "Volunteer 12, photoexposed skin, noon (T12)"}) == "12"

@@ -32,7 +32,7 @@ SINGLE_CELL = re.compile(r"single[- ]cell|scRNA|snRNA|10x genomics|chromium|drop
 DNA_MOLECULE = re.compile(r"genomic dna|\bdna\b", re.I)
 
 
-EXPR_VERSION = 8   # bump when loaders improve: datasets skipped by an older version are retried
+EXPR_VERSION = 9   # bump when loaders improve: datasets skipped by an older version are retried
 
 
 class Skip(Exception):
@@ -404,15 +404,40 @@ def _gene_symbols(ids: list[str]) -> list[str | None]:
     return out
 
 
-def _match_columns(headers: list[str], samples: list[dict]) -> dict[str, str]:
-    """Column header -> GSM, by GSM id, sample title, source or a characteristics value."""
+def column_rules(gse: str) -> list[dict]:
+    """Rows of geo_columns.csv for one series: file (regex on file names to use, optional),
+    column (regex on the header) and title (regex on the sample title; \\1 etc. refer to the column match)."""
+    import csv
+    from . import config
+    path = Path(config.GEO_COLUMNS_FILE)
+    if not path.exists():
+        return []
+    with open(path, newline="") as f:
+        return [r for r in csv.DictReader(f) if r["gse"].strip() == gse]
+
+
+def _match_columns(headers: list[str], samples: list[dict], gse: str | None = None) -> dict[str, str]:
+    """Column header -> GSM, by geo_columns.csv rules first, then GSM id, sample title, source or a
+    characteristics value."""
+    out, used = {}, set()
+    for rule in column_rules(gse) if gse else []:
+        for h in headers:
+            m = re.fullmatch(rule["column"], str(h).strip())
+            if not m or h in out:
+                continue
+            title_rx = re.compile(m.expand(rule["title"]), re.I)
+            hit = [s["gsm"] for s in samples if s["gsm"] not in used and title_rx.search(s.get("title") or "")]
+            if len(hit) == 1:
+                out[h] = hit[0]
+                used.add(hit[0])
+    if out:
+        return out
     keys = []
     for s in samples:
         cands = {_norm_key(s["gsm"]), _norm_key(s.get("title", "")), _norm_key(s.get("source", "")),
                  _norm_key(s.get("_row", ""))}
         cands |= {_norm_key(v) for v in (s.get("characteristics") or {}).values()}
         keys.append((s["gsm"], {c for c in cands if len(c) >= 2}))
-    out, used = {}, set()
     for h in headers:
         hk = _norm_key(h)
         if len(hk) < 2:
@@ -503,6 +528,9 @@ def load_supplementary_panels(gse: str, samples: list[dict]) -> list[Panel]:
     import pandas as pd
     want = [s for s in samples if s.get("state") not in ("model_system", "other_condition", "unknown")] or samples
     files = _suppl_files(gse)
+    pick = [r["file"] for r in column_rules(gse) if r.get("file")]
+    if pick:      # e.g. one time point of a time series, so each patient appears once per stage
+        files = [f for f in files if any(re.search(p, f) for p in pick)] or files
     if not files:
         raise Skip("no usable supplementary table (only raw archives or single-cell files)")
     reasons = []
@@ -571,7 +599,7 @@ def load_supplementary_panels(gse: str, samples: list[dict]) -> list[Panel]:
             reasons.append(f"{name}: not a gene x sample table"); continue
         named = [c for c in txt if _norm_key(c) in ("genename", "symbol", "genesymbol", "externalgenename", "gene", "hgncsymbol")]
         idcol = named[0] if named else txt[0]
-        colmap = _match_columns([str(c) for c in num], want)
+        colmap = _match_columns([str(c) for c in num], want, gse)
         if len(colmap) < max(2, len(want) // 2):
             ex_h = ", ".join(str(c) for c in num[:3])
             ex_t = ", ".join(s.get("title", "") for s in want[:3])

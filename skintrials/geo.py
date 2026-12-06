@@ -168,7 +168,7 @@ _RULES: list[tuple[str, re.Pattern]] = [
 ]
 
 _PATIENT_WORD = re.compile(
-    r"(?:patient|pat|pt|donor|subject|individual|indiv|case)[\s_\-#.:]*([A-Za-z]?\d+[A-Za-z]?)", re.I)
+    r"(?:patient|pat|pt|donor|subject|individual|indiv|case|volunteer|participant)[\s_\-#.:]*([A-Za-z]?\d+[A-Za-z]?)", re.I)
 _PATIENT_P = re.compile(r"(?<![A-Za-z0-9])P(\d{1,3})(?![0-9])")  # "P3_AK" (capital P only)
 
 
@@ -291,7 +291,7 @@ def label_with_llm(series: dict, samples: list[dict], client=None, model: str | 
 
 
 # --------------------------------------------------------------------------- manual overrides
-LABEL_VERSION = 3   # bump when the rules change: stored series are relabelled locally on the next run
+LABEL_VERSION = 4   # bump when the rules change: stored series are relabelled locally on the next run
 
 
 def load_overrides(path=None) -> dict:

@@ -1,0 +1,3 @@
+gse,file,column,title,note
+GSE326530,T12,(\d+)A,"^Volunteer \1, photoprotected skin, noon","Counts come in one file per time point with columns <volunteer><letter>: T12 file has A/B, T18 C/D, T00 E/F, T06 G/H, the same order as the GSM ids (photoprotected listed before photoexposed at each time). Only the noon file is used, so each volunteer appears once per site (20 SP-SD pairs). The site letter is inferred from that ordering."
+GSE326530,T12,(\d+)B,"^Volunteer \1, photoexposed skin, noon",

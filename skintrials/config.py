@@ -78,6 +78,8 @@ CTIS_ENABLED = os.environ.get("SKINTRIALS_CTIS", "1") != "0"
 TRIAL_LABELS_FILE = Path(os.environ.get("SKINTRIALS_TRIAL_LABELS", "trial_labels.csv"))
 # Hand-checked sample labels for GEO series whose metadata the rules can't read
 GEO_LABELS_FILE = Path(os.environ.get("SKINTRIALS_GEO_LABELS", "geo_labels.csv"))
+# How the authors' column codes map to GEO samples, for tables whose headers name no sample (e.g. "1A", "1B")
+GEO_COLUMNS_FILE = Path(os.environ.get("SKINTRIALS_GEO_COLUMNS", "geo_columns.csv"))
 
 # --- LLM tagging ------------------------------------------------------------
 ANTHROPIC_MODEL = os.environ.get("SKINTRIALS_MODEL", "claude-haiku-5-5")
