@@ -14,7 +14,7 @@
    COLOUR white ground, navy ink #0c2454, teal #16807f lead, blush #f6e1da field, coral #d9644f for selection only
    TYPE Sora 600 display + Inter text
    LAYOUT logo bar; hero title + figures with the logo card; ribbon full width; landscape charts in a 3/2 grid; explorer; reference */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1628);--ink:light-dark(#0c2454,#e6eef6);--ink2:light-dark(#56657d,#9fb0c4);--line:light-dark(#e2e9ee,#1f2d45);--panel:light-dark(#f5fafa,#101f36);--aqua:light-dark(#e6f4f3,#0f2a36);--blush:light-dark(#f6e1da,#3a2a2e);--teal:light-dark(#16807f,#3fb7b3);--coral:light-dark(#d9644f,#f08a74);--t0:light-dark(#6fbdbd,#1b5f73);--t1:light-dark(#2f9a9f,#2b8f97);--t2:light-dark(#18727f,#5cc0bf);--t3:light-dark(#0d4a57,#a9e3df);--na:light-dark(#c9d2da,#3a4a60)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1628);--ink:light-dark(#0c2454,#e6eef6);--ink2:light-dark(#56657d,#9fb0c4);--line:light-dark(#e2e9ee,#1f2d45);--panel:light-dark(#f5fafa,#101f36);--aqua:light-dark(#e6f4f3,#0f2a36);--blush:light-dark(#f6e1da,#3a2a2e);--teal:light-dark(#16807f,#3fb7b3);--coral:light-dark(#d9644f,#f08a74);--t0:light-dark(#6fbdbd,#1b5f73);--t1:light-dark(#2f9a9f,#2b8f97);--t2:light-dark(#18727f,#5cc0bf);--t3:light-dark(#0d4a57,#a9e3df);--na:light-dark(#c9d2da,#3a4a60);--obs:light-dark(#8a97a8,#5d6c82)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -147,7 +147,7 @@ h1{font-size:clamp(34px,4.4vw,52px)}
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="tog" id="agmore" hidden>Show 25 more</button><button class="tog" id="agless" hidden>Back to top 25</button></div></div>
     <div style="display:grid;gap:16px;align-content:start">
       <div class="card"><h3>Trials started per year</h3><p class="sub">Still active vs ended, by start date</p><div class="legend" id="yrleg"></div><div class="fig2"><svg id="years" role="img" aria-label="Trials started per year"></svg></div></div>
-      <div class="card"><h3>Phase</h3><p class="sub">Phase 1/2 counts with 2, 2/3 with 3</p><div class="rows" id="phrows"></div></div>
+      <div class="card"><h3>Phase</h3><p class="sub">Phase 1/2 counts with 2, 2/3 with 3. "Not applicable" is ClinicalTrials.gov's label for interventional trials outside drug phases (devices, procedures, cosmetics, behavioural); observational studies have no phase.</p><div class="rows" id="phrows"></div></div>
     </div>
   </div>
   <div class="gridc">
@@ -393,8 +393,9 @@ const ORDER=["sun_protected","sun_exposed","perilesional","normal_unspecified","
 const SHORT={sun_protected:"SP",sun_exposed:"SD",perilesional:"Peri",normal_unspecified:"Normal*",actinic_keratosis:"AK",cscc_in_situ:"SCCis",cscc_invasive:"cSCC",cscc_metastatic:"Met"};
 const GTIER={sun_protected:0,sun_exposed:0,perilesional:0,normal_unspecified:0,actinic_keratosis:1,cscc_in_situ:2,cscc_invasive:2,cscc_metastatic:3};
 const ACTIVE=new Set(["RECRUITING","ACTIVE_NOT_RECRUITING","NOT_YET_RECRUITING","ENROLLING_BY_INVITATION","AVAILABLE"]);
-const PHB=[["Phase 1","var(--t0)"],["Phase 2","var(--t1)"],["Phase 3","var(--t2)"],["Phase 4","var(--t3)"],["Not applicable","var(--na)"]];
-const phb=p=>({"EARLY_1":0,"1":0,"1/2":1,"2":1,"2/3":2,"3":2,"4":3}[p]??4);
+const PHB=[["Phase 1","var(--t0)"],["Phase 2","var(--t1)"],["Phase 3","var(--t2)"],["Phase 4","var(--t3)"],["Not applicable","var(--na)"],["Observational","var(--obs)"]];
+// phase bucket for a trial: drug phases 1-4; interventional trials without phases; observational studies
+const phb=t=>t.ty==="OBSERVATIONAL"?5:({"EARLY_1":0,"1":0,"1/2":1,"2":1,"2/3":2,"3":2,"4":3}[t.ph]??4);
 const SPN={INDUSTRY:"Industry",OTHER:"Academic / other",NIH:"NIH",FED:"US federal",OTHER_GOV:"Other government",NETWORK:"Network",INDIV:"Individual"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
@@ -482,8 +483,8 @@ function barRows(el,pairs,{max=pairs[0]?.[1]||1,label=x=>x,color="var(--teal)",c
 }
 function agentStats(T){
   const m=new Map();
-  T.forEach(t=>(t.ag||[]).forEach(a=>{let o=m.get(a);if(!o){o={a,n:0,act:0,res:0,ph:[0,0,0,0,0],st:{},y0:9999,y1:0};m.set(a,o)}
-    o.n++;if((t.cb||[]).some(c=>c.includes(a))){o.cmb=(o.cmb||0)+1;(t.cb||[]).forEach(c=>{if(c.includes(a))c.forEach(b=>{if(b!==a){o.pt=o.pt||{};o.pt[b]=(o.pt[b]||0)+1}})})}if(ACTIVE.has(t.s))o.act++;if(t.res)o.res++;o.ph[phb(t.ph)]++;t.st.forEach(s=>o.st[s]=(o.st[s]||0)+1);const y=+t.y;if(y){o.y0=Math.min(o.y0,y);o.y1=Math.max(o.y1,y)}}));
+  T.forEach(t=>(t.ag||[]).forEach(a=>{let o=m.get(a);if(!o){o={a,n:0,act:0,res:0,ph:[0,0,0,0,0,0],st:{},y0:9999,y1:0};m.set(a,o)}
+    o.n++;if((t.cb||[]).some(c=>c.includes(a))){o.cmb=(o.cmb||0)+1;(t.cb||[]).forEach(c=>{if(c.includes(a))c.forEach(b=>{if(b!==a){o.pt=o.pt||{};o.pt[b]=(o.pt[b]||0)+1}})})}if(ACTIVE.has(t.s))o.act++;if(t.res)o.res++;o.ph[phb(t)]++;t.st.forEach(s=>o.st[s]=(o.st[s]||0)+1);const y=+t.y;if(y){o.y0=Math.min(o.y0,y);o.y1=Math.max(o.y1,y)}}));
   return [...m.values()];
 }
 const topPartners=o=>Object.entries(o.pt||{}).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([b,n])=>`${cap(b)} (${n})`);
@@ -513,7 +514,7 @@ function renderLandscape(){
   const T=lTrials(),AG=agentStats(T).sort((a,b)=>b.n-a.n);
   const enr=T.map(t=>t.n).filter(Boolean).sort((a,b)=>a-b),med=enr.length?enr[Math.floor(enr.length/2)]:0;
   const nComb=renderCombos(T);
-  $("lkpi").innerHTML=[["trials",T.length],["active now",T.filter(t=>ACTIVE.has(t.s)).length],["with posted results",T.filter(t=>t.res).length],["phase 3 or 4",T.filter(t=>[2,3].includes(phb(t.ph))).length],["distinct agents",AG.length],["test a combination",nComb],["median enrolment",med]].map(([l,v])=>`<div><b>${fmt(v)}</b><span>${l}</span></div>`).join("");
+  $("lkpi").innerHTML=[["trials",T.length],["active now",T.filter(t=>ACTIVE.has(t.s)).length],["with posted results",T.filter(t=>t.res).length],["phase 3 or 4",T.filter(t=>[2,3].includes(phb(t))).length],["distinct agents",AG.length],["test a combination",nComb],["median enrolment",med]].map(([l,v])=>`<div><b>${fmt(v)}</b><span>${l}</span></div>`).join("");
   $("phleg").innerHTML=PHB.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("");
   const top=AG.slice(0,agShown),mx=top[0]?.n||1;
   $("agmore").hidden=AG.length<=agShown;$("agless").hidden=agShown<=25;
@@ -521,8 +522,8 @@ function renderLandscape(){
   $("agrows").innerHTML=top.map(o=>`<div class="row click" data-k="${esc(o.a)}"><span class="nm">${esc(cap(o.a))}</span><span class="tr">${o.ph.map((v,i)=>v?`<i style="width:${v/mx*100}%;background:${PHB[i][1]}"></i>`:"").join("")}</span><span class="v">${o.n}</span></div>`).join("")||`<p class="meta">No agents for these filters.</p>`;
   $("agrows").querySelectorAll(".row").forEach(r=>{const o=AG.find(x=>x.a===r.dataset.k);r.onclick=()=>goAgent(o.a);
     r.onpointermove=e=>showTip(e,`<b>${esc(cap(o.a))}</b><br>${o.n} trials · ${o.act} active · ${o.res} with results<br>${PHB.map((p,i)=>o.ph[i]?`${p[0]}: ${o.ph[i]}`:"").filter(Boolean).join(" · ")}<br>${o.y0<9999?`${o.y0}–${o.y1}`:""}`);r.onpointerleave=hideTip});
-  $("agsub").textContent=`${top.length<AG.length?"Top "+top.length:"All "+top.length} of ${AG.length} agents in ${fmt(T.length)} trials, split by phase. Placebo and vehicle arms are left out. Click a bar to list its trials.`;
-  barRows($("phrows"),PHB.map((p,i)=>[p[0],T.filter(t=>phb(t.ph)===i).length]),{color:"var(--t1)",top:5});
+  $("agsub").textContent=`${top.length<AG.length?"Top "+top.length:"All "+top.length} of ${AG.length} agents in ${fmt(T.length)} trials, split by phase. Placebo and vehicle arms are left out. "Not applicable" = interventional trials outside drug phases (devices, procedures, cosmetics); "Observational" = no assigned treatment. Click a bar to list its trials.`;
+  barRows($("phrows"),PHB.map((p,i)=>[p[0],T.filter(t=>phb(t)===i).length]),{color:"var(--t1)",top:6});
   $("phrows").querySelectorAll(".row").forEach((r,i)=>r.querySelector(".tr i").style.background=PHB[i][1]);
   barRows($("icrows"),count(T,t=>t.ic.filter(x=>x!=="none_observational")),{label:x=>cap(String(x).replace(/_/g," ").replace("pd1 pdl1","PD-1 / PD-L1").replace("egfr","EGFR")),top:9});
   barRows($("strows"),count(T,t=>t.s),{label:x=>cap(String(x).replace(/_/g," ").toLowerCase()),top:9,color:"var(--t2)"});
