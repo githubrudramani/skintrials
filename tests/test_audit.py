@@ -36,3 +36,10 @@ def test_report_runs():
           "true_state": "cscc_in_situ", "our_patient": "P1", "ok_patient": "Y"}]
     text = score.report(t, s)
     assert "actinic_keratosis → cscc_in_situ: 1" in text and "Patient pairing" in text
+
+
+def test_spreadsheet_headers_map_to_columns():
+    assert score.canon("Stages OK?") == "ok_stages" and score.canon("Correct state") == "true_state"
+    assert score.canon("Trial") == "id" and score.canon("stratum") == "stratum"
+    assert score.labels("Face, scalp or head and neck; HIV") == {"Face, scalp or head and neck", "HIV"}
+    assert score.labels("AK, cSCC", ";,") == {"AK", "cSCC"}

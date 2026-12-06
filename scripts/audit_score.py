@@ -9,6 +9,7 @@ its size (stratified estimator; 95% CI from the stratified variance, Wilson inte
 """
 import csv
 import math
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -22,9 +23,30 @@ def verdict(v):
     return True if v in YES else False if v in NO else None
 
 
-def labels(v):
+def labels(v, seps=";"):
+    """A ';'-separated list (some labels contain commas); stage lists may also use commas."""
     v = str(v or "").strip()
-    return set() if v.lower() in ("", "none", "-", "–") else {x.strip() for x in v.replace(",", ";").split(";") if x.strip()}
+    if v.lower() in ("", "none", "-", "–"):
+        return set()
+    for sep in seps[1:]:
+        v = v.replace(sep, seps[0])
+    return {x.strip() for x in v.split(seps[0]) if x.strip()}
+
+
+# headers of the review spreadsheet (audit_xlsx.py) → CSV column names
+ALIASES = {"trial": "id", "sample": "gsm", "series": "gse", "seriestitle": "series_title", "sampletitle": "sample_title",
+           "ourstages": "our_stages", "stagesok": "ok_stages", "correctstages": "true_stages",
+           "ouragents": "our_agents", "agentsok": "ok_agents", "correctagents": "true_agents",
+           "ourimmunosuppressed": "our_immunosuppressed", "immunosuppressedok": "ok_immunosuppressed",
+           "correctimmunosuppressed": "true_immunosuppressed", "ourfeatures": "our_features",
+           "featuresok": "ok_features", "correctfeatures": "true_features", "ourontopic": "our_on_topic",
+           "ontopicok": "ok_on_topic", "ourstate": "our_state", "stateok": "ok_state", "correctstate": "true_state",
+           "ourpatient": "our_patient", "patientok": "ok_patient"}
+
+
+def canon(h):
+    h = str(h or "").strip()
+    return ALIASES.get(re.sub(r"[^a-z]", "", h.lower()), h.lower())
 
 
 def wilson(k, n, z=1.96):
@@ -57,7 +79,8 @@ def stratified(rows, field):
         W = size[h] / N
         est += W * p
         fpc = max(0.0, 1 - n_h / size[h]) if size[h] else 0
-        var += W * W * fpc * p * (1 - p) / max(1, n_h - 1)
+        pt = (k_h + 1) / (n_h + 2)       # smoothed, so a stratum of all-Y (or all-N) still carries uncertainty
+        var += W * W * fpc * pt * (1 - pt) / n_h
         per[h] = (k_h, n_h, *wilson(k_h, n_h))
     se = math.sqrt(var)
     return est, max(0.0, est - 1.96 * se), min(1.0, est + 1.96 * se), sum(len(v) for v in by.values()), per
@@ -71,8 +94,8 @@ def per_label(rows, ours_col, ok_col, true_col):
         if v is None:
             continue
         w = float(r.get("weight") or 1)
-        ours = labels(r.get(ours_col))
-        truth = ours if v else labels(r.get(true_col))
+        ours = labels(r.get(ours_col), ";,")
+        truth = ours if v else labels(r.get(true_col), ";,")
         for lab in ours | truth:
             if lab in ours and lab in truth:
                 tp[lab] += w
@@ -96,11 +119,11 @@ def read(path):
         got = {}
         for ws in wb.worksheets:
             it = ws.iter_rows(values_only=True)
-            head = [str(h or "").strip() for h in next(it)]
+            head = [canon(h) for h in next(it)]
             got[ws.title.lower()] = [dict(zip(head, ["" if v is None else v for v in row])) for row in it if any(row)]
         return got
     with open(path, newline="") as f:
-        return {path.stem.split("_")[0]: list(csv.DictReader(f))}
+        return {path.stem.split("_")[0]: [{canon(k): v for k, v in r.items()} for r in csv.DictReader(f)]}
 
 
 def pct(x):
