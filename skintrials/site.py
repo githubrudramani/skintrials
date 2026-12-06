@@ -27,7 +27,7 @@ _ON_TOPIC = re.compile(r"non[- ]?melanoma skin|\bnmsc\b|keratinocyte (carcinoma|
 def _trials(conn):
     out = []
     for r in conn.execute("""SELECT t.nct_id, t.title, t.status, t.phases, t.start_date, t.sponsor,
-            t.sponsor_class, t.countries, t.interventions, t.study_type, t.raw, t.conditions,
+            t.sponsor_class, t.countries, t.interventions, t.study_type, t.raw, t.conditions, t.last_update,
             t.enrollment, t.has_results, g.tissue_states, g.intervention_classes, g.drugs, g.setting,
             g.immunosuppressed_population, g.one_line_summary,
             (SELECT count(*) FROM trial_papers tp WHERE tp.nct_id=t.nct_id) AS np
@@ -50,6 +50,8 @@ def _trials(conn):
                         ps.get("descriptionModule", {}).get("briefSummary", "") or ""])
         ag, oi, it = agents.trial_agents(db.loads(r["interventions"]), ctx)
         st = out[-1]["st"]
+        out[-1]["lu"] = (r["last_update"] or "")[:10]
+        out[-1]["fp"] = ((ps.get("statusModule", {}).get("studyFirstPostDateStruct", {}) or {}).get("date") or "")[:10]
         out[-1]["rel"] = bool(st) or bool(_ON_TOPIC.search(" ".join([r["title"] or "", " ".join(db.loads(r["conditions"]))])))
         out[-1].update(ag=[a for a in ag if not a.startswith("placebo")], pl=any(a.startswith("placebo") for a in ag),
                        oi=oi, it=it, cb=agents.arm_combinations(raw) if isinstance(raw, dict) else [])
@@ -66,6 +68,7 @@ def _datasets(conn):
             "maxs": r["max_states_per_patient"], "combos": db.loads(r["combos"], {}),
             "pp": {p: s for p, s in patients.items() if len(s) >= 2},   # paired patients only, for matching
             "sub": db.loads(r["subseries"]), "note": r["design_note"] or "", "pm": db.loads(r["pubmed_ids"]),
+            "pd": (r["pub_date"] or "").replace("/", "-")[:10],
         })
     return out
 
