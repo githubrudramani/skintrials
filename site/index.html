@@ -741,8 +741,9 @@ function applyLink(){const p=readLink();linkReady=true;if(!p)return;
     showTab("trials");renderTrials();$("explore").scrollIntoView();return}
   wantCmp=p.get("cmp");
   if(p.get("gene")){const v="x:"+p.get("gene").toUpperCase();if([...$("ggroup").options].some(o=>o.value===v)){$("ggroup").value=v;showTab("gene");$("explore").scrollIntoView()}return}
-  if(p.get("set")){const gi=GROUPS.findIndex(g=>(g.sets||[]).some(s=>s.id===p.get("set")));if(gi<0)return;
-    $("ggroup").value="g:"+gi;showTab("gene");showDetail({t:"set",item:GROUPS[gi].sets.find(s=>s.id===p.get("set"))});$("explore").scrollIntoView();return}
+  if(p.get("set")){const want=p.get("set").toLowerCase(),hit=s=>[s.id,"set-"+s.id,s.label].some(x=>String(x||"").toLowerCase()===want||("set-"+want)===String(x||"").toLowerCase());
+    const gi=GROUPS.findIndex(g=>(g.sets||[]).some(hit));if(gi<0)return;
+    $("ggroup").value="g:"+gi;showTab("gene");showDetail({t:"set",item:GROUPS[gi].sets.find(hit)});$("explore").scrollIntoView();return}
   if(p.get("group")!=null){$("ggroup").value="g:"+p.get("group");showTab("gene");$("explore").scrollIntoView()}}
 async function showDetail(sel,standalone=false){
   const box=$("gdetail");let id,title,sub="";
@@ -770,6 +771,7 @@ async function showDetail(sel,standalone=false){
 }
 const fdef=meta=>{if(wantCmp){const w=meta.findIndex(m=>m.comparison===wantCmp);if(w>=0)return w}const pref=["AK vs SP","cSCC vs non-lesional","AK vs non-lesional","SD vs SP"];for(const c of pref){const i=meta.findIndex(m=>m.comparison===c&&m.k>=2);if(i>=0)return i}return 0};
 function forest(svg,m,isSet){
+  if(!svg||!m)return;   // a resize from a detail view that has just been replaced
   const W=svg.clientWidth;if(!W)return;const rows=m.studies.length,rh=24,top=10,narrowC=W<560,H=top+rh*(rows+1.6)+44+(narrowC?16:0);svg.style.height=H+"px";
   const narrow=W<560,lw=Math.min(narrow?150:210,Math.max(70,...m.studies.map(st=>String(st.key).length*7.2))+8),rw=narrow?0:120,x0=lw+8,x1=W-rw-10;
   let lo=Math.min(0,m.lo,...m.studies.map(s=>s.lo)),hi=Math.max(0,m.hi,...m.studies.map(s=>s.hi));const pd=(hi-lo)*.06||.5;lo-=pd;hi+=pd;
@@ -913,6 +915,7 @@ function boot(d){
   $("tclass").innerHTML=`<option value="">Any intervention</option>`+cls.map(x=>`<option value="${esc(x)}">${nice(x)}</option>`).join("");
   $("tstatus").innerHTML=`<option value="">Any status</option>`+sts.map(x=>`<option value="${esc(x)}">${nice(x)}</option>`).join("");
   buildGroups(d);renderAll();applyLink();foldCards();
+  addEventListener("hashchange",()=>{if(linkReady)applyLink()});   // a link pasted into an open tab, or Back
 }
 (async()=>{for(const f of ["data/site.json","data/sample.json"]){try{const r=await fetch(f);if(r.ok){boot(await r.json());return}}catch(e){}}
   $("banner").hidden=false;$("banner").textContent="No data file found. Run python -m skintrials export-site.";})();
