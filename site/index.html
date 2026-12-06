@@ -702,7 +702,7 @@ async function showDetail(sel,standalone=false){
 const fdef=meta=>{const pref=["AK vs SP","cSCC vs non-lesional","AK vs non-lesional","SD vs SP"];for(const c of pref){const i=meta.findIndex(m=>m.comparison===c&&m.k>=2);if(i>=0)return i}return 0};
 function forest(svg,m,isSet){
   const W=svg.clientWidth;if(!W)return;const rows=m.studies.length,rh=24,top=10,H=top+rh*(rows+1.6)+44;svg.style.height=H+"px";
-  const narrow=W<560,lw=narrow?92:130,rw=narrow?0:120,x0=lw+8,x1=W-rw-10;
+  const narrow=W<560,lw=Math.min(narrow?120:210,Math.max(70,...m.studies.map(st=>String(st.key).length*7.2))+8),rw=narrow?0:120,x0=lw+8,x1=W-rw-10;
   let lo=Math.min(0,m.lo,...m.studies.map(s=>s.lo)),hi=Math.max(0,m.hi,...m.studies.map(s=>s.hi));const pd=(hi-lo)*.06||.5;lo-=pd;hi+=pd;
   const X=v=>x0+(x1-x0)*(v-lo)/(hi-lo),f2=v=>(v>0?"+":"")+v.toFixed(2);let s="";
   const step=(hi-lo)>8?2:(hi-lo)>4?1:.5;for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){const x=X(v);s+=`<line x1="${x}" x2="${x}" y1="${top}" y2="${H-40}" stroke="var(--line)"/><text x="${x}" y="${H-24}" text-anchor="middle">${+v.toFixed(1)}</text>`}

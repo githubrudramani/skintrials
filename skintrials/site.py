@@ -20,7 +20,8 @@ GEO_STAGE = {"sun_protected": "SP", "sun_exposed": "SD", "perilesional": "SD", "
 
 # Trials with no SP/SD/AK/cSCC stage are still on topic when they are about keratinocyte / non-melanoma skin
 # cancer in general; anything else (basket trials of any tumour, other skin diseases) is shown only on request.
-_ON_TOPIC = re.compile(r"non[- ]?melanoma skin|\bnmsc\b|keratinocyte (carcinoma|cancer)|squamous|actinic|solar kerat|"
+_ON_TOPIC = re.compile(r"non[- ]?melanoma skin|\bnmsc\b|keratinocyte (carcinoma|cancer)|(cutaneous|skin) squamous|"
+                       r"squamous cell (carcinoma|cancer) of (the )?skin|\bcscc\b|actinic|solar kerat|"
                        r"bowen|photo ?(damage|ag(e)?ing)|sun[- ]damage|field cancer", re.I)
 
 
